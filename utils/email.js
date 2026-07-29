@@ -4,7 +4,7 @@ require('dotenv').config();
 
 /**
  * 邮件发送工具类
- * 支持QQ邮箱和163邮箱，使用SSL 465端口
+ * 支持QQ邮箱和163邮箱，优先使用 SSL 465 端口，可根据环境变量 SMTP_PORT 自定义
  */
 class EmailService {
     constructor() {
@@ -35,10 +35,14 @@ class EmailService {
             port = 465;
         }
 
+        // 优先使用环境变量 SMTP_PORT，否则用 465（SSL）
+        const finalPort = parseInt(process.env.SMTP_PORT, 10) || port;
+        const isSecure = finalPort === 465;
+
         return {
             host: host,
-            port: port,
-            secure: true, // 使用SSL
+            port: finalPort,
+            secure: isSecure,
             auth: {
                 user: process.env.SMTP_USER, // 发件人邮箱
                 pass: process.env.SMTP_PASS  // 邮箱授权码（非登录密码）
@@ -66,7 +70,7 @@ class EmailService {
             return true;
         } catch (error) {
             console.error('邮件发送失败:', error.message);
-            return false;
+            throw error; // 向上层抛异常，让路由层返回正确错误响应
         }
     }
 
