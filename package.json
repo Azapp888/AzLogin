@@ -4,23 +4,34 @@
   "description": "Azapp统一用户中心 - 支持双站点一号通行",
   "main": "server-json.js",
   "scripts": {
-    "start": "node server-json.js",
+    "start": "node server-frontend.js",
+    "start:backend": "node server-json.js",
+    "start:frontend": "node server-frontend.js",
     "start:mysql": "node server.js",
     "start:json": "node server-json.js",
-    "dev": "node server-json.js"
+    "dev": "node server-frontend.js",
+    "test": "node test/functional.js && node test/oauth.js && node test/profile.js && node test/avatar.js && node test/split.js"
   },
-  "keywords": ["auth", "sso", "unified-login"],
+  "keywords": [
+    "auth",
+    "sso",
+    "unified-login"
+  ],
   "author": "Azapp",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.18.2",
-    "mysql2": "^3.6.0",
     "bcryptjs": "^2.4.3",
-    "jsonwebtoken": "^9.0.2",
+    "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^8.6.1",
     "express-validator": "^7.0.1",
-    "cookie-parser": "^1.4.6",
+    "helmet": "^8.3.0",
+    "http-proxy-middleware": "^4.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.2.0",
+    "mysql2": "^3.6.0",
     "nodemailer": "^6.9.5"
   }
 }

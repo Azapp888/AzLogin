@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "client_id": "cl_f53fa7c8ca24323fe8596fa79bd53db4",
+    "scope": "read",
+    "app_name": "测试应用",
+    "app_logo_url": null,
+    "app_description": "用于 OAuth2 测试的应用",
+    "authorized_at": "2026-07-28T17:29:03.940Z",
+    "last_authorized_at": "2026-07-28T17:29:04.515Z"
+  }
+]

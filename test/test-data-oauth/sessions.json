@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "session_token": "27ed556b5c92fa90e676d6c1d175f3389812c4228f452884800bed9c9f9c167e",
+    "refresh_token": "0be1a37e625c90d07c1581a2f5db049cbd1cc12aa882e1e5b459cd8eebc40767",
+    "device_info": "test",
+    "ip_address": "127.0.0.1",
+    "site": "test",
+    "expires_at": "2026-08-04T17:29:03.345Z",
+    "refresh_expires_at": "2026-08-27T17:29:03.345Z",
+    "revoked": false,
+    "created_at": "2026-07-28T17:29:03.345Z",
+    "updated_at": "2026-07-28T17:29:03.345Z"
+  }
+]

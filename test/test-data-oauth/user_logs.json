@@ -1,0 +1,153 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "action": "oauth_client_create",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4",
+      "appName": "测试应用"
+    },
+    "created_at": "2026-07-28T17:29:03.636Z"
+  },
+  {
+    "id": 2,
+    "user_id": 1,
+    "action": "oauth_approved",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4",
+      "scope": "read"
+    },
+    "created_at": "2026-07-28T17:29:03.645Z"
+  },
+  {
+    "id": 3,
+    "user_id": 1,
+    "action": "oauth_token_issued",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4"
+    },
+    "created_at": "2026-07-28T17:29:03.939Z"
+  },
+  {
+    "id": 4,
+    "user_id": 1,
+    "action": "oauth_approved",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4",
+      "scope": "read read_email"
+    },
+    "created_at": "2026-07-28T17:29:03.952Z"
+  },
+  {
+    "id": 5,
+    "user_id": 1,
+    "action": "oauth_token_issued",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4"
+    },
+    "created_at": "2026-07-28T17:29:04.231Z"
+  },
+  {
+    "id": 6,
+    "user_id": 1,
+    "action": "oauth_approved",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4",
+      "scope": "read"
+    },
+    "created_at": "2026-07-28T17:29:04.238Z"
+  },
+  {
+    "id": 7,
+    "user_id": 1,
+    "action": "oauth_token_issued",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4"
+    },
+    "created_at": "2026-07-28T17:29:04.514Z"
+  },
+  {
+    "id": 8,
+    "user_id": 1,
+    "action": "oauth_replay_attack",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4"
+    },
+    "created_at": "2026-07-28T17:29:04.788Z"
+  },
+  {
+    "id": 9,
+    "user_id": 1,
+    "action": "oauth_approved",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4",
+      "scope": "read"
+    },
+    "created_at": "2026-07-28T17:29:04.792Z"
+  },
+  {
+    "id": 10,
+    "user_id": 1,
+    "action": "oauth_approved",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4",
+      "scope": "read"
+    },
+    "created_at": "2026-07-28T17:29:05.070Z"
+  },
+  {
+    "id": 11,
+    "user_id": 1,
+    "action": "oauth_client_regenerate_secret",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4"
+    },
+    "created_at": "2026-07-28T17:29:05.650Z"
+  },
+  {
+    "id": 12,
+    "user_id": 1,
+    "action": "oauth_approved",
+    "site": "unknown",
+    "ip_address": "::1",
+    "user_agent": "node",
+    "details": {
+      "clientId": "cl_f53fa7c8ca24323fe8596fa79bd53db4",
+      "scope": "read"
+    },
+    "created_at": "2026-07-28T17:29:05.653Z"
+  }
+]

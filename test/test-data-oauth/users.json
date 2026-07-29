@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "account": "oauthuser",
+    "email": "oauthuser@test.com",
+    "phone": null,
+    "password_hash": "$2a$12$vPtej0Ti3CPvV8.mstnCfuxNP.703OJXBtZ4NX3z5QA2kbeaVtneO",
+    "nickname": "OAuthTester",
+    "avatar_url": null,
+    "status": 1,
+    "failed_login_count": 0,
+    "locked_until": null,
+    "created_at": "2026-07-28T17:29:03.344Z",
+    "updated_at": "2026-07-28T17:29:03.344Z"
+  }
+]

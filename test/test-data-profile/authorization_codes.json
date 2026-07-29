@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "code_hash": "4b8268133f19bb7e042e6ecca41efb7f8e541bd86a91cf1bfb959193da72f246",
+    "client_id": "cl_89a51c399b7343eccca2bf5c7cc8ca2f",
+    "user_id": 1000000,
+    "redirect_uri": "http://localhost:4100/callback",
+    "scope": "read read_email",
+    "state": "test_state_1",
+    "expires_at": "2026-07-28T17:39:07.353Z",
+    "used": true,
+    "created_at": "2026-07-28T17:29:07.353Z"
+  },
+  {
+    "id": 2,
+    "code_hash": "eaa20ab540cf99cb676f6408bf14a92203c4da78d0a810b95fc9bd2241f7e0a4",
+    "client_id": "cl_e6c81b000a3360f30d4ebfb5554bfd39",
+    "user_id": 1000000,
+    "redirect_uri": "http://localhost:4100/kpop-callback",
+    "scope": "read",
+    "state": "test_state_2",
+    "expires_at": "2026-07-28T17:39:07.638Z",
+    "used": true,
+    "created_at": "2026-07-28T17:29:07.639Z"
+  }
+]

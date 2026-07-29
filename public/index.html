@@ -3,83 +3,1103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Azapp - 主页</title>
+    <title>个人中心 - Azapp</title>
     <style>
+        :root {
+            --primary: #1DB954;
+            --primary-hover: #1ed760;
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text: #121212;
+            --text-secondary: #6a6a6a;
+            --text-tertiary: #9a9a9a;
+            --border: #e8e8e8;
+            --danger: #e91429;
+            --danger-hover: #ff4455;
+            --radius: 12px;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f5f5f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* ===== 顶部导航 ===== */
+        .navbar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .navbar-brand img { height: 32px; }
+        .navbar-brand span { color: var(--text); }
+        .navbar-actions { display: flex; gap: 12px; align-items: center; }
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+        /* ===== 主容器 ===== */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* ===== 个人信息卡片 ===== */
+        .profile-header {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .avatar {
+            width: 104px;
+            height: 104px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-        .card {
-            background: #fff;
-            border-radius: 16px;
-            padding: 48px;
-            max-width: 420px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-        }
-        .avatar {
-            width: 96px; height: 96px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin-bottom: 20px;
-            background: #eee;
-        }
-        .nickname {
-            font-size: 24px;
+            color: #000;
+            font-size: 42px;
             font-weight: 700;
-            color: #333;
+            overflow: hidden;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .profile-info { flex: 1; min-width: 200px; }
+        .nickname-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
             margin-bottom: 8px;
         }
-        .logout-btn {
-            margin-top: 24px;
-            background: transparent;
-            color: #e91429;
-            border: none;
-            font-size: 15px;
+        .nickname {
+            font-size: 26px;
             font-weight: 700;
-            cursor: pointer;
-            padding: 10px 0;
+            color: var(--text);
         }
-        .logout-btn:hover { text-decoration: underline; }
+        .nickname-input {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text);
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            padding: 2px 8px;
+            outline: none;
+            font-family: inherit;
+            min-width: 200px;
+        }
+        .nickname-input:focus { box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.2); }
+        .save-btn, .cancel-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .save-btn { background: var(--primary); color: #000; border-color: var(--primary); }
+        .save-btn:hover { background: #1ed760; }
+        .cancel-btn:hover { border-color: var(--text-secondary); color: var(--text-secondary); }
+        .edit-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .edit-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .profile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .meta-tag {
+            background: #f5f5f5;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-family: 'SF Mono', 'Consolas', monospace;
+        }
+        .meta-tag.uid { background: rgba(29, 185, 84, 0.1); color: var(--primary); font-weight: 600; }
+
+        .profile-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ===== 分区标题 ===== */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        /* ===== 授权应用列表 ===== */
+        .apps-section { margin-bottom: 32px; }
+
+        .apps-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .app-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: box-shadow 0.2s;
+        }
+        .app-card:hover { box-shadow: var(--shadow-lg); }
+
+        .app-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #000;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+        .app-info { flex: 1; min-width: 0; }
+        .app-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .app-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .app-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+        .app-meta-item { display: flex; align-items: center; gap: 4px; }
+        .app-meta-item .dot { width: 4px; height: 4px; background: var(--text-tertiary); border-radius: 50%; }
+
+        .app-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .app-status-badge.active { background: rgba(29, 185, 84, 0.1); color: var(--primary); }
+        .app-status-badge.revoked { background: rgba(233, 20, 41, 0.1); color: var(--danger); }
+
+        .app-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .revoke-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .revoke-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: rgba(233, 20, 41, 0.05);
+        }
+        .revoke-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 48px 24px;
+            text-align: center;
+        }
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+        .empty-state-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .empty-state-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ===== 加载骨架 ===== */
+        .skeleton {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .skeleton-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        .skeleton-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .skeleton-line {
+            height: 14px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        .skeleton-line.short { width: 40%; }
+        .skeleton-line.medium { width: 70%; }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: var(--text);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success { background: var(--primary); color: #000; }
+        .toast.error { background: var(--danger); }
+
+        /* ===== 确认弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 28px;
+            max-width: 380px;
+            width: 100%;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        .modal-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+        .modal-desc strong { color: var(--danger); }
+        .modal-actions { display: flex; gap: 12px; }
+        .modal-actions button { flex: 1; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+        .modal-cancel { background: #f5f5f5; color: var(--text); }
+        .modal-cancel:hover { background: #e8e8e8; }
+        .modal-confirm { background: var(--danger); color: #fff; }
+        .modal-confirm:hover { background: var(--danger-hover); }
+        .modal-confirm.edit-save { background: var(--primary); color: #000; }
+        .modal-confirm.edit-save:hover { background: #1ed760; }
+        .modal-confirm.edit-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* ===== 编辑资料弹窗 ===== */
+        .edit-modal-content { max-width: 440px; max-height: 90vh; overflow-y: auto; }
+        .edit-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .edit-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: color 0.2s;
+        }
+        .edit-tab:hover { color: var(--text); }
+        .edit-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .edit-pane { display: none; }
+        .edit-pane.active { display: block; }
+        .edit-field { margin-bottom: 16px; }
+        .edit-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .edit-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text);
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+        .edit-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.15); }
+        .password-input-group { position: relative; }
+        .password-input-group input { padding-right: 48px; }
+        .toggle-pw {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 12px;
+            padding: 4px;
+        }
+        .toggle-pw:hover { color: var(--text); }
+
+        /* ===== 头像上传 ===== */
+        .avatar-upload-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .avatar-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            border: 2px dashed var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: border-color 0.2s;
+            position: relative;
+        }
+        .avatar-preview:hover { border-color: var(--primary); }
+        .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-preview.uploading::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' stroke='%231DB954' stroke-width='2' fill='none' stroke-dasharray='40' stroke-dashoffset='20'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 12 12' to='360 12 12' dur='0.8s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/svg%3E") center/24px no-repeat;
+        }
+        .avatar-placeholder { font-size: 12px; color: var(--text-secondary); }
+        .avatar-hint { font-size: 12px; color: var(--text-secondary); }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .container { padding: 16px 12px; }
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 24px 20px;
+                gap: 16px;
+            }
+            .avatar { width: 80px; height: 80px; font-size: 32px; }
+            .nickname-row { justify-content: center; }
+            .nickname { font-size: 22px; }
+            .profile-meta { justify-content: center; }
+            .profile-desc { text-align: center; }
+
+            .app-card {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .app-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            .revoke-btn { flex: 1; }
+
+            .navbar { padding: 0 16px; }
+            .navbar-brand span { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 12px 8px; }
+            .profile-header { padding: 20px 16px; }
+            .app-card { padding: 16px; }
+            .app-name { font-size: 15px; }
+            .modal { padding: 24px 20px; }
+        }
     </style>
 </head>
 <body>
-    <div class="card">
-        <!-- 头像 -->
-        <img id="page-avatar" class="avatar" src="" alt="头像">
-        <!-- 昵称 -->
-        <div id="page-nickname"></div>
-        <!-- 退出登录 -->
-        <button class="logout-btn" id="logout-btn">退出登录</button>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="icon.png" alt="Logo">
+        </div>
+        <div class="navbar-actions">
+            <button class="logout-btn" id="logout-btn">退出登录</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 个人信息 -->
+        <div class="profile-header" id="profile-header">
+            <div class="avatar-wrapper">
+                <div class="avatar" id="avatar">?</div>
+            </div>
+            <div class="profile-info">
+                <div class="nickname-row">
+                    <span class="nickname" id="nickname">加载中...</span>
+                    <button class="edit-btn" id="edit-profile-btn">编辑资料</button>
+                </div>
+                <div class="profile-meta" id="profile-meta"></div>
+                <div class="profile-desc" id="profile-desc">欢迎回到 Azapp 统一用户中心</div>
+            </div>
+        </div>
+
+        <!-- 授权应用 -->
+        <div class="apps-section">
+            <div class="section-title">已授权应用</div>
+            <div class="apps-list" id="apps-list">
+                <!-- 骨架屏 -->
+                <div class="skeleton">
+                    <div class="skeleton-icon"></div>
+                    <div class="skeleton-lines">
+                        <div class="skeleton-line medium"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 确认弹窗 -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <div class="modal-title" id="modal-title">撤销授权</div>
+            <div class="modal-desc" id="modal-desc"></div>
+            <div class="modal-actions">
+                <button class="modal-cancel" id="modal-cancel">取消</button>
+                <button class="modal-confirm" id="modal-confirm">确认撤销</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑资料弹窗 -->
+    <div class="modal-overlay" id="edit-modal">
+        <div class="modal edit-modal-content">
+            <div class="modal-title">编辑资料</div>
+            <div class="edit-tabs">
+                <div class="edit-tab active" data-edit-tab="profile">个人信息</div>
+                <div class="edit-tab" data-edit-tab="password">修改密码</div>
+            </div>
+
+            <!-- 个人信息表单 -->
+            <div class="edit-pane active" id="edit-profile-pane">
+                <div class="edit-field">
+                    <label>头像</label>
+                    <div class="avatar-upload-area" id="avatar-upload-area">
+                        <div class="avatar-preview" id="avatar-preview">
+                            <span class="avatar-placeholder">点击上传</span>
+                        </div>
+                        <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+                        <div class="avatar-hint" id="avatar-hint">支持 JPG/PNG/GIF/WebP,最大 2MB</div>
+                    </div>
+                </div>
+                <div class="edit-field">
+                    <label>昵称</label>
+                    <input type="text" id="edit-nickname" maxlength="50" placeholder="请输入昵称">
+                </div>
+                <div class="edit-field">
+                    <label>邮箱</label>
+                    <input type="email" id="edit-email" placeholder="name@domain.com">
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-cancel" id="edit-cancel">取消</button>
+                    <button class="modal-confirm edit-save" id="edit-save-profile">保存</button>
+                </div>
+            </div>
+
+            <!-- 修改密码表单 -->
+            <div class="edit-pane" id="edit-password-pane">
+                <div class="edit-field">
+                    <label>当前密码</label>
+                    <div class="password-input-group">
+                        <input type="password" id="current-password" placeholder="请输入当前密码" autocomplete="current-password">
+                        <button type="button" class="toggle-pw" data-target="current-password">显示</button>
+                    </div>
+                </div>
+                <div class="edit-field">
+                    <label>新密码</label>
+                    <div class="password-input-group">
+                        <input type="password" id="new-password" placeholder="至少8位,含字母和数字" autocomplete="new-password">
+                        <button type="button" class="toggle-pw" data-target="new-password">显示</button>
+                    </div>
+                </div>
+                <div class="edit-field">
+                    <label>确认新密码</label>
+                    <div class="password-input-group">
+                        <input type="password" id="confirm-password" placeholder="请再次输入新密码" autocomplete="new-password">
+                        <button type="button" class="toggle-pw" data-target="confirm-password">显示</button>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-cancel" id="edit-password-cancel">取消</button>
+                    <button class="modal-confirm edit-save" id="edit-save-password">修改密码</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
-        // 检查登录态
-        const token = localStorage.getItem('token');
-        if (!token) {
-            window.location.href = '/';
-            return;
+        const API_BASE = '/api/auth';
+        const OAUTH_BASE = '/api/oauth';
+
+        const $ = id => document.getElementById(id);
+        const toast = $('toast');
+        const modal = $('modal');
+        const modalTitle = $('modal-title');
+        const modalDesc = $('modal-desc');
+        const modalCancel = $('modal-cancel');
+        const modalConfirm = $('modal-confirm');
+
+        let pendingRevokeClientId = null;
+        let currentUser = null;
+
+        function showToast(msg, type = 'success') {
+            toast.textContent = msg;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
-        // 显示用户信息
-        const nicknameEl = document.getElementById('page-nickname');
-        const avatarEl = document.getElementById('page-avatar');
-        nicknameEl.textContent = localStorage.getItem('nickname') || '';
-        if (localStorage.getItem('avatar')) {
-            avatarEl.src = localStorage.getItem('avatar');
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
 
-        // 退出登录
-        document.getElementById('logout-btn').addEventListener('click', () => {
-            localStorage.clear();
-            window.location.href = '/';
+        function formatDate(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            const now = new Date();
+            const diffMs = now - d;
+            const diffDays = Math.floor(diffMs / 86400000);
+            if (diffDays === 0) return '今天';
+            if (diffDays === 1) return '昨天';
+            if (diffDays < 7) return diffDays + ' 天前';
+            return d.toLocaleDateString('zh-CN');
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await fetch(API_BASE + '/check', { credentials: 'include' });
+                if (!res.ok) {
+                    window.location.href = '/login';
+                    return;
+                }
+                const data = await res.json();
+                if (!data.success || !data.data?.user) {
+                    window.location.href = '/login';
+                    return;
+                }
+                renderProfile(data.data.user);
+            } catch (e) {
+                window.location.href = '/login';
+            }
+        }
+
+        function renderProfile(user) {
+            currentUser = user;
+            $('nickname').textContent = user.nickname || user.account;
+            $('profile-desc').textContent = '欢迎回到 Azapp 统一用户中心';
+
+            // 头像
+            const avatar = $('avatar');
+            if (user.avatarUrl) {
+                avatar.innerHTML = `<img src="${escapeHtml(user.avatarUrl)}" alt="头像" onerror="this.parentNode.innerHTML='${escapeHtml((user.nickname || user.account || '?').charAt(0).toUpperCase())}'">`;
+            } else {
+                avatar.textContent = (user.nickname || user.account || '?').charAt(0).toUpperCase();
+            }
+
+            // UID 和其他标签
+            const meta = $('profile-meta');
+            meta.innerHTML = '';
+            const uidTag = document.createElement('span');
+            uidTag.className = 'meta-tag uid';
+            uidTag.textContent = 'UID: ' + user.id;
+            meta.appendChild(uidTag);
+
+            if (user.email) {
+                const emailTag = document.createElement('span');
+                emailTag.className = 'meta-tag';
+                emailTag.textContent = user.email;
+                meta.appendChild(emailTag);
+            }
+            if (user.phone) {
+                const phoneTag = document.createElement('span');
+                phoneTag.className = 'meta-tag';
+                phoneTag.textContent = user.phone;
+                meta.appendChild(phoneTag);
+            }
+            if (user.account && user.account !== user.email) {
+                const accTag = document.createElement('span');
+                accTag.className = 'meta-tag';
+                accTag.textContent = '账号: ' + user.account;
+                meta.appendChild(accTag);
+            }
+        }
+
+        async function loadApps() {
+            const listEl = $('apps-list');
+            try {
+                const res = await fetch(OAUTH_BASE + '/my-apps', { credentials: 'include' });
+                if (!res.ok) throw new Error('unauthorized');
+                const data = await res.json();
+                const apps = data.data?.apps || [];
+
+                if (apps.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔐</div>
+                            <div class="empty-state-title">暂无授权应用</div>
+                            <div class="empty-state-desc">当你通过第三方网站使用 Azapp 账号登录后,<br>这些应用会出现在这里,你可以随时撤销授权。</div>
+                        </div>`;
+                    return;
+                }
+
+                listEl.innerHTML = apps.map(app => renderAppCard(app)).join('');
+                // 绑定撤销按钮
+                listEl.querySelectorAll('.revoke-btn').forEach(btn => {
+                    btn.addEventListener('click', () => openRevokeModal(btn.dataset.clientId, btn.dataset.appName));
+                });
+            } catch (e) {
+                if (e.message === 'unauthorized') {
+                    window.location.href = '/login';
+                } else {
+                    listEl.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⚠️</div>
+                            <div class="empty-state-title">加载失败</div>
+                            <div class="empty-state-desc">请刷新页面重试</div>
+                        </div>`;
+                }
+            }
+        }
+
+        function renderAppCard(app) {
+            const initial = (app.app_name || '?').charAt(0).toUpperCase();
+            const colorHash = [...app.client_id].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+            const bgColor = `hsl(${colorHash}, 60%, 85%)`;
+
+            const scopeLabels = (app.scope || '').split(' ').filter(Boolean).map(s => {
+                const map = { read: '读取基本信息', read_email: '读取邮箱', read_phone: '读取手机', write: '修改信息', admin: '管理权限' };
+                return map[s] || s;
+            });
+
+            const statusBadge = app.client_status === 'revoked'
+                ? '<span class="app-status-badge revoked">已吊销</span>'
+                : '<span class="app-status-badge active">有效</span>';
+
+            return `
+                <div class="app-card">
+                    <div class="app-icon" style="background:${bgColor}">
+                        ${app.app_logo_url ? `<img src="${escapeHtml(app.app_logo_url)}" alt="">` : escapeHtml(initial)}
+                    </div>
+                    <div class="app-info">
+                        <div class="app-name">${escapeHtml(app.app_name)}</div>
+                        <div class="app-desc">${escapeHtml(app.app_description || '无描述')}</div>
+                        <div class="app-meta">
+                            <div class="app-meta-item">授权于 ${formatDate(app.authorized_at)}</div>
+                            <span class="dot"></span>
+                            <div class="app-meta-item">最近使用 ${formatDate(app.last_authorized_at)}</div>
+                            <span class="dot"></span>
+                            ${statusBadge}
+                        </div>
+                        <div class="app-meta" style="margin-top:6px">
+                            ${scopeLabels.map(s => `<span class="meta-tag">${escapeHtml(s)}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="app-actions">
+                        <button class="revoke-btn" data-client-id="${escapeHtml(app.client_id)}" data-app-name="${escapeHtml(app.app_name)}">撤销授权</button>
+                    </div>
+                </div>`;
+        }
+
+        function openRevokeModal(clientId, appName) {
+            pendingRevokeClientId = clientId;
+            modalTitle.textContent = '撤销授权';
+            modalDesc.innerHTML = `确定要撤销 <strong>${escapeHtml(appName)}</strong> 对你账号的访问权限吗?<br>撤销后该应用将无法再获取你的信息。`;
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            pendingRevokeClientId = null;
+        }
+
+        async function revokeApp() {
+            if (!pendingRevokeClientId) return;
+            modalConfirm.disabled = true;
+            modalConfirm.textContent = '撤销中...';
+
+            try {
+                const res = await fetch(OAUTH_BASE + '/revoke-app', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ client_id: pendingRevokeClientId })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('授权已撤销');
+                    closeModal();
+                    loadApps();
+                } else {
+                    showToast(data.message || '撤销失败', 'error');
+                }
+            } catch (e) {
+                showToast('网络错误', 'error');
+            } finally {
+                modalConfirm.disabled = false;
+                modalConfirm.textContent = '确认撤销';
+            }
+        }
+
+        // 事件绑定
+        $('logout-btn').addEventListener('click', async () => {
+            try {
+                await fetch(API_BASE + '/logout', { method: 'POST', credentials: 'include' });
+            } catch {}
+            window.location.href = '/login';
         });
+
+        // ===== 编辑资料弹窗 =====
+        const editModal = $('edit-modal');
+        const editSaveProfileBtn = $('edit-save-profile');
+        const editSavePasswordBtn = $('edit-save-password');
+        const avatarPreview = $('avatar-preview');
+        const avatarFileInput = $('avatar-file');
+        const avatarHint = $('avatar-hint');
+        let pendingAvatarUrl = null; // 上传成功后暂存,关闭弹窗时刷新
+
+        function renderAvatarPreview(url) {
+            if (url) {
+                avatarPreview.innerHTML = `<img src="${escapeHtml(url)}" alt="头像">`;
+            } else {
+                const initial = (currentUser?.nickname || currentUser?.account || '?').charAt(0).toUpperCase();
+                avatarPreview.innerHTML = `<span class="avatar-placeholder">${initial}</span>`;
+            }
+        }
+
+        function openEditModal() {
+            if (!currentUser) return;
+            pendingAvatarUrl = null;
+            renderAvatarPreview(currentUser.avatarUrl);
+            avatarHint.textContent = '支持 JPG/PNG/GIF/WebP,最大 2MB';
+            $('edit-nickname').value = currentUser.nickname || currentUser.account || '';
+            $('edit-email').value = currentUser.email || '';
+            // 清空密码字段
+            $('current-password').value = '';
+            $('new-password').value = '';
+            $('confirm-password').value = '';
+            // 切到个人信息 tab
+            switchEditTab('profile');
+            editModal.classList.add('show');
+        }
+
+        function closeEditModal() {
+            editModal.classList.remove('show');
+            // 如果头像已更新,刷新页面头像
+            if (pendingAvatarUrl) {
+                loadProfile();
+                pendingAvatarUrl = null;
+            }
+        }
+
+        // 头像点击 → 触发文件选择
+        avatarPreview.addEventListener('click', () => avatarFileInput.click());
+
+        // 文件选择 → 立即上传
+        avatarFileInput.addEventListener('change', async () => {
+            const file = avatarFileInput.files[0];
+            if (!file) return;
+
+            // 客户端校验
+            if (!/^image\/(jpeg|png|gif|webp)$/.test(file.type)) {
+                showToast('仅支持 JPG/PNG/GIF/WebP 格式', 'error');
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('文件大小不能超过 2MB', 'error');
+                return;
+            }
+
+            // 本地预览
+            const localUrl = URL.createObjectURL(file);
+            avatarPreview.innerHTML = `<img src="${escapeHtml(localUrl)}" alt="预览">`;
+            avatarPreview.classList.add('uploading');
+            avatarHint.textContent = '上传中...';
+
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            try {
+                const res = await fetch(API_BASE + '/avatar', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (data.success) {
+                    pendingAvatarUrl = data.data.avatarUrl;
+                    // 用服务端返回的 URL 替换本地预览
+                    avatarPreview.innerHTML = `<img src="${escapeHtml(data.data.avatarUrl)}" alt="头像">`;
+                    avatarHint.textContent = '头像已更新,点击"保存"生效';
+                    showToast('头像上传成功');
+                } else {
+                    showToast(data.message || '上传失败', 'error');
+                    renderAvatarPreview(currentUser.avatarUrl);
+                    avatarHint.textContent = '支持 JPG/PNG/GIF/WebP,最大 2MB';
+                }
+            } catch {
+                showToast('网络错误', 'error');
+                renderAvatarPreview(currentUser.avatarUrl);
+                avatarHint.textContent = '支持 JPG/PNG/GIF/WebP,最大 2MB';
+            } finally {
+                avatarPreview.classList.remove('uploading');
+                avatarFileInput.value = '';
+                URL.revokeObjectURL(localUrl);
+            }
+        });
+
+        function switchEditTab(tab) {
+            document.querySelectorAll('.edit-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.editTab === tab);
+            });
+            document.querySelectorAll('.edit-pane').forEach(p => {
+                p.classList.toggle('active', p.id === 'edit-' + tab + '-pane');
+            });
+        }
+
+        document.querySelectorAll('.edit-tab').forEach(tab => {
+            tab.addEventListener('click', () => switchEditTab(tab.dataset.editTab));
+        });
+
+        $('edit-profile-btn').addEventListener('click', openEditModal);
+        $('edit-cancel').addEventListener('click', closeEditModal);
+        $('edit-password-cancel').addEventListener('click', closeEditModal);
+        editModal.addEventListener('click', e => {
+            if (e.target === editModal) closeEditModal();
+        });
+
+        // 密码显示切换
+        document.querySelectorAll('.toggle-pw').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = $(btn.dataset.target);
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    btn.textContent = '隐藏';
+                } else {
+                    input.type = 'password';
+                    btn.textContent = '显示';
+                }
+            });
+        });
+
+        // 保存个人信息
+        editSaveProfileBtn.addEventListener('click', async () => {
+            const nickname = $('edit-nickname').value.trim();
+            const email = $('edit-email').value.trim();
+
+            if (!nickname) { showToast('昵称不能为空', 'error'); return; }
+            if (nickname.length > 50) { showToast('昵称最多50字符', 'error'); return; }
+
+            const payload = { nickname };
+            if (email) payload.email = email;
+
+            editSaveProfileBtn.disabled = true;
+            editSaveProfileBtn.textContent = '保存中...';
+            try {
+                const res = await fetch(API_BASE + '/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('资料已更新');
+                    // closeEditModal 内部会在头像更新时刷新,否则手动刷新
+                    const avatarUpdated = !!pendingAvatarUrl;
+                    closeEditModal();
+                    if (!avatarUpdated) loadProfile();
+                } else {
+                    showToast(data.message || '更新失败', 'error');
+                }
+            } catch {
+                showToast('网络错误', 'error');
+            } finally {
+                editSaveProfileBtn.disabled = false;
+                editSaveProfileBtn.textContent = '保存';
+            }
+        });
+
+        // 修改密码
+        editSavePasswordBtn.addEventListener('click', async () => {
+            const currentPassword = $('current-password').value;
+            const newPassword = $('new-password').value;
+            const confirmPassword = $('confirm-password').value;
+
+            if (!currentPassword) { showToast('请输入当前密码', 'error'); return; }
+            if (newPassword.length < 8) { showToast('新密码至少8位', 'error'); return; }
+            if (!/(?=.*[a-zA-Z])(?=.*[0-9])/.test(newPassword)) { showToast('新密码必须包含字母和数字', 'error'); return; }
+            if (newPassword === currentPassword) { showToast('新密码不能与旧密码相同', 'error'); return; }
+            if (newPassword !== confirmPassword) { showToast('两次输入的新密码不一致', 'error'); return; }
+
+            editSavePasswordBtn.disabled = true;
+            editSavePasswordBtn.textContent = '修改中...';
+            try {
+                const res = await fetch(API_BASE + '/password', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('密码已修改,请重新登录');
+                    setTimeout(() => { window.location.href = '/login'; }, 1200);
+                } else {
+                    showToast(data.message || '修改失败', 'error');
+                }
+            } catch {
+                showToast('网络错误', 'error');
+            } finally {
+                editSavePasswordBtn.disabled = false;
+                editSavePasswordBtn.textContent = '修改密码';
+            }
+        });
+
+        modalCancel.addEventListener('click', closeModal);
+        modalConfirm.addEventListener('click', revokeApp);
+        modal.addEventListener('click', e => {
+            if (e.target === modal) closeModal();
+        });
+
+        // 初始化
+        loadProfile();
+        loadApps();
     </script>
 </body>
 </html>

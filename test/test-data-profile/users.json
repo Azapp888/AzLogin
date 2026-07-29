@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1000000,
+    "account": "profileuser",
+    "email": "profileuser@test.com",
+    "phone": "13800138000",
+    "password_hash": "$2a$12$nwbBL968qBTNf/jnBgtmF.toqL/oSrkXDw3tejtGilfTHD1q693Gy",
+    "nickname": "新昵称",
+    "avatar_url": null,
+    "status": 1,
+    "failed_login_count": 0,
+    "locked_until": null,
+    "created_at": "2026-07-28T17:29:06.767Z",
+    "updated_at": "2026-07-28T17:29:07.929Z"
+  }
+]

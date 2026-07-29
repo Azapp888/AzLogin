@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "client_id": "cl_89a51c399b7343eccca2bf5c7cc8ca2f",
+    "client_secret_hash": "$2a$12$fKbgm8ZQS7m1kWIh/KWvueOU6pgwxFessY5cocpJVRsskbKknrYJi",
+    "app_name": "Azapp 主站",
+    "description": "Azapp 官方网站",
+    "redirect_uris": [
+      "http://localhost:4100/callback"
+    ],
+    "logo_url": null,
+    "allowed_scopes": [
+      "read",
+      "read_email"
+    ],
+    "status": "active",
+    "created_at": "2026-07-28T17:29:06.789Z",
+    "updated_at": "2026-07-28T17:29:06.789Z"
+  },
+  {
+    "id": 2,
+    "client_id": "cl_e6c81b000a3360f30d4ebfb5554bfd39",
+    "client_secret_hash": "$2a$12$qmlJI4rLXOM/s2Vp.1aCMOQDQKzxCHHZuNdD8RjACx9sGb1L58QPO",
+    "app_name": "AzKpop",
+    "description": "K-Pop 粉丝社区",
+    "redirect_uris": [
+      "http://localhost:4100/kpop-callback"
+    ],
+    "logo_url": null,
+    "allowed_scopes": [
+      "read"
+    ],
+    "status": "active",
+    "created_at": "2026-07-28T17:29:07.075Z",
+    "updated_at": "2026-07-28T17:29:07.075Z"
+  }
+]
