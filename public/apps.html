@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>已授权应用 - Azapp</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f8fafc; color:#1e293b; min-height:100vh; }
+.header { background:white; border-bottom:1px solid #e2e8f0; padding:16px 24px; display:flex; align-items:center; gap:12px; }
+.header h1 { font-size:20px; font-weight:600; }
+.back-btn { color:#3b82f6; text-decoration:none; font-size:14px; }
+.container { max-width:600px; margin:40px auto; padding:0 20px; }
+.card { background:white; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.1); padding:20px; margin-bottom:16px; display:flex; align-items:center; gap:16px; }
+.card-logo { width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#60a5fa,#3b82f6); display:flex; align-items:center; justify-content:center; color:white; font-size:20px; font-weight:700; flex-shrink:0; }
+.card-info { flex:1; }
+.card-title { font-size:16px; font-weight:600; margin-bottom:4px; }
+.card-desc { font-size:13px; color:#64748b; }
+.card-scope { font-size:12px; color:#94a3b8; margin-top:4px; }
+.revoke-btn { padding:8px 20px; border-radius:8px; border:1px solid #fca5a5; background:white; color:#ef4444; font-size:13px; cursor:pointer; transition:all 0.2s; flex-shrink:0; }
+.revoke-btn:hover { background:#fef2f2; }
+.empty { text-align:center; padding:60px 20px; color:#94a3b8; }
+.empty-icon { font-size:48px; margin-bottom:16px; }
+.login-prompt { text-align:center; padding:60px 20px; }
+.login-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 32px; border-radius:12px; background:linear-gradient(135deg,#60a5fa,#3b82f6); color:white; font-size:16px; font-weight:600; text-decoration:none; border:none; cursor:pointer; }
+.loading { text-align:center; padding:60px; color:#94a3b8; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="/login" class="back-btn">&larr; 返回</a>
+  <h1>已授权应用</h1>
+</div>
+<div class="container" id="app">
+  <div class="loading">加载中...</div>
+</div>
+
+<script>
+async function loadApps() {
+  const token = localStorage.getItem('azapp_token');
+  if (!token) {
+    document.getElementById('app').innerHTML = `
+      <div class="login-prompt">
+        <div class="empty-icon">🔐</div>
+        <h2>请先登录</h2>
+        <p style="color:#64748b;margin:12px 0 24px">登录后查看已授权的第三方应用</p>
+        <a href="/login?redirect=/apps.html" class="login-btn">前往登录</a>
+      </div>`;
+    return;
+  }
+  try {
+    const res = await fetch('/api/oauth/my-apps', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message);
+    renderApps(data.data || []);
+  } catch(e) {
+    document.getElementById('app').innerHTML = `<div class="loading">加载失败: ${e.message}</div>`;
+  }
+}
+
+function renderApps(apps) {
+  const container = document.getElementById('app');
+  if (!apps.length) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📱</div><h3>暂无已授权应用</h3><p style="color:#64748b;margin-top:8px">当你使用第三方应用登录后，授权记录会显示在这里</p></div>`;
+    return;
+  }
+  container.innerHTML = '<p style="font-size:14px;color:#64748b;margin-bottom:16px">以下应用可以访问你的账号信息：</p>' +
+    apps.map(a => `
+      <div class="card" id="app-${a.client_id}">
+        <div class="card-logo">${(a.app_name || '?')[0]}</div>
+        <div class="card-info">
+          <div class="card-title">${a.app_name}</div>
+          <div class="card-desc">${a.app_description || ''}</div>
+          <div class="card-scope">授权范围: ${(a.scope || 'read').split(' ').map(s => ({read:'读取基本信息'})[s] || s).join('、')}</div>
+          <div class="card-scope">授权时间: ${new Date(a.authorized_at).toLocaleString()}</div>
+        </div>
+        <button class="revoke-btn" onclick="revokeApp('${a.client_id}')">取消授权</button>
+      </div>`).join('');
+}
+
+async function revokeApp(clientId) {
+  if (!confirm('确定取消对该应用的授权？')) return;
+  const token = localStorage.getItem('azapp_token');
+  try {
+    const res = await fetch('/api/oauth/revoke-app', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ client_id: clientId })
+    });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('app-' + clientId).style.opacity = '0.3';
+      document.getElementById('app-' + clientId).innerHTML = '<div style="padding:12px;color:#94a3b8;text-align:center">已取消授权</div>';
+    } else {
+      alert('取消授权失败: ' + (data.message || '未知错误'));
+    }
+  } catch(e) {
+    alert('网络错误');
+  }
+}
+
+loadApps();
+</script>
+</body>
+</html>

@@ -7,6 +7,9 @@ const User = require('../models-json/User');
 const Session = require('../models-json/Session');
 const UserLog = require('../models-json/UserLog');
 const EmailVerification = require('../models-json/EmailVerification');
+const Client = require('../models-json/Client');
+const AuthorizationCode = require('../models-json/AuthorizationCode');
+const OAuthAuthorization = require('../models-json/OAuthAuthorization');
 const { hashPassword, verifyPassword, generateToken, generateVerificationCode } = require('../utils/crypto');
 const emailService = require('../utils/email');
 const captcha = require('../utils/captcha');
@@ -686,6 +689,76 @@ router.get('/check', authMiddleware, (req, res) => {
         res.json({ success: true, data: { user: publicUser(user) } });
     } catch (error) {
         console.error('检查登录状态错误:', error);
+        res.status(500).json({ success: false, message: '服务器错误' });
+    }
+});
+
+/**
+ * 第一方应用 OAuth 简化登录
+ * GET /api/auth/oauth/login?code=xxx&client_id=xxx&redirect_uri=xxx
+ *
+ * 消费 OAuth 授权码并直接签发会话(免 client_secret,面向第一方应用如 Azkpop/Azmusic)。
+ * 与标准流程 /api/oauth/token + /api/oauth/userinfo 等价,但一步完成并建立本服务会话。
+ */
+router.get('/oauth/login', async (req, res) => {
+    try {
+        const { code, client_id, redirect_uri } = req.query;
+        if (!code || !client_id || !redirect_uri) {
+            return res.status(400).json({ success: false, message: '缺少必填参数' });
+        }
+
+        const client = Client.findByClientId(client_id);
+        if (!client) {
+            return res.status(404).json({ success: false, message: '应用不存在' });
+        }
+        if (!Client.validateRedirectUri(client, redirect_uri)) {
+            return res.status(400).json({ success: false, message: '重定向地址未授权' });
+        }
+
+        // 消费授权码(单次使用/过期/客户端匹配/URI 一致校验)
+        const result = AuthorizationCode.consume(code, client_id, redirect_uri);
+        if (!result.valid) {
+            const errorMap = {
+                code_not_found: '授权码不存在',
+                code_expired: '授权码已过期',
+                client_mismatch: '授权码与客户端不匹配',
+                redirect_uri_mismatch: '重定向地址与授权时不一致',
+                code_replayed: '授权码已被使用(请重新授权)'
+            };
+            return res.status(400).json({ success: false, message: errorMap[result.reason] || '授权码无效' });
+        }
+
+        const user = User.findById(result.record.user_id);
+        if (!user) {
+            return res.status(404).json({ success: false, message: '用户不存在' });
+        }
+
+        // 记录授权关系 + 签发会话 Cookie
+        OAuthAuthorization.record(user.id, client_id, result.record.scope);
+        const { ipAddress, userAgent, site } = getClientInfo(req);
+        const { sessionToken, refreshToken } = createSessionForUser(user.id, req);
+        setAuthCookies(res, sessionToken, refreshToken);
+
+        UserLog.create({
+            userId: user.id,
+            action: 'oauth_first_party_login',
+            site,
+            ipAddress,
+            userAgent,
+            details: { clientId: client_id }
+        });
+
+        res.json({
+            success: true,
+            message: '登录成功',
+            data: {
+                user: publicUser(user),
+                token: sessionToken,
+                refreshToken
+            }
+        });
+    } catch (error) {
+        console.error('OAuth 简化登录错误:', error);
         res.status(500).json({ success: false, message: '服务器错误' });
     }
 });

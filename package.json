@@ -28,7 +28,7 @@
     "express-rate-limit": "^8.6.1",
     "express-validator": "^7.0.1",
     "helmet": "^8.3.0",
-    "http-proxy-middleware": "^4.2.0",
+    "http-proxy-middleware": "^3.0.7",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.2.0",
     "mysql2": "^3.6.0",

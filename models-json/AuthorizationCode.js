@@ -27,6 +27,7 @@ class AuthorizationCode {
             redirect_uri: data.redirectUri,
             scope: data.scope || 'read',
             state: data.state || null,
+            remember: data.remember || false,
             expires_at: expiresAt.toISOString(),
             used: false,
             created_at: now()

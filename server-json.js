@@ -35,10 +35,17 @@ app.use(helmet({
 }));
 
 // CORS:允许前端源跨域访问,支持 Cookie(credentials)
+// 默认白名单含 Azapp/Azkpop/Azmusic 前端与 Capacitor 安卓 WebView 来源(https://localhost)
+const DEFAULT_CORS_ORIGINS = [
+    FRONTEND_ORIGIN,
+    process.env.SITE_AZMUSIC_DOMAIN || 'https://azmusic.azayu.top',
+    'https://localhost'
+].join(',');
+
 app.use(cors({
     origin: (origin, cb) => {
-        // 允许的前端源(逗号分隔)
-        const allowed = (process.env.CORS_ORIGINS || FRONTEND_ORIGIN)
+        // 允许的前端源(逗号分隔),可用 CORS_ORIGINS 环境变量覆盖
+        const allowed = (process.env.CORS_ORIGINS || DEFAULT_CORS_ORIGINS)
             .split(',').map(s => s.trim()).filter(Boolean);
         // 允许无 Origin 的请求(同源/curl/postman)
         if (!origin || allowed.includes(origin)) return cb(null, true);

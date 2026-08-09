@@ -15,6 +15,8 @@ const router = express.Router();
 
 // 前端源地址(用于 OAuth 流程中跳转登录页)
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:3001';
+// 对外可访问基础地址(用于头像等静态资源的完整 URL)
+const PUBLIC_BASE = process.env.PUBLIC_BASE || 'https://azapplogin.azayu.top';
 
 // 请求的 scope 与描述映射
 const SCOPE_DESCRIPTIONS = {
@@ -128,7 +130,8 @@ router.post('/authorize', [
             userId: req.userId,
             redirectUri: redirect_uri,
             scope: scope || 'read',
-            state
+            state,
+            remember: req.body.remember === 'true'
         });
 
         UserLog.create({
@@ -203,11 +206,13 @@ router.post('/token', loginLimiter, async (req, res) => {
             return res.status(400).json(errorMap[result.reason] || { error: 'invalid_grant' });
         }
 
-        // 生成 access_token
+                // 生成 access_token（7天免登录: remember=true 时有效期7天）
+        const tokenExpiresIn = result.record.remember ? '7d' : undefined;
         const accessToken = generateOAuthAccessToken(
             result.record.user_id,
             client_id,
-            result.record.scope
+            result.record.scope,
+            tokenExpiresIn
         );
 
         UserLog.create({
@@ -373,11 +378,13 @@ function renderConsentPage(client, redirectUri, state, requestedScopes, allowedS
     <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f5;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
     .card{background:#fff;border-radius:16px;padding:40px;max-width:480px;width:100%;box-shadow:0 2px 12px rgba(0,0,0,.08)}
     .app-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid #e0e0e0}
-    .app-logo{width:48px;height:48px;border-radius:8px;background:#1DB954;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px}
+    .app-logo{width:48px;height:48px;border-radius:8px;background:#1DB954;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;overflow:hidden;flex-shrink:0}
+    .app-logo img{width:100%;height:100%;object-fit:cover;display:block}
     .app-name{font-size:18px;font-weight:700;color:#333}
     .app-desc{font-size:13px;color:#9a9a9a;margin-top:4px}
     .user-info{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding:12px;background:#f5f5f5;border-radius:8px}
-    .user-avatar{width:36px;height:36px;border-radius:50%;background:#1DB954;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    .user-avatar{width:36px;height:36px;border-radius:50%;background:#1DB954;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;overflow:hidden;flex-shrink:0}
+    .user-avatar img{width:100%;height:100%;object-fit:cover;display:block}
     .user-name{font-size:14px;font-weight:600;color:#333}
     .user-id{font-size:12px;color:#9a9a9a}
     .scope-list{margin-bottom:24px}.scope-title{font-size:14px;font-weight:600;color:#333;margin-bottom:12px}
@@ -388,12 +395,12 @@ function renderConsentPage(client, redirectUri, state, requestedScopes, allowedS
     .warning{color:#e91429;font-size:13px;margin-bottom:16px;text-align:center}
     </style></head><body><div class="card">
     <div class="app-header">
-        <div class="app-logo">${escapeHtml(client.app_name.charAt(0).toUpperCase())}</div>
+        <div class="app-logo">${client.logo_url ? `<img src="${escapeHtml(client.logo_url)}" alt="${escapeHtml(client.app_name)}">` : escapeHtml(client.app_name.charAt(0).toUpperCase())}</div>
         <div><div class="app-name">${escapeHtml(client.app_name)}</div>
         <div class="app-desc">${escapeHtml(client.description || '请求访问你的账户')}</div></div>
     </div>
     <div class="user-info">
-        <div class="user-avatar">${escapeHtml((user.nickname || user.account || '?').charAt(0).toUpperCase())}</div>
+        <div class="user-avatar">${user.avatar_url ? `<img src="${escapeHtml(user.avatar_url.startsWith('http') ? user.avatar_url : PUBLIC_BASE + user.avatar_url)}" alt="${escapeHtml(user.nickname || user.account || '')}">` : escapeHtml((user.nickname || user.account || '?').charAt(0).toUpperCase())}</div>
         <div><div class="user-name">${escapeHtml(user.nickname || user.account)}</div>
         <div class="user-id">已登录为 Azapp 用户</div></div>
     </div>
@@ -407,6 +414,10 @@ function renderConsentPage(client, redirectUri, state, requestedScopes, allowedS
         <input type="hidden" name="redirect_uri" value="${escapeHtml(redirectUri)}">
         <input type="hidden" name="scope" value="${escapeHtml(requestedScopes.join(' '))}">
         <input type="hidden" name="state" value="${escapeHtml(state || '')}">
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:8px 12px;background:#f0f7ff;border-radius:8px;cursor:pointer">
+            <input type="checkbox" name="remember" value="true" style="width:16px;height:16px;accent-color:#1DB954">
+            <span style="font-size:13px;color:#333">7天内免登录 — 下次自动授权，无需再次确认</span>
+        </label>
         <div class="actions">
             <button type="submit" name="approved" value="false" class="btn btn-cancel">拒绝</button>
             <button type="submit" name="approved" value="true" class="btn btn-approve">授权</button>

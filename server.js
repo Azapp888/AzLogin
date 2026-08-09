@@ -12,7 +12,9 @@ const PORT = process.env.PORT || 3000;
 app.use(cors({
     origin: [
         process.env.SITE_AZAPP_DOMAIN || 'http://localhost:3001',
-        process.env.SITE_AZKPOP_DOMAIN || 'http://localhost:3002'
+        process.env.SITE_AZKPOP_DOMAIN || 'http://localhost:3002',
+        process.env.SITE_AZMUSIC_DOMAIN || 'https://azmusic.azayu.top',
+        'https://localhost' // Capacitor Android WebView 来源
     ],
     credentials: true
 }));
