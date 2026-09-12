@@ -85,3 +85,7 @@ node server-frontend.js     # 前端页面，默认 3001
 ## 📄 License
 
 MIT
+
+## 📌 媒体文件
+
+仓库已移除站点图标等媒体文件（`public/icon.png`），代码与接口逻辑完整保留；如需还原页面图标，自行放一张同名图片即可。
