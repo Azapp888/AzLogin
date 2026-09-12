@@ -69,6 +69,37 @@ class Session {
         );
         writeData('sessions', sessions);
     }
+
+    /**
+     * 分页查询全部会话(供管理后台使用),按创建时间倒序
+     */
+    static list({ page = 1, pageSize = 20 } = {}) {
+        const sessions = readData('sessions');
+        const sorted = [...sessions].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        const total = sorted.length;
+        const start = (Number(page) - 1) * Number(pageSize);
+        return { list: sorted.slice(start, start + Number(pageSize)), total };
+    }
+
+    /**
+     * 按会话记录 id 查询(管理后台吊销会话用)
+     */
+    static findById(id) {
+        const sessions = readData('sessions');
+        return sessions.find(s => s.id === Number(id)) || null;
+    }
+
+    /**
+     * 按会话记录 id 吊销
+     */
+    static deleteById(id) {
+        let sessions = readData('sessions');
+        const existed = sessions.some(s => s.id === Number(id));
+        if (!existed) return false;
+        sessions = sessions.filter(s => s.id !== Number(id));
+        writeData('sessions', sessions);
+        return true;
+    }
 }
 
 module.exports = Session;

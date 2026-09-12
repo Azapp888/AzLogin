@@ -1,95 +1,87 @@
-# Azapp统一用户中心
+# Azapp 统一用户中心（AzLogin）
 
-支持Azapp和AzKpop双站点的一号通行系统，实现统一注册、统一登录、跨站会话共享。
+为 **Azapp** 与 **AzKpop** 双站点提供「一号通行」的统一认证系统：统一注册、统一登录、跨站会话共享，并对外提供标准的 OAuth 2.0 授权码接口。
 
-## 项目结构
+## ✨ 功能特性
+
+- **统一账号** — 一次注册，Azapp / AzKpop 双站通用
+- **统一登录 + 跨站会话共享（SSO）** — 登录一次即可在各站点间带着会话跳转
+- **OAuth 2.0 授权码模式** — `authorize` / `token` / `userinfo` 三个标准端点，第三方站用 `client_id` + `client_secret` 接入
+- **JWT 双令牌** — access token + refresh token，可配置有效期
+- **邮箱验证码** — 基于 SMTP 的注册 / 找回验证
+- **用户资料与头像** — 昵称、头像上传与修改
+- **管理端** — 账号管理、OAuth 客户端（应用）管理、会话查看
+- **三套存储实现** — MySQL、SQLite、纯 JSON 文件，按部署环境自由切换
+
+## 🧱 技术栈
+
+| 层 | 选型 |
+|---|---|
+| 运行时 | Node.js（Express） |
+| 数据 | MySQL / SQLite / JSON 文件（三选一） |
+| 认证 | JWT（jsonwebtoken）、OAuth 2.0 授权码 |
+| 邮件 | Nodemailer（SMTP） |
+| 前端 | 原生 HTML5 / CSS3 / JavaScript |
+
+## 📁 目录结构
 
 ```
-AzappLogin/
-├── config/
-│   └── database.js          # 数据库连接配置
-├── models/
-│   ├── User.js              # 用户模型
-│   ├── Session.js           # 会话模型
-│   └── UserLog.js           # 用户日志模型
-├── routes/
-│   └── auth.js              # 认证路由
-├── middleware/
-│   └── auth.js              # 认证中间件
-├── utils/
-│   ├── crypto.js            # 加密工具
-│   └── jwt.js               # JWT工具
-├── database_schema.sql      # 数据库表结构
-├── server.js                # 主服务入口
-├── package.json
-├── .env.example             # 环境变量示例
-├── DEPLOYMENT.md            # 详细部署文档
-└── README.md
+azapp-login/
+├── server.js                # 入口：MySQL 版
+├── server-sqlite.js         # 入口：SQLite 版
+├── server-json.js           # 入口：JSON 文件版
+├── server-frontend.js       # 前端静态服务 + API 反向代理
+├── config/                  # 站点、数据库、邮件等配置
+├── middleware/              # 鉴权 / 错误处理中间件
+├── models/                  # 数据模型（MySQL）
+├── models-sqlite/           # 数据模型（SQLite）
+├── models-json/             # 数据模型（JSON）
+├── routes/                  # 路由（MySQL）：auth / oauth / user / admin
+├── routes-sqlite/           # 路由（SQLite）
+├── routes-json/             # 路由（JSON）
+├── migrations/              # 数据库迁移脚本
+├── public/                  # 登录 / 注册 / 个人中心 / 管理端页面
+├── utils/                   # 通用工具（邮件、令牌、校验等）
+├── test/                    # 接口测试脚本
+├── database_schema.sql      # MySQL 建表语句
+├── DATABASE_SETUP.md        # 数据库初始化说明
+└── DEPLOYMENT.md            # 部署说明
 ```
 
-## 核心特性
-
-- ✅ **统一用户数据库** - 全局唯一用户表，账号全局唯一
-- ✅ **跨站登录共享** - 一处登录，全平台保持登录状态
-- ✅ **实时数据同步** - 昵称/头像修改实时同步，无数据不一致
-- ✅ **密码安全加密** - bcrypt加盐加密存储
-- ✅ **基础安全防护** - 防越权、会话管理、操作日志
-
-## 快速开始
-
-### 1. 安装依赖
+## 🚀 快速开始
 
 ```bash
 npm install
+cp .env.example .env        # 按需修改数据库、SMTP、JWT 配置
+
+node server.js              # MySQL 版，默认 8001
+# node server-sqlite.js     # SQLite 版
+# node server-json.js       # JSON 版（零依赖，最快跑起来）
+
+node server-frontend.js     # 前端页面，默认 3001
 ```
 
-### 2. 配置环境
+浏览器打开 `http://localhost:3001` 即可看到统一登录页。
 
-复制 `.env.example` 为 `.env` 并修改配置：
+## ⚙️ 环境变量
 
-```env
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=azapp_auth
-JWT_SECRET=your-secret-key
-COOKIE_DOMAIN=.your-domain.com
-```
+完整清单见 [`.env.example`](.env.example)，常用项：
 
-### 3. 导入数据库
+| 变量 | 说明 |
+|---|---|
+| `PORT` | 后端 API 端口（默认 8001） |
+| `FRONTEND_PORT` / `FRONTEND_ORIGIN` | 前端端口与地址 |
+| `BACKEND_URL` | 前端代理的后端地址 |
+| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | MySQL 连接 |
+| `JWT_SECRET` / `JWT_EXPIRES_IN` / `JWT_REFRESH_EXPIRES_IN` | 令牌配置，**生产环境务必替换** |
+| `SMTP_USER` / `SMTP_PASS` | 发信账号 |
+| `SITE_AZAPP_DOMAIN` / `SITE_AZKPOP_DOMAIN` | 允许互通的站点域名 |
+| `ADMIN_ACCOUNTS` | 管理员账号列表 |
 
-```bash
-mysql -u root -p < database_schema.sql
-```
+## 🔐 安全说明
 
-### 4. 启动服务
+仓库中**不包含** `.env`（数据库密码、JWT 密钥、SMTP 授权码）、运行时 `data/` 数据、上传文件与测试账号数据，仅保留 `.env.example` 作为模板。部署前请自行生成强随机 `JWT_SECRET`。
 
-```bash
-npm start
-```
-
-## API接口
-
-| 接口 | 方法 | 说明 |
-|------|------|------|
-| /api/auth/register | POST | 用户注册 |
-| /api/auth/login | POST | 用户登录 |
-| /api/auth/logout | POST | 用户登出 |
-| /api/auth/profile | GET | 获取用户信息 |
-| /api/auth/profile | PUT | 更新用户资料 |
-| /api/auth/password | PUT | 修改密码 |
-| /api/auth/refresh | POST | 刷新会话 |
-| /api/auth/check | GET | 检查登录状态 |
-
-详细文档请查看 [DEPLOYMENT.md](./DEPLOYMENT.md)
-
-## 技术栈
-
-- Node.js + Express
-- MySQL
-- bcryptjs（密码加密）
-- cookie-parser（Cookie管理）
-
-## 许可证
+## 📄 License
 
 MIT

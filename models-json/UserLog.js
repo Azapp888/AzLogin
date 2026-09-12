@@ -24,6 +24,36 @@ class UserLog {
             .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
             .slice(0, limit);
     }
+
+    /**
+     * 分页查询日志(支持按用户/动作类型筛选),按时间倒序
+     */
+    static list({ userId, action, page = 1, pageSize = 20 } = {}) {
+        const logs = readData('user_logs');
+        let filtered = logs;
+        if (userId !== undefined && userId !== null && userId !== '') {
+            filtered = filtered.filter(l => l.user_id === Number(userId));
+        }
+        if (action) {
+            filtered = filtered.filter(l => l.action === action);
+        }
+        filtered = [...filtered].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        const total = filtered.length;
+        const start = (Number(page) - 1) * Number(pageSize);
+        return { list: filtered.slice(start, start + Number(pageSize)), total };
+    }
+
+    /**
+     * 按动作类型统计数量(供管理后台统计面板使用)
+     */
+    static countByAction() {
+        const logs = readData('user_logs');
+        const counts = {};
+        logs.forEach(l => {
+            counts[l.action] = (counts[l.action] || 0) + 1;
+        });
+        return counts;
+    }
 }
 
 module.exports = UserLog;

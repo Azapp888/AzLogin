@@ -7,6 +7,7 @@ require('dotenv').config();
 const authRoutes = require('./routes-json/auth');
 const oauthRoutes = require('./routes-json/oauth');
 const clientRoutes = require('./routes-json/clients');
+const adminRoutes = require('./routes-json/admin');
 const Session = require('./models-json/Session');
 const EmailVerification = require('./models-json/EmailVerification');
 const AuthorizationCode = require('./models-json/AuthorizationCode');
@@ -76,6 +77,7 @@ app.use((req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/oauth', oauthRoutes);
 app.use('/api/clients', clientRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get('/api/health', (req, res) => {
     res.json({

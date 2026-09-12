@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员后台 - Azapp</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f7f7f7;
+            min-height: 100vh;
+            color: #000;
+        }
+
+        /* ===== 登录视图 ===== */
+        #login-view {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px 36px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+        .login-box .logo { margin-bottom: 24px; }
+        .login-box .logo img { height: 64px; margin-bottom: 12px; }
+        .login-box h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+        .login-box p.sub { color: #6a6a6a; margin: 8px 0 28px; font-size: 14px; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #000;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            background: #fff;
+            border: 1px solid #d0d0d0;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #000;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus { border-color: #000; border-width: 2px; }
+        .form-group input::placeholder { color: #9a9a9a; }
+
+        .captcha-row { display: flex; gap: 12px; align-items: center; }
+        .captcha-row input { flex: 1; }
+        .captcha-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f5f5f5;
+            border: 1px solid #d0d0d0;
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+        .captcha-box .q { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+        .captcha-box button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6a6a6a;
+            font-size: 18px;
+            padding: 4px;
+        }
+        .captcha-box button:hover { color: #000; }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 500px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary { background: #1DB954; color: #000; }
+        .btn-primary:hover:not(:disabled) { background: #1ed760; transform: scale(1.02); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .message {
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            text-align: left;
+        }
+        .message.error { background: rgba(229, 57, 53, 0.1); color: #e91429; }
+        .message.success { background: rgba(29, 185, 84, 0.1); color: #1DB954; }
+        .message.show { display: block; }
+
+        /* ===== 主视图 ===== */
+        #admin-view { display: none; min-height: 100vh; }
+
+        .navbar {
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+        .navbar-brand img { height: 32px; }
+        .navbar-brand .badge {
+            background: #1DB954;
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 500px;
+            font-weight: 600;
+        }
+        .navbar-actions { display: flex; align-items: center; gap: 16px; }
+        .navbar-user { font-size: 14px; color: #6a6a6a; }
+        .logout-btn {
+            background: none;
+            border: 1px solid #d0d0d0;
+            border-radius: 500px;
+            padding: 7px 18px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #000;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover { border-color: #000; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 22px 24px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+        .stat-card .label { font-size: 13px; color: #6a6a6a; margin-bottom: 8px; }
+        .stat-card .value { font-size: 30px; font-weight: 700; letter-spacing: -1px; }
+        .stat-card .value small { font-size: 14px; color: #9a9a9a; font-weight: 500; }
+
+        /* 页签 */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #6a6a6a;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            user-select: none;
+            transition: color 0.2s;
+        }
+        .tab:hover { color: #000; }
+        .tab.active { color: #000; border-bottom-color: #1DB954; }
+
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        /* 工具栏 */
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .toolbar input, .toolbar select {
+            padding: 10px 14px;
+            border: 1px solid #d0d0d0;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            color: #000;
+        }
+        .toolbar input:focus, .toolbar select:focus { border-color: #000; }
+        .toolbar input { flex: 1; min-width: 220px; max-width: 320px; }
+        .btn-sm {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 500px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #1DB954;
+            color: #000;
+        }
+        .btn-sm:hover:not(:disabled) { background: #1ed760; }
+        .btn-sm:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-ghost {
+            background: #fff;
+            border: 1px solid #d0d0d0;
+            color: #000;
+        }
+        .btn-ghost:hover:not(:disabled) { border-color: #000; }
+
+        /* 表格 */
+        .table-wrap {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        thead th {
+            text-align: left;
+            padding: 14px 16px;
+            color: #6a6a6a;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+        }
+        tbody td {
+            padding: 13px 16px;
+            border-bottom: 1px solid #f3f3f3;
+            vertical-align: middle;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #fafafa; }
+
+        .user-cell { display: flex; align-items: center; gap: 12px; }
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #555;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .nickname { font-weight: 600; }
+        .account { font-size: 12px; color: #9a9a9a; margin-top: 2px; }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 500px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .tag-green { background: rgba(29, 185, 84, 0.12); color: #1a9e49; }
+        .tag-red { background: rgba(229, 57, 53, 0.12); color: #e91429; }
+        .tag-gray { background: #f0f0f0; color: #6a6a6a; }
+        .tag-orange { background: rgba(255, 152, 0, 0.14); color: #e07b00; }
+        .tag-blue { background: rgba(33, 150, 243, 0.12); color: #1565c0; }
+
+        .actions-cell { display: flex; gap: 8px; flex-wrap: wrap; }
+        .link-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1565c0;
+            padding: 2px 0;
+        }
+        .link-btn:hover { text-decoration: underline; }
+        .link-btn.danger { color: #e91429; }
+        .link-btn.warn { color: #e07b00; }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 14px 16px;
+            font-size: 13px;
+            color: #6a6a6a;
+        }
+        .page-btn {
+            padding: 6px 14px;
+            border: 1px solid #d0d0d0;
+            background: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #000;
+        }
+        .page-btn:hover:not(:disabled) { border-color: #000; }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .empty {
+            padding: 48px;
+            text-align: center;
+            color: #9a9a9a;
+            font-size: 14px;
+        }
+
+        .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; color: #6a6a6a; word-break: break-all; }
+
+        /* 详情弹窗 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: #fff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 720px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 28px;
+        }
+        .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #9a9a9a;
+            line-height: 1;
+        }
+        .modal-close:hover { color: #000; }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px 20px;
+            margin-bottom: 24px;
+        }
+        .detail-item .k { font-size: 12px; color: #9a9a9a; margin-bottom: 4px; }
+        .detail-item .v { font-size: 14px; font-weight: 500; word-break: break-all; }
+        .detail-section { margin-bottom: 24px; }
+        .detail-section h3 { font-size: 14px; color: #6a6a6a; margin-bottom: 10px; }
+        .modal table { font-size: 13px; }
+        .modal thead th { padding: 10px 12px; }
+        .modal tbody td { padding: 9px 12px; }
+
+        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+        .btn-cancel {
+            padding: 10px 22px;
+            background: #fff;
+            border: 1px solid #d0d0d0;
+            border-radius: 500px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #000;
+        }
+        .btn-cancel:hover { border-color: #000; }
+        .btn-danger {
+            padding: 10px 22px;
+            background: #e91429;
+            color: #fff;
+            border: none;
+            border-radius: 500px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-danger:hover { background: #c3111f; }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 500px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 200;
+        }
+        #toast.show { opacity: 1; }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid currentColor;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 640px) {
+            .container { padding: 16px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 登录视图 -->
+    <div id="login-view">
+        <div class="login-box">
+            <div class="logo">
+                <img src="icon.png" alt="Azapp Logo">
+                <h1>管理员后台</h1>
+                <p class="sub">请使用管理员账号登录</p>
+            </div>
+            <div id="login-message" class="message"></div>
+            <form id="login-form" autocomplete="off">
+                <div class="form-group">
+                    <label for="account">账号 / 邮箱</label>
+                    <input type="text" id="account" placeholder="请输入管理员账号" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+                </div>
+                <div class="form-group">
+                    <label>图形验证码</label>
+                    <div class="captcha-row">
+                        <div class="captcha-box">
+                            <span class="q" id="captcha-q">加载中...</span>
+                            <button type="button" id="captcha-refresh" title="刷新验证码">↻</button>
+                        </div>
+                        <input type="number" id="captcha-answer" placeholder="答案" inputmode="numeric">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="login-btn">登录</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 后台主视图 -->
+    <div id="admin-view">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <img src="icon.png" alt="Logo">
+                <span class="badge">ADMIN</span>
+            </div>
+            <div class="navbar-actions">
+                <span class="navbar-user" id="navbar-user"></span>
+                <button class="logout-btn" id="logout-btn">退出登录</button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <!-- 统计卡片 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label">用户总数</div>
+                    <div class="value" id="stat-users">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">今日注册</div>
+                    <div class="value" id="stat-today">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">活跃会话</div>
+                    <div class="value" id="stat-sessions">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">操作日志</div>
+                    <div class="value" id="stat-logs">-</div>
+                </div>
+            </div>
+
+            <!-- 页签 -->
+            <div class="tabs">
+                <div class="tab active" data-tab="users">用户管理</div>
+                <div class="tab" data-tab="sessions">会话管理</div>
+                <div class="tab" data-tab="logs">操作日志</div>
+            </div>
+
+            <!-- 用户管理 -->
+            <div class="panel active" id="panel-users">
+                <div class="toolbar">
+                    <input type="text" id="user-keyword" placeholder="搜索账号 / 邮箱 / 昵称 / 手机号" value="">
+                    <select id="user-status">
+                        <option value="">全部状态</option>
+                        <option value="1">正常</option>
+                        <option value="0">已封禁</option>
+                    </select>
+                    <button class="btn-sm" id="user-search-btn">搜索</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>用户</th>
+                                <th>ID</th>
+                                <th>邮箱</th>
+                                <th>状态</th>
+                                <th>注册时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-tbody"></tbody>
+                    </table>
+                    <div class="pagination" id="user-pagination" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 会话管理 -->
+            <div class="panel" id="panel-sessions">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>用户</th>
+                                <th>设备</th>
+                                <th>IP</th>
+                                <th>站点</th>
+                                <th>创建时间</th>
+                                <th>过期时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="session-tbody"></tbody>
+                    </table>
+                    <div class="pagination" id="session-pagination" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 操作日志 -->
+            <div class="panel" id="panel-logs">
+                <div class="toolbar">
+                    <input type="number" id="log-user-id" placeholder="按用户ID筛选" min="1" style="max-width:160px;">
+                    <select id="log-action">
+                        <option value="">全部操作</option>
+                    </select>
+                    <button class="btn-sm" id="log-search-btn">筛选</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>用户</th>
+                                <th>操作</th>
+                                <th>IP</th>
+                                <th>站点</th>
+                                <th>详情</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-tbody"></tbody>
+                    </table>
+                    <div class="pagination" id="log-pagination" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户详情弹窗 -->
+    <div class="modal-overlay" id="user-modal">
+        <div class="modal">
+            <div class="modal-title">
+                用户详情
+                <button class="modal-close" id="user-modal-close">×</button>
+            </div>
+            <div class="detail-grid" id="user-detail-grid"></div>
+            <div class="detail-section">
+                <h3>活跃会话 (<span id="detail-session-count">0</span>)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>设备</th><th>IP</th><th>站点</th><th>创建时间</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="detail-session-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="detail-section">
+                <h3>最近日志</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>时间</th><th>操作</th><th>IP</th><th>详情</th></tr>
+                        </thead>
+                        <tbody id="detail-log-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="user-modal-cancel">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // ===== 工具函数 =====
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function formatDate(s) {
+            if (!s) return '-';
+            const d = new Date(s);
+            if (isNaN(d)) return '-';
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function statusTag(status) {
+            return status === 1
+                ? '<span class="tag tag-green">正常</span>'
+                : '<span class="tag tag-red">已封禁</span>';
+        }
+
+        function roleTag(role) {
+            return role === 'admin'
+                ? '<span class="tag tag-blue">管理员</span>'
+                : '<span class="tag tag-gray">普通用户</span>';
+        }
+
+        function avatarHtml(user) {
+            const initial = (user.nickname || user.account || '?').charAt(0).toUpperCase();
+            if (user.avatar_url) {
+                return `<div class="avatar"><img src="${escapeHtml(user.avatar_url)}" alt=""></div>`;
+            }
+            return `<div class="avatar">${escapeHtml(initial)}</div>`;
+        }
+
+        async function api(url, options) {
+            const res = await fetch(url, {
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                ...options
+            });
+            let data;
+            try { data = await res.json(); } catch { data = {}; }
+            if (!res.ok) {
+                const err = new Error(data.message || '请求失败');
+                err.status = res.status;
+                throw err;
+            }
+            return data;
+        }
+
+        let toastTimer = null;
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        // ===== 登录态与登录 =====
+        let currentUser = null;
+
+        async function loadCaptcha() {
+            try {
+                const res = await api('/api/auth/captcha');
+                document.getElementById('captcha-q').textContent = res.data.question;
+                document.getElementById('captcha-answer').value = '';
+                sessionStorage.setItem('captcha_id', res.data.captchaId);
+            } catch (e) {
+                document.getElementById('captcha-q').textContent = '加载失败';
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('login-view').style.display = 'flex';
+            document.getElementById('admin-view').style.display = 'none';
+            loadCaptcha();
+        }
+
+        function showAdmin(user) {
+            currentUser = user;
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('admin-view').style.display = 'block';
+            document.getElementById('navbar-user').textContent = user.nickname + ' (' + user.account + ')';
+            loadStats();
+            loadUsers();
+            loadSessions();
+            loadLogs();
+        }
+
+        async function checkAuth() {
+            try {
+                const res = await api('/api/admin/stats');
+                // 有会话但无管理员权限时 stats 返回 403,会被上面的 throw 捕获
+                // 有管理员权限时直接渲染统计
+                renderStats(res.data);
+                // 同时获取当前用户信息
+                const profile = await api('/api/auth/profile');
+                currentUser = profile.data.user;
+                document.getElementById('navbar-user').textContent =
+                    (currentUser.nickname || '') + ' (' + currentUser.account + ')';
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('admin-view').style.display = 'block';
+                loadUsers();
+                loadSessions();
+                loadLogs();
+                return true;
+            } catch (e) {
+                if (e.status === 401) {
+                    showLogin();
+                } else if (e.status === 403) {
+                    document.getElementById('login-message').className = 'message error show';
+                    document.getElementById('login-message').textContent = '当前账号没有管理员权限';
+                    showLogin();
+                } else {
+                    showLogin();
+                }
+                return false;
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>登录中...';
+            try {
+                const account = document.getElementById('account').value.trim();
+                const password = document.getElementById('password').value;
+                const captchaId = sessionStorage.getItem('captcha_id');
+                const captchaAnswer = document.getElementById('captcha-answer').value;
+                // 若尚未获取 captchaId,先从服务器获取
+                if (!captchaId) {
+                    await loadCaptcha();
+                    throw new Error('请重新输入验证码');
+                }
+                const res = await api('/api/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        account, password,
+                        captchaId,
+                        captchaAnswer: Number(captchaAnswer)
+                    })
+                });
+                // 登录成功后校验管理员身份
+                try {
+                    await api('/api/admin/stats');
+                } catch (err) {
+                    if (err.status === 403) {
+                        await api('/api/auth/logout', { method: 'POST' });
+                        throw new Error('该账号不是管理员,无法登录后台');
+                    }
+                    throw err;
+                }
+                showAdmin(res.data.user);
+            } catch (err) {
+                const msgEl = document.getElementById('login-message');
+                msgEl.className = 'message error show';
+                msgEl.textContent = err.message || '登录失败,请重试';
+                loadCaptcha();
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '登录';
+            }
+        });
+
+        document.getElementById('captcha-refresh').addEventListener('click', loadCaptcha);
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            try { await api('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+            sessionStorage.removeItem('captcha_id');
+            showLogin();
+        });
+
+        // ===== 统计 =====
+        function renderStats(stats) {
+            document.getElementById('stat-users').textContent = stats.totalUsers || 0;
+            document.getElementById('stat-today').textContent = stats.todayRegisters || 0;
+            document.getElementById('stat-sessions').textContent = stats.totalSessions || 0;
+            document.getElementById('stat-logs').textContent = stats.totalLogs || 0;
+        }
+
+        async function loadStats() {
+            try {
+                const res = await api('/api/admin/stats');
+                renderStats(res.data);
+            } catch (e) {}
+        }
+
+        // ===== 页签切换 =====
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const name = tab.dataset.tab;
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                document.getElementById('panel-' + name).classList.add('active');
+                if (name === 'users') loadUsers();
+                if (name === 'sessions') loadSessions();
+                if (name === 'logs') loadLogs();
+            });
+        });
+
+        // ===== 用户管理 =====
+        let userPage = 1;
+        let userTotal = 0;
+
+        async function loadUsers(page = 1) {
+            userPage = page;
+            const keyword = document.getElementById('user-keyword').value.trim();
+            const status = document.getElementById('user-status').value;
+            const tbody = document.getElementById('user-tbody');
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">加载中...</td></tr>';
+            try {
+                const params = new URLSearchParams({ page, pageSize: 20 });
+                if (keyword) params.set('keyword', keyword);
+                if (status !== '') params.set('status', status);
+                const res = await api('/api/admin/users?' + params.toString());
+                userTotal = res.data.total;
+                renderUserRows(tbody, res.data.list);
+                renderPagination('user-pagination', page, res.data.total, 20, loadUsers);
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty">${escapeHtml(e.message)}</td></tr>`;
+            }
+        }
+
+        function renderUserRows(tbody, users) {
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无用户</td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map(u => {
+                const locked = u.locked_until && new Date(u.locked_until) > new Date();
+                let lockTag = locked ? '<span class="tag tag-orange">锁定中</span>' : '';
+                return `<tr>
+                    <td>
+                        <div class="user-cell">
+                            ${avatarHtml(u)}
+                            <div>
+                                <div class="nickname">${escapeHtml(u.nickname || '-')} ${roleTag(u.role || 'user')}</div>
+                                <div class="account">${escapeHtml(u.account || '')}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="mono">${u.id}</td>
+                    <td>${escapeHtml(u.email || '-')}</td>
+                    <td>${statusTag(u.status)} ${lockTag}</td>
+                    <td>${formatDate(u.created_at)}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="link-btn" onclick="openUserDetail(${u.id})">详情</button>
+                            ${u.status === 1
+                                ? `<button class="link-btn warn" onclick="banUser(${u.id})">封禁</button>`
+                                : `<button class="link-btn" onclick="unbanUser(${u.id})">解封</button>`}
+                            ${locked ? `<button class="link-btn" onclick="unlockUser(${u.id})">解锁</button>` : ''}
+                            <button class="link-btn warn" onclick="resetPassword(${u.id})">重置密码</button>
+                            <button class="link-btn danger" onclick="deleteUser(${u.id})">删除</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        document.getElementById('user-search-btn').addEventListener('click', () => loadUsers(1));
+        document.getElementById('user-keyword').addEventListener('keydown', e => {
+            if (e.key === 'Enter') loadUsers(1);
+        });
+        document.getElementById('user-status').addEventListener('change', () => loadUsers(1));
+
+        async function banUser(id) {
+            if (!confirm('确定要封禁该用户吗?封禁后无法登录。')) return;
+            try {
+                await api('/api/admin/users/' + id + '/status', {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: 0 })
+                });
+                toast('用户已封禁');
+                loadUsers(userPage);
+            } catch (e) { toast(e.message); }
+        }
+
+        async function unbanUser(id) {
+            try {
+                await api('/api/admin/users/' + id + '/status', {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: 1 })
+                });
+                toast('用户已解封');
+                loadUsers(userPage);
+            } catch (e) { toast(e.message); }
+        }
+
+        async function unlockUser(id) {
+            try {
+                await api('/api/admin/users/' + id + '/unlock', { method: 'POST' });
+                toast('账户锁定已解除');
+                loadUsers(userPage);
+            } catch (e) { toast(e.message); }
+        }
+
+        async function resetPassword(id) {
+            const newPassword = prompt('请输入新密码(至少8位,包含字母和数字):');
+            if (!newPassword) return;
+            if (newPassword.length < 8 || !/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+                toast('密码至少8位,且包含字母和数字');
+                return;
+            }
+            try {
+                await api('/api/admin/users/' + id + '/reset-password', {
+                    method: 'POST',
+                    body: JSON.stringify({ newPassword })
+                });
+                toast('密码已重置,该用户所有会话已失效');
+            } catch (e) { toast(e.message); }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('确定要删除该用户吗?此操作不可恢复!')) return;
+            if (!confirm('再次确认:删除用户将同时清除其所有会话与数据。')) return;
+            try {
+                await api('/api/admin/users/' + id, { method: 'DELETE' });
+                toast('用户已删除');
+                loadUsers(userPage);
+            } catch (e) { toast(e.message); }
+        }
+
+        // ===== 用户详情弹窗 =====
+        async function openUserDetail(id) {
+            try {
+                const res = await api('/api/admin/users/' + id);
+                const { user, sessions, logs } = res.data;
+                const locked = user.locked_until && new Date(user.locked_until) > new Date();
+                document.getElementById('user-detail-grid').innerHTML = `
+                    <div class="detail-item"><div class="k">ID</div><div class="v mono">${user.id}</div></div>
+                    <div class="detail-item"><div class="k">账号</div><div class="v">${escapeHtml(user.account)}</div></div>
+                    <div class="detail-item"><div class="k">昵称</div><div class="v">${escapeHtml(user.nickname || '-')}</div></div>
+                    <div class="detail-item"><div class="k">邮箱</div><div class="v">${escapeHtml(user.email || '-')}</div></div>
+                    <div class="detail-item"><div class="k">手机</div><div class="v">${escapeHtml(user.phone || '-')}</div></div>
+                    <div class="detail-item"><div class="k">角色</div><div class="v">${roleTag(user.role || 'user')}</div></div>
+                    <div class="detail-item"><div class="k">状态</div><div class="v">${statusTag(user.status)} ${locked ? '<span class="tag tag-orange">锁定中</span>' : ''}</div></div>
+                    <div class="detail-item"><div class="k">失败次数</div><div class="v">${user.failed_login_count || 0}</div></div>
+                    <div class="detail-item"><div class="k">注册时间</div><div class="v">${formatDate(user.created_at)}</div></div>
+                    <div class="detail-item"><div class="k">最后更新</div><div class="v">${formatDate(user.updated_at)}</div></div>
+                `;
+                document.getElementById('detail-session-count').textContent = sessions.length;
+                const sessionTbody = document.getElementById('detail-session-tbody');
+                sessionTbody.innerHTML = sessions.length === 0
+                    ? '<tr><td colspan="5" class="empty">暂无活跃会话</td></tr>'
+                    : sessions.map(s => `<tr>
+                        <td>${escapeHtml((s.device_info || '-').slice(0, 60))}</td>
+                        <td>${escapeHtml(s.ip_address || '-')}</td>
+                        <td>${escapeHtml(s.site || '-')}</td>
+                        <td>${formatDate(s.created_at)}</td>
+                        <td><button class="link-btn danger" onclick="revokeSession(${s.id})">吊销</button></td>
+                    </tr>`).join('');
+                const logTbody = document.getElementById('detail-log-tbody');
+                logTbody.innerHTML = logs.length === 0
+                    ? '<tr><td colspan="4" class="empty">暂无日志</td></tr>'
+                    : logs.map(l => `<tr>
+                        <td>${formatDate(l.created_at)}</td>
+                        <td><span class="tag tag-gray">${escapeHtml(l.action_label)}</span></td>
+                        <td>${escapeHtml(l.ip_address || '-')}</td>
+                        <td class="mono">${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
+                    </tr>`).join('');
+                document.getElementById('user-modal').classList.add('show');
+            } catch (e) {
+                toast(e.message);
+            }
+        }
+
+        document.getElementById('user-modal-close').addEventListener('click', () => {
+            document.getElementById('user-modal').classList.remove('show');
+        });
+        document.getElementById('user-modal-cancel').addEventListener('click', () => {
+            document.getElementById('user-modal').classList.remove('show');
+        });
+        document.getElementById('user-modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('user-modal')) {
+                document.getElementById('user-modal').classList.remove('show');
+            }
+        });
+
+        async function revokeSession(id) {
+            try {
+                await api('/api/admin/sessions/' + id + '/revoke', { method: 'POST' });
+                toast('会话已吊销');
+                loadSessions();
+                // 若详情弹窗打开,刷新详情
+                const modal = document.getElementById('user-modal');
+                if (modal.classList.contains('show')) {
+                    const idInput = document.querySelector('#user-detail-grid .v.mono');
+                    if (idInput) openUserDetail(Number(idInput.textContent));
+                }
+            } catch (e) { toast(e.message); }
+        }
+
+        // ===== 会话管理 =====
+        let sessionPage = 1;
+
+        async function loadSessions(page = 1) {
+            sessionPage = page;
+            const tbody = document.getElementById('session-tbody');
+            tbody.innerHTML = '<tr><td colspan="7" class="empty">加载中...</td></tr>';
+            try {
+                const res = await api('/api/admin/sessions?page=' + page + '&pageSize=20');
+                const list = res.data.list;
+                tbody.innerHTML = list.length === 0
+                    ? '<tr><td colspan="7" class="empty">暂无会话</td></tr>'
+                    : list.map(s => `<tr>
+                        <td>
+                            <div class="user-cell">
+                                ${avatarHtml({ nickname: s.nickname, account: s.account, avatar_url: null })}
+                                <div>
+                                    <div class="nickname">${escapeHtml(s.nickname || '-')}</div>
+                                    <div class="account">ID: ${s.user_id} · ${escapeHtml(s.account || '')}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="mono">${escapeHtml((s.device_info || '-').slice(0, 50))}</td>
+                        <td>${escapeHtml(s.ip_address || '-')}</td>
+                        <td><span class="tag tag-gray">${escapeHtml(s.site || '-')}</span></td>
+                        <td>${formatDate(s.created_at)}</td>
+                        <td>${formatDate(s.expires_at)}</td>
+                        <td><button class="link-btn danger" onclick="revokeSession(${s.id})">吊销</button></td>
+                    </tr>`).join('');
+                renderPagination('session-pagination', page, res.data.total, 20, loadSessions);
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHtml(e.message)}</td></tr>`;
+            }
+        }
+
+        // ===== 操作日志 =====
+        let logPage = 1;
+        const ACTION_LABELS = {
+            register: '注册',
+            register_email: '邮箱注册',
+            login: '登录',
+            login_email: '验证码登录',
+            login_failed: '登录失败',
+            login_blocked: '登录被拦截',
+            login_with_code_failed: '验证码登录失败',
+            logout: '登出',
+            send_code: '发送验证码',
+            profile_update: '更新资料',
+            update_avatar: '更新头像',
+            password_change: '修改密码',
+            oauth_authorize: 'OAuth授权',
+            oauth_client_create: '创建应用',
+            oauth_client_regenerate_secret: '重置密钥',
+            oauth_client_revoke: '吊销应用',
+            admin_update_status: '管理员封禁/解封',
+            admin_unlock_user: '管理员解锁',
+            admin_reset_password: '管理员重置密码',
+            admin_delete_user: '管理员删除用户',
+            admin_revoke_session: '管理员吊销会话',
+            admin_revoke_user_sessions: '管理员吊销用户会话'
+        };
+
+        function initActionSelect() {
+            const select = document.getElementById('log-action');
+            Object.entries(ACTION_LABELS).forEach(([key, label]) => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = label;
+                select.appendChild(opt);
+            });
+        }
+
+        async function loadLogs(page = 1) {
+            logPage = page;
+            const userId = document.getElementById('log-user-id').value.trim();
+            const action = document.getElementById('log-action').value;
+            const tbody = document.getElementById('log-tbody');
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">加载中...</td></tr>';
+            try {
+                const params = new URLSearchParams({ page, pageSize: 20 });
+                if (userId) params.set('userId', userId);
+                if (action) params.set('action', action);
+                const res = await api('/api/admin/logs?' + params.toString());
+                const list = res.data.list;
+                tbody.innerHTML = list.length === 0
+                    ? '<tr><td colspan="6" class="empty">暂无日志</td></tr>'
+                    : list.map(l => `<tr>
+                        <td>${formatDate(l.created_at)}</td>
+                        <td>${escapeHtml(l.account || ('ID:' + (l.user_id ?? '-' )))}</td>
+                        <td><span class="tag tag-gray">${escapeHtml(l.action_label)}</span></td>
+                        <td>${escapeHtml(l.ip_address || '-')}</td>
+                        <td><span class="tag tag-gray">${escapeHtml(l.site || '-')}</span></td>
+                        <td class="mono">${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
+                    </tr>`).join('');
+                renderPagination('log-pagination', page, res.data.total, 20, loadLogs);
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty">${escapeHtml(e.message)}</td></tr>`;
+            }
+        }
+
+        document.getElementById('log-search-btn').addEventListener('click', () => loadLogs(1));
+        document.getElementById('log-user-id').addEventListener('keydown', e => {
+            if (e.key === 'Enter') loadLogs(1);
+        });
+
+        // ===== 分页 =====
+        function renderPagination(containerId, page, total, pageSize, loadFn) {
+            const el = document.getElementById(containerId);
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (totalPages <= 1) {
+                el.style.display = 'none';
+                el.innerHTML = '';
+                return;
+            }
+            el.style.display = 'flex';
+            el.innerHTML = `
+                <span>共 ${total} 条 · 第 ${page}/${totalPages} 页</span>
+                <button class="page-btn" ${page <= 1 ? 'disabled' : ''} onclick="pagerGo('${containerId}', ${page - 1})">上一页</button>
+                <button class="page-btn" ${page >= totalPages ? 'disabled' : ''} onclick="pagerGo('${containerId}', ${page + 1})">下一页</button>
+            `;
+            window['pager_' + containerId] = loadFn;
+        }
+
+        function pagerGo(containerId, page) {
+            const loadFn = window['pager_' + containerId];
+            if (loadFn) loadFn(page);
+        }
+
+        // ===== 初始化 =====
+        initActionSelect();
+        checkAuth();
+    </script>
+</body>
+</html>

@@ -222,6 +222,19 @@ router.post('/login', [
             return res.status(401).json({ success: false, message: '账号或密码错误' });
         }
 
+        // 封禁检查
+        if (user.status !== 1) {
+            UserLog.create({
+                userId: user.id,
+                action: 'login_blocked',
+                site,
+                ipAddress,
+                userAgent,
+                details: { reason: 'account_banned' }
+            });
+            return res.status(403).json({ success: false, message: '账号已被封禁,请联系管理员' });
+        }
+
         // 账户锁定检查
         if (User.isLocked(user)) {
             const remainMs = new Date(user.locked_until) - new Date();
@@ -395,6 +408,19 @@ router.post('/login-with-code', [
                 userAgent,
                 details: { email }
             });
+        }
+
+        // 封禁检查(老用户)
+        if (!isNewUser && user.status !== 1) {
+            UserLog.create({
+                userId: user.id,
+                action: 'login_blocked',
+                site,
+                ipAddress,
+                userAgent,
+                details: { reason: 'account_banned' }
+            });
+            return res.status(403).json({ success: false, message: '账号已被封禁,请联系管理员' });
         }
 
         UserLog.create({

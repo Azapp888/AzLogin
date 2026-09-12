@@ -120,6 +120,79 @@ class User {
         writeData('users', users);
         return user;
     }
+
+    /**
+     * 分页查询用户列表(支持关键词/状态筛选)
+     * keyword 匹配 账号/邮箱/昵称;status 传 0|1 精确筛选
+     */
+    static list({ keyword, status, page = 1, pageSize = 20 } = {}) {
+        const users = readData('users');
+        let filtered = users;
+
+        if (keyword) {
+            const kw = String(keyword).toLowerCase();
+            filtered = filtered.filter(u =>
+                (u.account && u.account.toLowerCase().includes(kw)) ||
+                (u.email && u.email.toLowerCase().includes(kw)) ||
+                (u.nickname && u.nickname.toLowerCase().includes(kw)) ||
+                (u.phone && u.phone.toLowerCase().includes(kw))
+            );
+        }
+        if (status !== undefined && status !== null && status !== '') {
+            filtered = filtered.filter(u => u.status === Number(status));
+        }
+
+        // 新注册在前
+        filtered = [...filtered].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+        const total = filtered.length;
+        const start = (Number(page) - 1) * Number(pageSize);
+        const list = filtered.slice(start, start + Number(pageSize));
+        return { list, total };
+    }
+
+    /**
+     * 修改用户状态(1=正常 0=封禁)
+     */
+    static updateStatus(id, status) {
+        const users = readData('users');
+        const index = users.findIndex(u => u.id === id);
+        if (index === -1) return null;
+        const user = { ...users[index] };
+        user.status = status;
+        user.updated_at = now();
+        users[index] = user;
+        writeData('users', users);
+        return user;
+    }
+
+    /**
+     * 解除账户锁定(清空失败计数和锁定时间)
+     */
+    static unlock(id) {
+        const users = readData('users');
+        const index = users.findIndex(u => u.id === id);
+        if (index === -1) return null;
+        const user = { ...users[index] };
+        user.failed_login_count = 0;
+        user.locked_until = null;
+        user.updated_at = now();
+        users[index] = user;
+        writeData('users', users);
+        return user;
+    }
+
+    /**
+     * 删除用户(同时会清除其所有会话,由调用方负责)
+     */
+    static remove(id) {
+        let users = readData('users');
+        const existed = users.some(u => u.id === id);
+        if (!existed) return false;
+        users = users.filter(u => u.id !== id);
+        writeData('users', users);
+        return true;
+    }
 }
 
 module.exports = User;

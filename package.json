@@ -10,7 +10,7 @@
     "start:mysql": "node server.js",
     "start:json": "node server-json.js",
     "dev": "node server-frontend.js",
-    "test": "node test/functional.js && node test/oauth.js && node test/profile.js && node test/avatar.js && node test/split.js"
+    "test": "node test/functional.js && node test/oauth.js && node test/profile.js && node test/avatar.js && node test/split.js && node test/admin.js"
   },
   "keywords": [
     "auth",
