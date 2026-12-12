@@ -1,6 +1,6 @@
 {
   "name": "azapp-unified-auth",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Azapp统一用户中心 - 支持双站点一号通行",
   "main": "server-json.js",
   "scripts": {
