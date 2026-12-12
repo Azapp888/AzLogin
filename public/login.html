@@ -331,7 +331,10 @@
         <aside class="brand">
             <div class="brand-top">
                 <div class="brand-rule" aria-hidden="true"></div>
-                <img class="brand-mark" src="icon.svg" alt="Azapp">
+                <picture>
+                    <source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)">
+                    <img class="brand-mark" src="icon.svg" alt="Azapp" width="151" height="44">
+                </picture>
                 <h1>Azapp</h1>
                 <p class="brand-lede">一个账号，通行所有 Azapp 应用。</p>
             </div>

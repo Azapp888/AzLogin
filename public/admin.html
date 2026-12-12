@@ -733,7 +733,10 @@
     <!-- 登录视图 -->
     <div id="login-view">
         <div class="login-card">
-            <img class="login-logo" src="icon.svg" alt="Azapp Logo">
+            <picture>
+                <source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)">
+                <img class="login-logo" src="icon.svg" alt="Azapp Logo" width="103" height="30">
+            </picture>
             <h1>管理员后台</h1>
             <p class="login-sub">请使用管理员账号登录</p>
 
@@ -769,7 +772,7 @@
     <div id="admin-view">
         <nav class="navbar">
             <div class="navbar-brand">
-                <a href="index.html" title="返回个人中心"><img src="icon.svg" alt="Azapp"></a>
+                <a href="index.html" title="返回个人中心"><picture><source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)"><img src="icon.svg" alt="Azapp" width="82" height="24"></picture></a>
                 <span class="badge">ADMIN</span>
             </div>
             <div class="navbar-actions">
