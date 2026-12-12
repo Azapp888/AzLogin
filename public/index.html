@@ -4,493 +4,635 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>个人中心 - Azapp</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/theme.css">
     <style>
-        :root {
-            --primary: #1DB954;
-            --primary-hover: #1ed760;
-            --bg: #f5f5f5;
-            --card-bg: #ffffff;
-            --text: #121212;
-            --text-secondary: #6a6a6a;
-            --text-tertiary: #9a9a9a;
-            --border: #e8e8e8;
-            --danger: #e91429;
-            --danger-hover: #ff4455;
-            --radius: 12px;
-            --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
-        }
+        /* 页面私有组件样式。tokens 全部来自 css/theme.css，这里不重复定义颜色/字号/间距。 */
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            padding-bottom: 40px;
-        }
+        body { padding-bottom: var(--sp-10); }
 
         /* ===== 顶部导航 ===== */
         .navbar {
-            background: var(--card-bg);
-            border-bottom: 1px solid var(--border);
-            padding: 0 24px;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             position: sticky;
             top: 0;
             z-index: 100;
+            height: var(--nav-h);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+        .navbar-inner {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            height: 100%;
+            padding: 0 var(--container-pad);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--sp-4);
         }
         .navbar-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
-            font-size: 18px;
-            font-weight: 700;
+            gap: var(--sp-3);
+            color: var(--text);
+            text-decoration: none;
+            min-width: 0;
         }
-        .navbar-brand img { height: 32px; }
-        .navbar-brand span { color: var(--text); }
-        .navbar-actions { display: flex; gap: 12px; align-items: center; }
+        .navbar-brand:hover { text-decoration: none; }
+        .navbar-brand picture { display: flex; }
+        .navbar-brand img { height: 24px; width: auto; }
+        .navbar-actions { display: flex; align-items: center; gap: var(--sp-2); }
         .logout-btn {
+            height: 32px;
+            padding: 0 var(--sp-3);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-md);
             background: transparent;
-            border: 1px solid var(--border);
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
             color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.2s;
+            font-size: var(--fs-13);
+            line-height: var(--lh-13);
+            font-weight: var(--fw-semibold);
+            white-space: nowrap;
+            transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
         }
-        .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+        .logout-btn:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+            background: var(--danger-tint);
+        }
 
-        /* ===== 主容器 ===== */
+        /* ===== 容器 / 页头 ===== */
         .container {
-            max-width: 960px;
+            max-width: var(--container-max);
             margin: 0 auto;
-            padding: 32px 24px;
+            padding: var(--sp-8) var(--container-pad) var(--sp-10);
+        }
+        .page-head { margin-bottom: var(--sp-7); }
+        .page-head h1 { letter-spacing: var(--tracking-tight); }
+        .page-sub {
+            margin-top: var(--sp-2);
+            max-width: 64ch;
+            font-size: var(--fs-14);
+            line-height: var(--lh-14);
+            color: var(--text-secondary);
         }
 
-        /* ===== 个人信息卡片 ===== */
+        /* ===== 个人信息卡 ===== */
         .profile-header {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 32px;
-            margin-bottom: 24px;
             display: flex;
-            align-items: center;
-            gap: 28px;
-            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: var(--sp-6);
+            padding: var(--sp-6);
+            margin-bottom: var(--sp-8);
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            box-shadow: var(--sh-1);
         }
-
-        .avatar-wrapper {
-            position: relative;
-            flex-shrink: 0;
-        }
+        .avatar-wrapper { flex: none; }
         .avatar {
-            width: 104px;
-            height: 104px;
-            border-radius: 50%;
-            object-fit: cover;
-            background: var(--primary);
+            width: 96px;
+            height: 96px;
+            flex: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #000;
-            font-size: 42px;
-            font-weight: 700;
             overflow: hidden;
+            border-radius: var(--r-full);
+            background: var(--surface-active);
+            color: var(--text-secondary);
+            font-size: 38px;
+            font-weight: var(--fw-semibold);
+            line-height: 1;
+            user-select: none;
         }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-        .profile-info { flex: 1; min-width: 200px; }
+        .profile-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-2);
+        }
         .nickname-row {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: var(--sp-3);
         }
         .nickname {
-            font-size: 26px;
-            font-weight: 700;
+            font-size: var(--fs-24);
+            line-height: var(--lh-24);
+            font-weight: var(--fw-bold);
+            letter-spacing: var(--tracking-tight);
             color: var(--text);
+            overflow-wrap: anywhere;
         }
-        .nickname-input {
-            font-size: 26px;
-            font-weight: 700;
-            color: var(--text);
-            border: 1px solid var(--primary);
-            border-radius: 6px;
-            padding: 2px 8px;
-            outline: none;
-            font-family: inherit;
-            min-width: 200px;
-        }
-        .nickname-input:focus { box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.2); }
-        .save-btn, .cancel-btn {
-            background: transparent;
-            border: 1px solid var(--border);
-            padding: 4px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .save-btn { background: var(--primary); color: #000; border-color: var(--primary); }
-        .save-btn:hover { background: #1ed760; }
-        .cancel-btn:hover { border-color: var(--text-secondary); color: var(--text-secondary); }
         .edit-btn {
+            height: 32px;
+            padding: 0 var(--sp-3);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-md);
             background: transparent;
-            border: 1px solid var(--border);
-            padding: 4px 12px;
-            border-radius: 6px;
-            font-size: 12px;
             color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.2s;
+            font-size: var(--fs-13);
+            line-height: var(--lh-13);
+            font-weight: var(--fw-semibold);
+            white-space: nowrap;
+            transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
         }
-        .edit-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .edit-btn:hover {
+            color: var(--text);
+            border-color: var(--text-tertiary);
+            background: var(--surface-hover);
+        }
 
         .profile-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 12px;
+            align-items: center;
+            gap: var(--sp-2);
         }
-        .meta-tag {
-            background: #f5f5f5;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            color: var(--text-secondary);
-            font-family: 'SF Mono', 'Consolas', monospace;
-        }
-        .meta-tag.uid { background: rgba(29, 185, 84, 0.1); color: var(--primary); font-weight: 600; }
-
         .profile-desc {
-            font-size: 14px;
+            max-width: 64ch;
+            font-size: var(--fs-14);
+            line-height: var(--lh-14);
             color: var(--text-secondary);
-            line-height: 1.6;
         }
 
-        /* ===== 分区标题 ===== */
+        /* ===== 中性标签药丸（元信息 / scope） ===== */
+        .meta-tag {
+            display: inline-flex;
+            align-items: center;
+            height: 22px;
+            padding: 0 var(--sp-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-full);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: var(--fs-12);
+            line-height: var(--lh-12);
+            font-weight: var(--fw-medium);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .meta-tag.uid {
+            border-color: transparent;
+            background: var(--primary-tint);
+            color: var(--primary-text);
+            font-family: var(--font-mono);
+            font-weight: var(--fw-semibold);
+        }
+
+        /* ===== 区块标题（一根绿线） ===== */
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: var(--sp-3);
+            margin-bottom: var(--sp-2);
+        }
         .section-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text);
-            margin-bottom: 16px;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--sp-2);
+            font-size: var(--fs-20);
+            line-height: var(--lh-20);
+            font-weight: var(--fw-semibold);
+            color: var(--text);
+            letter-spacing: var(--tracking-tight);
         }
         .section-title::before {
             content: '';
-            width: 4px;
-            height: 20px;
+            width: 3px;
+            height: 18px;
+            flex: none;
+            border-radius: var(--r-full);
             background: var(--primary);
-            border-radius: 2px;
+        }
+        .section-hint {
+            margin-bottom: var(--sp-4);
+            max-width: 64ch;
+            font-size: var(--fs-13);
+            line-height: var(--lh-13);
+            color: var(--text-secondary);
         }
 
         /* ===== 授权应用列表 ===== */
-        .apps-section { margin-bottom: 32px; }
-
-        .apps-list { display: flex; flex-direction: column; gap: 12px; }
+        .apps-list { display: flex; flex-direction: column; gap: var(--sp-4); }
 
         .app-card {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 20px;
             display: flex;
-            align-items: center;
-            gap: 16px;
-            transition: box-shadow 0.2s;
+            align-items: flex-start;
+            gap: var(--sp-4);
+            padding: var(--sp-4) var(--sp-5);
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            box-shadow: var(--sh-1);
+            transition: box-shadow var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
         }
-        .app-card:hover { box-shadow: var(--shadow-lg); }
+        .app-card:hover {
+            box-shadow: var(--sh-2);
+            border-color: var(--border-strong);
+        }
 
         .app-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            flex: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
-            font-weight: 700;
-            color: #000;
-            flex-shrink: 0;
             overflow: hidden;
+            border-radius: var(--r-md);
+            /* 底色由脚本按 client_id 哈希生成 hsl 浅色，因此文字固定近黑（--n-900 明暗两套同值） */
+            color: var(--n-900);
+            font-size: var(--fs-16);
+            line-height: 1;
+            font-weight: var(--fw-bold);
         }
         .app-icon img { width: 100%; height: 100%; object-fit: cover; }
 
-        .app-info { flex: 1; min-width: 0; }
+        .app-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-1);
+        }
         .app-name {
-            font-size: 16px;
-            font-weight: 700;
+            font-size: var(--fs-16);
+            line-height: var(--lh-16);
+            font-weight: var(--fw-semibold);
             color: var(--text);
-            margin-bottom: 4px;
+            overflow-wrap: anywhere;
         }
         .app-desc {
-            font-size: 13px;
+            font-size: var(--fs-13);
+            line-height: var(--lh-13);
             color: var(--text-secondary);
-            margin-bottom: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .app-id {
+            font-family: var(--font-mono);
+            font-size: var(--fs-12);
+            line-height: var(--lh-12);
+            color: var(--text-tertiary);
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
         .app-meta {
             display: flex;
-            gap: 12px;
             flex-wrap: wrap;
-            font-size: 12px;
+            align-items: center;
+            gap: var(--sp-2);
+            font-size: var(--fs-12);
+            line-height: var(--lh-12);
             color: var(--text-tertiary);
+            font-variant-numeric: tabular-nums;
         }
-        .app-meta-item { display: flex; align-items: center; gap: 4px; }
-        .app-meta-item .dot { width: 4px; height: 4px; background: var(--text-tertiary); border-radius: 50%; }
+        .app-meta-item { display: inline-flex; align-items: center; gap: 4px; }
+        .dot {
+            width: 3px;
+            height: 3px;
+            flex: none;
+            border-radius: var(--r-full);
+            background: var(--border-strong);
+        }
 
         .app-status-badge {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: 600;
+            gap: 6px;
+            height: 22px;
+            padding: 0 var(--sp-2);
+            border-radius: var(--r-full);
+            font-size: var(--fs-12);
+            line-height: var(--lh-12);
+            font-weight: var(--fw-semibold);
         }
-        .app-status-badge.active { background: rgba(29, 185, 84, 0.1); color: var(--primary); }
-        .app-status-badge.revoked { background: rgba(233, 20, 41, 0.1); color: var(--danger); }
+        .app-status-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            flex: none;
+            border-radius: var(--r-full);
+            background: currentColor;
+        }
+        .app-status-badge.active { background: var(--success-tint); color: var(--success); }
+        .app-status-badge.revoked { background: var(--danger-tint); color: var(--danger); }
 
-        .app-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .app-actions { flex: none; display: flex; gap: var(--sp-2); }
         .revoke-btn {
+            height: 32px;
+            padding: 0 var(--sp-3);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-md);
             background: transparent;
-            border: 1px solid var(--border);
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
             color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.2s;
+            font-size: var(--fs-13);
+            line-height: var(--lh-13);
+            font-weight: var(--fw-semibold);
             white-space: nowrap;
+            transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
         }
         .revoke-btn:hover {
-            border-color: var(--danger);
             color: var(--danger);
-            background: rgba(233, 20, 41, 0.05);
+            border-color: var(--danger);
+            background: var(--danger-tint);
         }
-        .revoke-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        .revoke-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
         /* ===== 空状态 ===== */
         .empty-state {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 48px 24px;
+            padding: var(--sp-10) var(--sp-6);
             text-align: center;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
         }
         .empty-state-icon {
-            font-size: 48px;
-            margin-bottom: 16px;
-            opacity: 0.3;
-        }
-        .empty-state-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-        .empty-state-desc {
-            font-size: 14px;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* ===== 加载骨架 ===== */
-        .skeleton {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-        .skeleton-icon {
             width: 48px;
             height: 48px;
-            border-radius: 10px;
-            background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
+            margin: 0 auto var(--sp-3);
+            color: var(--text-tertiary);
         }
-        .skeleton-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .empty-state-icon svg { width: 100%; height: 100%; }
+        .empty-state-title {
+            margin-bottom: var(--sp-2);
+            font-size: var(--fs-16);
+            line-height: var(--lh-16);
+            font-weight: var(--fw-semibold);
+            color: var(--text);
+        }
+        .empty-state-desc {
+            max-width: 42ch;
+            margin: 0 auto;
+            font-size: var(--fs-14);
+            line-height: var(--lh-14);
+            color: var(--text-secondary);
+        }
+        .empty-state-desc + .empty-action { margin-top: var(--sp-4); }
+        .empty-action {
+            display: inline-block;
+            font-size: var(--fs-13);
+            line-height: var(--lh-13);
+            font-weight: var(--fw-semibold);
+            color: var(--primary-text);
+        }
+
+        /* ===== 加载态（3 行灰条，脉冲，不堆彩色骨架屏） ===== */
+        .skeleton {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-4);
+            padding: var(--sp-4) var(--sp-5);
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+        }
+        .skeleton-icon {
+            width: 40px;
+            height: 40px;
+            flex: none;
+            border-radius: var(--r-md);
+            background: var(--surface-hover);
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        .skeleton-lines { flex: 1; display: flex; flex-direction: column; gap: var(--sp-2); }
         .skeleton-line {
-            height: 14px;
-            border-radius: 4px;
-            background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
+            height: 12px;
+            border-radius: var(--r-sm);
+            background: var(--surface-hover);
+            animation: pulse 1.2s ease-in-out infinite;
         }
         .skeleton-line.short { width: 40%; }
         .skeleton-line.medium { width: 70%; }
-        @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
         }
 
-        /* ===== Toast ===== */
+        /* ===== Toast（右下角，状态点 + 单行文案） ===== */
         .toast {
             position: fixed;
-            top: 24px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-20px);
-            background: var(--text);
-            color: #fff;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
+            right: var(--sp-6);
+            bottom: var(--sp-6);
+            z-index: var(--z-toast);
+            max-width: 360px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            gap: var(--sp-2);
+            padding: var(--sp-3) var(--sp-4);
+            background: var(--surface-raised);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            box-shadow: var(--sh-2);
+            font-size: var(--fs-14);
+            line-height: var(--lh-14);
+            font-weight: var(--fw-medium);
             opacity: 0;
-            transition: all 0.3s;
-            z-index: 1000;
+            transform: translateY(8px);
+            transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
             pointer-events: none;
         }
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
+        .toast::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            flex: none;
+            background-color: var(--text-tertiary);
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;
         }
-        .toast.success { background: var(--primary); color: #000; }
-        .toast.error { background: var(--danger); }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.success::before {
+            background-color: var(--success);
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.6 8.6 6.1 12l7.3-8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.6 8.6 6.1 12l7.3-8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+        .toast.error::before {
+            background-color: var(--danger);
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 4.7v4.4' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.7' r='.95' fill='%23000'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 4.7v4.4' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.7' r='.95' fill='%23000'/%3E%3C/svg%3E");
+        }
 
-        /* ===== 确认弹窗 ===== */
+        /* ===== 模态框 ===== */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.5);
+            z-index: var(--z-modal);
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 999;
-            padding: 20px;
+            padding: var(--sp-4);
+            background: rgba(0, 0, 0, 0.5);
         }
         .modal-overlay.show { display: flex; }
         .modal {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            padding: 28px;
-            max-width: 380px;
             width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: var(--sp-6);
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            box-shadow: var(--sh-3);
         }
         .modal-title {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 12px;
+            margin-bottom: var(--sp-3);
+            font-size: var(--fs-16);
+            line-height: var(--lh-16);
+            font-weight: var(--fw-semibold);
             color: var(--text);
         }
         .modal-desc {
-            font-size: 14px;
+            margin-bottom: var(--sp-6);
+            font-size: var(--fs-14);
+            line-height: var(--lh-14);
             color: var(--text-secondary);
-            margin-bottom: 24px;
-            line-height: 1.6;
         }
-        .modal-desc strong { color: var(--danger); }
-        .modal-actions { display: flex; gap: 12px; }
-        .modal-actions button { flex: 1; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
-        .modal-cancel { background: #f5f5f5; color: var(--text); }
-        .modal-cancel:hover { background: #e8e8e8; }
-        .modal-confirm { background: var(--danger); color: #fff; }
-        .modal-confirm:hover { background: var(--danger-hover); }
-        .modal-confirm.edit-save { background: var(--primary); color: #000; }
-        .modal-confirm.edit-save:hover { background: #1ed760; }
-        .modal-confirm.edit-save:disabled { opacity: 0.6; cursor: not-allowed; }
+        .modal-desc strong { color: var(--danger); font-weight: var(--fw-semibold); }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--sp-2);
+        }
+        .modal-actions button {
+            height: 40px;
+            padding: 0 var(--sp-4);
+            border: 1px solid transparent;
+            border-radius: var(--r-md);
+            font-size: var(--fs-14);
+            line-height: var(--lh-14);
+            font-weight: var(--fw-semibold);
+            transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+        }
+        .modal-cancel {
+            background: transparent;
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+        .modal-cancel:hover { background: var(--surface-hover); }
+        .modal-confirm {
+            background: var(--danger);
+            border-color: var(--danger);
+            /* --bg 在浅色下是白、暗色下是近黑：两种主题都满足对比度 */
+            color: var(--bg);
+        }
+        .modal-confirm:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
+        .modal-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
+        .modal-confirm.edit-save {
+            /* brief §3.5：主按钮为药丸圆角 */
+            border-radius: var(--r-full);
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--on-primary);
+        }
+        .modal-confirm.edit-save:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+        .modal-confirm.edit-save:disabled {
+            background: var(--primary-disabled);
+            border-color: var(--primary-disabled);
+            color: var(--on-primary-disabled);
+        }
 
         /* ===== 编辑资料弹窗 ===== */
-        .edit-modal-content { max-width: 440px; max-height: 90vh; overflow-y: auto; }
         .edit-tabs {
             display: flex;
+            gap: var(--sp-6);
+            margin-bottom: var(--sp-5);
             border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
         }
         .edit-tab {
-            flex: 1;
-            padding: 10px;
-            text-align: center;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            border-bottom: 2px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            height: 40px;
             margin-bottom: -1px;
-            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+            color: var(--text-secondary);
+            font-size: var(--fs-14);
+            line-height: var(--lh-14);
+            font-weight: var(--fw-semibold);
+            cursor: pointer;
+            transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
         }
         .edit-tab:hover { color: var(--text); }
-        .edit-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .edit-tab.active { color: var(--text); border-bottom-color: var(--primary); }
         .edit-pane { display: none; }
         .edit-pane.active { display: block; }
-        .edit-field { margin-bottom: 16px; }
+
+        .edit-field { margin-bottom: var(--sp-4); }
         .edit-field label {
             display: block;
-            margin-bottom: 6px;
-            font-size: 13px;
-            font-weight: 600;
+            margin-bottom: var(--sp-2);
+            font-size: var(--fs-13);
+            line-height: var(--lh-13);
+            font-weight: var(--fw-semibold);
             color: var(--text);
         }
-        .edit-field input {
+        .edit-field input:not([type="file"]) {
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 14px;
+            height: 40px;
+            padding: 0 var(--sp-3);
+            background: var(--surface-raised);
             color: var(--text);
-            background: #fff;
-            outline: none;
-            transition: border-color 0.2s;
-            box-sizing: border-box;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-sm);
+            font-size: var(--fs-14);
+            transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
         }
-        .edit-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.15); }
+        .edit-field input:not([type="file"])::placeholder { color: var(--text-disabled); }
+        .edit-field input:not([type="file"]):focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-tint);
+        }
         .password-input-group { position: relative; }
-        .password-input-group input { padding-right: 48px; }
+        .password-input-group input:not([type="file"]) { padding-right: 72px; }
         .toggle-pw {
             position: absolute;
-            right: 8px;
+            right: 4px;
             top: 50%;
             transform: translateY(-50%);
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--text-secondary);
-            font-size: 12px;
-            padding: 4px;
+            height: 28px;
+            padding: 0 var(--sp-2);
+            border-radius: var(--r-sm);
+            color: var(--primary-text);
+            font-size: var(--fs-13);
+            line-height: var(--lh-13);
+            font-weight: var(--fw-medium);
+            transition: background-color var(--dur-1) var(--ease);
         }
-        .toggle-pw:hover { color: var(--text); }
+        .toggle-pw:hover { background: var(--primary-tint); }
 
         /* ===== 头像上传 ===== */
-        .avatar-upload-area {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+        .avatar-upload-area { display: flex; align-items: center; gap: var(--sp-4); }
         .avatar-preview {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: #f0f0f0;
-            border: 2px dashed var(--border);
+            position: relative;
+            width: 72px;
+            height: 72px;
+            flex: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
             overflow: hidden;
-            flex-shrink: 0;
-            transition: border-color 0.2s;
-            position: relative;
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--r-full);
+            background: var(--surface);
+            cursor: pointer;
+            transition: border-color var(--dur-1) var(--ease);
         }
         .avatar-preview:hover { border-color: var(--primary); }
         .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
@@ -498,62 +640,87 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: rgba(255,255,255,0.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' stroke='%231DB954' stroke-width='2' fill='none' stroke-dasharray='40' stroke-dashoffset='20'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 12 12' to='360 12 12' dur='0.8s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/svg%3E") center/24px no-repeat;
+            background: rgba(0, 0, 0, 0.28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' stroke='%231ED760' stroke-width='2' fill='none' stroke-dasharray='40' stroke-dashoffset='20'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 12 12' to='360 12 12' dur='0.8s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/svg%3E") center/24px no-repeat;
         }
-        .avatar-placeholder { font-size: 12px; color: var(--text-secondary); }
-        .avatar-hint { font-size: 12px; color: var(--text-secondary); }
+        .avatar-placeholder {
+            font-size: var(--fs-12);
+            line-height: var(--lh-12);
+            color: var(--text-secondary);
+        }
+        .avatar-hint {
+            font-size: var(--fs-12);
+            line-height: var(--lh-12);
+            color: var(--text-secondary);
+        }
 
         /* ===== 响应式 ===== */
         @media (max-width: 768px) {
-            .container { padding: 16px 12px; }
+            .container { padding: var(--sp-6) var(--sp-4) var(--sp-8); }
+            .page-head { margin-bottom: var(--sp-6); }
+            .page-head h1 { font-size: var(--fs-24); line-height: var(--lh-24); }
+
             .profile-header {
-                flex-direction: column;
-                text-align: center;
-                padding: 24px 20px;
-                gap: 16px;
+                padding: var(--sp-5) var(--sp-4);
+                gap: var(--sp-4);
+                margin-bottom: var(--sp-6);
             }
             .avatar { width: 80px; height: 80px; font-size: 32px; }
-            .nickname-row { justify-content: center; }
-            .nickname { font-size: 22px; }
-            .profile-meta { justify-content: center; }
-            .profile-desc { text-align: center; }
+            .nickname { font-size: var(--fs-20); line-height: var(--lh-20); }
 
-            .app-card {
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-            .app-actions {
-                width: 100%;
-                justify-content: flex-end;
-            }
-            .revoke-btn { flex: 1; }
+            .app-card { padding: var(--sp-4); }
+            .revoke-btn { height: 36px; }
+            .apps-list { gap: var(--sp-3); }
 
-            .navbar { padding: 0 16px; }
-            .navbar-brand span { display: none; }
+            .modal { padding: var(--sp-5); max-height: 92vh; }
+            .toast {
+                right: var(--sp-4);
+                bottom: var(--sp-4);
+                max-width: calc(100% - 32px);
+            }
         }
 
         @media (max-width: 480px) {
-            .container { padding: 12px 8px; }
-            .profile-header { padding: 20px 16px; }
-            .app-card { padding: 16px; }
-            .app-name { font-size: 15px; }
-            .modal { padding: 24px 20px; }
+            .container { padding: var(--sp-4) var(--sp-3) var(--sp-6); }
+            .profile-header { flex-direction: column; align-items: flex-start; }
+            .avatar { width: 72px; height: 72px; font-size: 28px; }
+            .edit-btn { width: 100%; justify-content: center; }
+            .app-card { padding: var(--sp-3); }
+            .app-name { font-size: var(--fs-14); line-height: var(--lh-14); }
+            /* 窄屏换行后 · 分隔符会孤零零留在行尾，直接收起，靠 gap 分隔 */
+            .app-meta .dot { display: none; }
+            .empty-state { padding: var(--sp-8) var(--sp-4); }
+            .modal { padding: var(--sp-4); }
+            .modal-actions { flex-direction: column-reverse; }
+            .modal-actions button { width: 100%; }
+            /* 16px 防 iOS 聚焦自动缩放 */
+            .edit-field input:not([type="file"]) { font-size: var(--fs-16); }
         }
     </style>
 </head>
 <body>
     <nav class="navbar">
-        <div class="navbar-brand">
-            <img src="icon.png" alt="Logo">
-        </div>
-        <div class="navbar-actions">
-            <button class="logout-btn" id="logout-btn">退出登录</button>
+        <div class="navbar-inner">
+            <a class="navbar-brand" href="/">
+                <!-- 位图 logo 已矢量化：亮底用 icon.svg，暗底用 icon-dark.svg（纯 CSS 媒体查询，无 JS 主题切换） -->
+                <picture>
+                    <source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)">
+                    <img src="icon.svg" alt="Azapp 通行证" width="82" height="24">
+                </picture>
+            </a>
+            <div class="navbar-actions">
+                <button class="logout-btn" id="logout-btn">退出登录</button>
+            </div>
         </div>
     </nav>
 
-    <div class="container">
+    <main class="container">
+        <header class="page-head">
+            <h1>个人中心</h1>
+            <p class="page-sub">管理你的 Azapp 账号资料，以及通过本账号登录过的第三方应用授权。</p>
+        </header>
+
         <!-- 个人信息 -->
-        <div class="profile-header" id="profile-header">
+        <section class="profile-header" id="profile-header">
             <div class="avatar-wrapper">
                 <div class="avatar" id="avatar">?</div>
             </div>
@@ -563,13 +730,16 @@
                     <button class="edit-btn" id="edit-profile-btn">编辑资料</button>
                 </div>
                 <div class="profile-meta" id="profile-meta"></div>
-                <div class="profile-desc" id="profile-desc">欢迎回到 Azapp 统一用户中心</div>
+                <p class="profile-desc" id="profile-desc">欢迎回到 Azapp 统一用户中心</p>
             </div>
-        </div>
+        </section>
 
         <!-- 授权应用 -->
-        <div class="apps-section">
-            <div class="section-title">已授权应用</div>
+        <section class="apps-section">
+            <div class="section-head">
+                <h2 class="section-title">已授权应用</h2>
+            </div>
+            <p class="section-hint">撤销后该应用将立即失去访问权限，下次登录需要重新授权。</p>
             <div class="apps-list" id="apps-list">
                 <!-- 骨架屏 -->
                 <div class="skeleton">
@@ -579,12 +749,19 @@
                         <div class="skeleton-line short"></div>
                     </div>
                 </div>
+                <div class="skeleton">
+                    <div class="skeleton-icon"></div>
+                    <div class="skeleton-lines">
+                        <div class="skeleton-line medium"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <!-- Toast -->
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <!-- 确认弹窗 -->
     <div class="modal-overlay" id="modal">
@@ -600,7 +777,7 @@
 
     <!-- 编辑资料弹窗 -->
     <div class="modal-overlay" id="edit-modal">
-        <div class="modal edit-modal-content">
+        <div class="modal">
             <div class="modal-title">编辑资料</div>
             <div class="edit-tabs">
                 <div class="edit-tab active" data-edit-tab="profile">个人信息</div>
@@ -610,9 +787,9 @@
             <!-- 个人信息表单 -->
             <div class="edit-pane active" id="edit-profile-pane">
                 <div class="edit-field">
-                    <label>头像</label>
+                    <label for="avatar-file">头像</label>
                     <div class="avatar-upload-area" id="avatar-upload-area">
-                        <div class="avatar-preview" id="avatar-preview">
+                        <div class="avatar-preview" id="avatar-preview" aria-label="点击上传头像">
                             <span class="avatar-placeholder">点击上传</span>
                         </div>
                         <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
@@ -620,11 +797,11 @@
                     </div>
                 </div>
                 <div class="edit-field">
-                    <label>昵称</label>
+                    <label for="edit-nickname">昵称</label>
                     <input type="text" id="edit-nickname" maxlength="50" placeholder="请输入昵称">
                 </div>
                 <div class="edit-field">
-                    <label>邮箱</label>
+                    <label for="edit-email">邮箱</label>
                     <input type="email" id="edit-email" placeholder="name@domain.com">
                 </div>
                 <div class="modal-actions">
@@ -636,21 +813,21 @@
             <!-- 修改密码表单 -->
             <div class="edit-pane" id="edit-password-pane">
                 <div class="edit-field">
-                    <label>当前密码</label>
+                    <label for="current-password">当前密码</label>
                     <div class="password-input-group">
                         <input type="password" id="current-password" placeholder="请输入当前密码" autocomplete="current-password">
                         <button type="button" class="toggle-pw" data-target="current-password">显示</button>
                     </div>
                 </div>
                 <div class="edit-field">
-                    <label>新密码</label>
+                    <label for="new-password">新密码</label>
                     <div class="password-input-group">
                         <input type="password" id="new-password" placeholder="至少8位,含字母和数字" autocomplete="new-password">
                         <button type="button" class="toggle-pw" data-target="new-password">显示</button>
                     </div>
                 </div>
                 <div class="edit-field">
-                    <label>确认新密码</label>
+                    <label for="confirm-password">确认新密码</label>
                     <div class="password-input-group">
                         <input type="password" id="confirm-password" placeholder="请再次输入新密码" autocomplete="new-password">
                         <button type="button" class="toggle-pw" data-target="confirm-password">显示</button>
@@ -771,9 +948,10 @@
                 if (apps.length === 0) {
                     listEl.innerHTML = `
                         <div class="empty-state">
-                            <div class="empty-state-icon">🔐</div>
+                            <div class="empty-state-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="10" y="21" width="28" height="19" rx="4" stroke="currentColor" stroke-width="2"/><path d="M17 21v-5a7 7 0 0 1 14 0v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="30.5" r="2.2" fill="currentColor"/></svg></div>
                             <div class="empty-state-title">暂无授权应用</div>
-                            <div class="empty-state-desc">当你通过第三方网站使用 Azapp 账号登录后,<br>这些应用会出现在这里,你可以随时撤销授权。</div>
+                            <div class="empty-state-desc">当你通过第三方网站使用 Azapp 账号登录后,这些应用会出现在这里,你可以随时撤销授权。</div>
+                            <a class="empty-action" href="apps.html">了解授权流程</a>
                         </div>`;
                     return;
                 }
@@ -789,7 +967,7 @@
                 } else {
                     listEl.innerHTML = `
                         <div class="empty-state">
-                            <div class="empty-state-icon">⚠️</div>
+                            <div class="empty-state-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 9.5 42 39H6L24 9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M24 21v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="33.5" r="1.6" fill="currentColor"/></svg></div>
                             <div class="empty-state-title">加载失败</div>
                             <div class="empty-state-desc">请刷新页面重试</div>
                         </div>`;
@@ -819,6 +997,7 @@
                     <div class="app-info">
                         <div class="app-name">${escapeHtml(app.app_name)}</div>
                         <div class="app-desc">${escapeHtml(app.app_description || '无描述')}</div>
+                        <div class="app-id">${escapeHtml(app.client_id)}</div>
                         <div class="app-meta">
                             <div class="app-meta-item">授权于 ${formatDate(app.authorized_at)}</div>
                             <span class="dot"></span>
