@@ -5,10 +5,25 @@
  */
 const path = require('path');
 const fs = require('fs');
+const net = require('net');
 const { spawn } = require('child_process');
 
-const TEST_PORT = 3998;
-const BASE = `http://localhost:${TEST_PORT}`;
+// 端口不写死:3998 之类固定端口可能被本机别的进程占着,
+// 那样健康检查会打到别人的服务器上,失败信息会变成看不懂的 TypeError。
+let TEST_PORT = 0;
+let BASE = '';
+
+function freePort() {
+    return new Promise((resolve, reject) => {
+        const srv = net.createServer();
+        srv.unref();
+        srv.on('error', reject);
+        srv.listen(0, '127.0.0.1', () => {
+            const { port } = srv.address();
+            srv.close(() => resolve(port));
+        });
+    });
+}
 
 // 测试数据目录(隔离,不污染生产数据)
 const TEST_DATA_DIR = path.join(__dirname, 'test-data-admin');
@@ -100,7 +115,10 @@ async function login(account, password, jar) {
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 (async () => {
-    // 启动服务器
+    // 启动服务器(先拿一个本机空闲端口)
+    TEST_PORT = await freePort();
+    BASE = `http://localhost:${TEST_PORT}`;
+    console.log(`测试端口: ${TEST_PORT}`);
     serverProc = spawn('node', ['server-json.js'], {
         cwd: path.join(__dirname, '..'),
         env: {
