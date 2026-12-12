@@ -521,6 +521,8 @@
             color: var(--text-tertiary);
             word-break: break-all;
         }
+        /* 时间列不折行：formatDate 输出 "YYYY-MM-DD HH:mm" */
+        .t-nowrap { white-space: nowrap; }
 
         /* ===== 弹窗 ===== */
         .modal-overlay {
@@ -1378,8 +1380,8 @@
                 logTbody.innerHTML = logs.length === 0
                     ? '<tr><td colspan="4" class="empty">暂无日志</td></tr>'
                     : logs.map(l => `<tr>
-                        <td>${formatDate(l.created_at)}</td>
-                        <td><span class="tag tag-gray">${escapeHtml(l.action_label)}</span></td>
+                        <td class="t-nowrap">${formatDate(l.created_at)}</td>
+                        <td><span class="tag tag-gray">${escapeHtml(actionLabel(l))}</span></td>
                         <td>${escapeHtml(l.ip_address || '-')}</td>
                         <td class="mono">${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
                     </tr>`).join('');
@@ -1452,23 +1454,36 @@
 
         // ===== 操作日志 =====
         let logPage = 1;
+        // 键必须与后端实际写入的 action 值一致（routes-json/*.js），否则筛选为空的
+        // 同时这张表也用于渲染中文名：后端 action_label 字典不全时会退回英文 key
         const ACTION_LABELS = {
+            // 注册 / 登录
             register: '注册',
             register_email: '邮箱注册',
             login: '登录',
             login_email: '验证码登录',
             login_failed: '登录失败',
             login_blocked: '登录被拦截',
+            login_no_password: '无密码登录被拒',
             login_with_code_failed: '验证码登录失败',
             logout: '登出',
             send_code: '发送验证码',
-            profile_update: '更新资料',
+            // 个人资料 / 密码
+            update_profile: '更新资料',
             update_avatar: '更新头像',
-            password_change: '修改密码',
-            oauth_authorize: 'OAuth授权',
+            change_password: '修改密码',
+            change_password_failed: '改密失败',
+            // OAuth 应用
+            oauth_approved: 'OAuth 授权同意',
+            oauth_denied: 'OAuth 授权拒绝',
             oauth_client_create: '创建应用',
             oauth_client_regenerate_secret: '重置密钥',
             oauth_client_revoke: '吊销应用',
+            oauth_token_issued: '签发令牌',
+            oauth_token_revoke: '吊销令牌',
+            oauth_revoke_app: '撤销应用授权',
+            oauth_replay_attack: '检测到重放攻击',
+            // 管理员操作
             admin_update_status: '管理员封禁/解封',
             admin_unlock_user: '管理员解锁',
             admin_reset_password: '管理员重置密码',
@@ -1476,6 +1491,11 @@
             admin_revoke_session: '管理员吊销会话',
             admin_revoke_user_sessions: '管理员吊销用户会话'
         };
+
+        // 优先用本页字典，后端 action_label 缺失时不再显示英文 key
+        function actionLabel(log) {
+            return ACTION_LABELS[log.action] || log.action_label || log.action || '-';
+        }
 
         function initActionSelect() {
             const select = document.getElementById('log-action');
@@ -1502,9 +1522,9 @@
                 tbody.innerHTML = list.length === 0
                     ? '<tr><td colspan="6" class="empty">暂无日志</td></tr>'
                     : list.map(l => `<tr>
-                        <td>${formatDate(l.created_at)}</td>
+                        <td class="t-nowrap">${formatDate(l.created_at)}</td>
                         <td>${escapeHtml(l.account || ('ID:' + (l.user_id ?? '-' )))}</td>
-                        <td><span class="tag tag-gray">${escapeHtml(l.action_label)}</span></td>
+                        <td><span class="tag tag-gray">${escapeHtml(actionLabel(l))}</span></td>
                         <td>${escapeHtml(l.ip_address || '-')}</td>
                         <td><span class="tag tag-gray">${escapeHtml(l.site || '-')}</span></td>
                         <td class="mono">${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
