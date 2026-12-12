@@ -1,0 +1,188 @@
+/* Azapp theme — tokens only. Page-specific components live in each page's <style>. */
+
+:root {
+  color-scheme: light;
+
+  /* ---- brand green (from the original Azapp/Spotify-derived palette) ---- */
+  --primary: #1DB954;
+  --primary-hover: #1ED760;
+  --primary-active: #169C46;
+  --primary-disabled: #D8D8D8;
+  --primary-tint: rgba(29, 185, 84, 0.12);
+  --primary-tint-strong: rgba(29, 185, 84, 0.2);
+  /* black-on-green: 7.24:1 — white-on-green is only 2.59:1 and must never be used for text */
+  --on-primary: #121212;
+  --on-primary-disabled: #8A8A8A;
+  /* AA-safe green for links/labels on light surfaces (5.44:1 on #FFF) */
+  --primary-text: #0E7A38;
+
+  /* ---- neutrals 50-900 ---- */
+  --n-50: #F7F7F7;
+  --n-100: #EFEFEF;
+  --n-200: #E1E1E1;
+  --n-300: #CFCFCF;
+  --n-400: #A8A8A8;
+  --n-500: #808080;
+  --n-600: #5F5F5F;
+  --n-700: #3D3D3D;
+  --n-800: #262626;
+  --n-900: #121212;
+
+  /* ---- semantic ---- */
+  --success: #16702F;
+  --success-tint: #E6F4EA;
+  --warn: #9A6700;
+  --warn-solid: #F59E0B;
+  --warn-tint: #FFF4E5;
+  --danger: #B3261E;
+  --danger-hover: #9B1C17;
+  --danger-active: #8F1512;
+  --danger-tint: #FDECEA;
+  --info: #1D4ED8;
+  --info-tint: #E7F0FF;
+
+  /* ---- surfaces / borders / text ---- */
+  --bg: #FFFFFF;
+  --surface: #F7F7F7;
+  --surface-raised: #FFFFFF;
+  --surface-hover: #EFEFEF;
+  --surface-active: #E1E1E1;
+  --border-subtle: #EFEFEF;
+  --border: #E1E1E1;
+  --border-strong: #CFCFCF;
+  --text: #121212;
+  --text-secondary: #5F5F5F;
+  --text-tertiary: #6B6B6B;
+  --text-disabled: #A8A8A8;
+  --text-inverse: #FFFFFF;
+
+  /* ---- type (system stack only, no webfonts) ---- */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  --fs-12: 12px;  --lh-12: 16px;
+  --fs-13: 13px;  --lh-13: 18px;
+  --fs-14: 14px;  --lh-14: 20px;
+  --fs-16: 16px;  --lh-16: 24px;
+  --fs-20: 20px;  --lh-20: 28px;
+  --fs-24: 24px;  --lh-24: 32px;
+  --fs-32: 32px;  --lh-32: 40px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --tracking-tight: -0.01em;
+
+  /* ---- 4px spacing grid ---- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --sp-6: 24px; --sp-7: 32px; --sp-8: 40px; --sp-9: 48px; --sp-10: 64px;
+
+  /* ---- radius ---- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-full: 999px;
+
+  /* ---- elevation ---- */
+  --sh-1: 0 1px 2px rgba(18, 18, 18, 0.06), 0 1px 3px rgba(18, 18, 18, 0.08);
+  --sh-2: 0 2px 8px rgba(18, 18, 18, 0.08), 0 8px 24px rgba(18, 18, 18, 0.08);
+  --sh-3: 0 8px 24px rgba(18, 18, 18, 0.12), 0 24px 48px rgba(18, 18, 18, 0.16);
+
+  /* ---- motion ---- */
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ---- layout & focus ---- */
+  --nav-h: 56px;
+  --container-max: 1040px;
+  --container-pad: var(--sp-6);
+  --focus-ring: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--primary);
+  --z-toast: 60;
+  --z-modal: 50;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --primary: #1ED760;
+    --primary-hover: #3BE477;
+    --primary-active: #1DB954;
+    --primary-disabled: #2E2E2E;
+    --primary-tint: rgba(30, 215, 96, 0.14);
+    --primary-tint-strong: rgba(30, 215, 96, 0.24);
+    --on-primary: #121212;          /* 9.76:1 on #1ED760 */
+    --on-primary-disabled: #6B6B6B;
+    --primary-text: #1ED760;        /* 7.24:1 on #121212 */
+
+    --success: #1ED760;
+    --success-tint: #14361F;
+    --warn: #F59E0B;
+    --warn-solid: #F59E0B;
+    --warn-tint: #3A2A08;
+    --danger: #FF6B6B;
+    --danger-hover: #FF8787;
+    --danger-active: #E5484D;
+    --danger-tint: #3B1219;
+    --info: #7AA2F7;
+    --info-tint: #1B2740;
+
+    --bg: #121212;
+    --surface: #1E1E1E;
+    --surface-raised: #242424;
+    --surface-hover: #2A2A2A;
+    --surface-active: #333333;
+    --border-subtle: #242424;
+    --border: #333333;
+    --border-strong: #4A4A4A;
+    --text: #EDEDED;
+    --text-secondary: #B3B3B3;
+    --text-tertiary: #9A9A9A;
+    --text-disabled: #6B6B6B;
+    --text-inverse: #121212;
+
+    --sh-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --sh-2: 0 2px 8px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.45);
+    --sh-3: 0 8px 24px rgba(0, 0, 0, 0.6), 0 24px 48px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ---- minimal reset ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  line-height: var(--lh-14);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:disabled { cursor: not-allowed; }
+a { color: var(--primary-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, kbd, pre, samp { font-family: var(--font-mono); font-size: 0.92em; }
+
+/* base heading scale — pages may refine size/weight, keep the ratios */
+h1 { font-size: var(--fs-32); line-height: var(--lh-32); font-weight: var(--fw-bold); letter-spacing: var(--tracking-tight); }
+h2 { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-semibold); }
+h3 { font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-semibold); }
+h4 { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); }
+small { font-size: var(--fs-12); line-height: var(--lh-12); }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+::selection { background: var(--primary-tint-strong); color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
