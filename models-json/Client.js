@@ -8,6 +8,10 @@ class Client {
      * client_secret 仅在创建时返回一次,之后不可逆
      */
     static create(data) {
+        // 归属必须有主:没有 owner_id 就无法做"我的应用"与属主校验
+        if (data.ownerId === undefined || data.ownerId === null || data.ownerId === '') {
+            throw new Error('创建客户端必须指定 ownerId');
+        }
         const clients = readData('clients');
         const clientId = 'cl_' + crypto.randomBytes(16).toString('hex');
         const clientSecret = 'cs_' + crypto.randomBytes(32).toString('hex');
@@ -16,6 +20,7 @@ class Client {
             id: getNextId('clients'),
             client_id: clientId,
             client_secret_hash: null, // 异步设置
+            owner_id: Number(data.ownerId),
             app_name: data.appName || '未命名应用',
             description: data.description || null,
             redirect_uris: data.redirectUris || [],
@@ -71,19 +76,35 @@ class Client {
         });
     }
 
+    /**
+     * 列出某用户自己的客户端(此前 userId 被忽略,任何人能看全量应用清单)
+     */
     static list(userId) {
         const clients = readData('clients');
-        return clients.map(c => ({
-            id: c.id,
-            client_id: c.client_id,
-            app_name: c.app_name,
-            description: c.description,
-            logo_url: c.logo_url,
-            redirect_uris: c.redirect_uris,
-            status: c.status,
-            created_at: c.created_at,
-            updated_at: c.updated_at
-        }));
+        return clients
+            .filter(c => c.owner_id === Number(userId))
+            .map(c => ({
+                id: c.id,
+                client_id: c.client_id,
+                app_name: c.app_name,
+                description: c.description,
+                logo_url: c.logo_url,
+                redirect_uris: c.redirect_uris,
+                allowed_scopes: c.allowed_scopes,
+                status: c.status,
+                created_at: c.created_at,
+                updated_at: c.updated_at
+            }));
+    }
+
+    /**
+     * 判断某用户是否为该客户端的属主
+     */
+    static isOwner(clientId, userId) {
+        const clients = readData('clients');
+        const client = clients.find(c => c.client_id === clientId);
+        if (!client) return false;
+        return client.owner_id === Number(userId);
     }
 
     static revoke(clientId) {

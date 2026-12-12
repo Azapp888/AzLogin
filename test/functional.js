@@ -238,8 +238,18 @@ async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
     assert(u.failed_login_count >= 5, '失败登录次数已记录');
 
     console.log('\n=== 22. 验证码哈希存储验证 ===');
-    // 触发一次 send-code(SMTP 未配置时会返回500,但 code_hash 已先存储)
-    await request('POST', '/api/auth/send-code', { email: 'newuser@test.com' }).catch(() => {});
+    // 发信路径必须显式开关:未开启时不触发真实 SMTP(否则会拿开发者邮箱真发信)
+    const smtpConfigured = !!(process.env.SMTP_USER && process.env.SMTP_PASS
+        && !/your_|example|change/i.test(process.env.SMTP_USER));
+    const allowSendMail = process.env.TEST_SEND_MAIL === '1';
+    if (!allowSendMail) {
+        console.log('  (SKIP) 未显式开启发信:需要 TEST_SEND_MAIL=1' + (smtpConfigured ? '(SMTP 已配置)' : '(且 SMTP 未配置)'));
+    } else if (!smtpConfigured) {
+        console.log('  (SKIP) SMTP 未配置:缺少 SMTP_USER / SMTP_PASS');
+    } else {
+        // 触发一次 send-code:验证码哈希会在发信前落库
+        await request('POST', '/api/auth/send-code', { email: 'newuser@test.com' }).catch(() => {});
+    }
     try {
         const vFile = path.join(TEST_DATA_DIR, 'email_verifications.json');
         const v = fs.existsSync(vFile) ? JSON.parse(fs.readFileSync(vFile)) : [];

@@ -66,21 +66,22 @@ router.post('/register', [
     body('nickname').trim().isLength({ min: 1, max: 50 }).withMessage('昵称长度为1-50字符'),
     body('email').optional().isEmail().withMessage('邮箱格式不正确'),
     body('phone').optional().isMobilePhone('zh-CN').withMessage('手机号格式不正确')
-], (req, res) => {
+], async (req, res) => {
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             return res.status(400).json({ success: false, message: errors.array()[0].msg });
         }
-        
+
         const { account, password, nickname, email, phone, avatarUrl } = req.body;
         const { ipAddress, userAgent, site } = getClientInfo(req);
-        
+
         if (User.exists(account)) {
             return res.status(400).json({ success: false, message: '账号已存在' });
         }
-        
-        const passwordHash = hashPassword(password);
+
+        // 必须 await:否则 passwordHash 是 Promise 对象,bcrypt 校验对任何密码都失败/恒真
+        const passwordHash = await hashPassword(password);
         const user = User.create({
             account,
             email,
@@ -136,22 +137,28 @@ router.post('/register', [
 router.post('/login', [
     body('account').trim().notEmpty().withMessage('请输入账号'),
     body('password').notEmpty().withMessage('请输入密码')
-], (req, res) => {
+], async (req, res) => {
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             return res.status(400).json({ success: false, message: errors.array()[0].msg });
         }
-        
+
         const { account, password } = req.body;
         const { ipAddress, userAgent, site } = getClientInfo(req);
-        
+
         const user = User.findByAccount(account);
         if (!user) {
             return res.status(401).json({ success: false, message: '账号或密码错误' });
         }
-        
-        const passwordValid = verifyPassword(password, user.password_hash);
+
+        // 封禁检查(与 routes/auth.js 对齐:此前被封禁账号能照常登录)
+        if (user.status !== 1) {
+            return res.status(403).json({ success: false, message: '账号已被封禁,请联系管理员' });
+        }
+
+        // 必须 await:verifyPassword 返回 Promise,`!Promise` 恒为 false → 任意密码都能登录
+        const passwordValid = await verifyPassword(password, user.password_hash);
         if (!passwordValid) {
             return res.status(401).json({ success: false, message: '账号或密码错误' });
         }
@@ -241,31 +248,37 @@ router.post('/login-with-code', [
     body('email').isEmail().withMessage('请输入有效的邮箱地址'),
     body('code').isLength({ min: 6, max: 6 }).withMessage('请输入6位验证码'),
     body('nickname').optional().trim().isLength({ max: 50 }).withMessage('昵称最多50字符')
-], (req, res) => {
+], async (req, res) => {
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             return res.status(400).json({ success: false, message: errors.array()[0].msg });
         }
-        
+
         const { email, code, nickname } = req.body;
         const { ipAddress, userAgent, site } = getClientInfo(req);
-        
+
         const verified = EmailVerification.verify(email, code);
         if (!verified) {
             return res.status(400).json({ success: false, message: '验证码错误或已过期' });
         }
-        
+
         let user = User.findByEmail(email);
         const isNewUser = !user;
-        
+
+        // 封禁检查(老用户):此前只查密码,邮箱验证码登录可以绕过封禁
+        if (!isNewUser && user.status !== 1) {
+            return res.status(403).json({ success: false, message: '账号已被封禁,请联系管理员' });
+        }
+
         if (isNewUser) {
             if (!nickname || nickname.trim() === '') {
                 return res.status(400).json({ success: false, message: '新用户请输入昵称' });
             }
-            
+
             const account = email;
-            const passwordHash = hashPassword(generateToken());
+            // 必须 await:占位密码若被写成 Promise 对象,该账号之后无法用密码登录也无法校验
+            const passwordHash = await hashPassword(generateToken());
             
             user = User.create({
                 account,
@@ -435,9 +448,11 @@ router.post('/refresh', (req, res) => {
             return res.status(401).json({ success: false, message: '会话已过期' });
         }
         
+        // 封禁立即生效:被封禁用户不能靠 refresh_token 一直续出新会话(与 routes/auth.js 对齐)
         const user = User.findById(session.user_id);
-        if (!user) {
-            return res.status(404).json({ success: false, message: '用户不存在' });
+        if (!user || user.status !== 1) {
+            Session.delete(session.session_token);
+            return res.status(401).json({ success: false, message: '账号或会话无效' });
         }
         
         const newSessionToken = generateToken();

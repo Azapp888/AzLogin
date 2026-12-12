@@ -16,11 +16,8 @@ if (fs.existsSync(TEST_DATA_DIR)) {
 }
 fs.mkdirSync(TEST_DATA_DIR, { recursive: true });
 
-// 清理之前的头像上传
-const avatarDir = path.join(__dirname, '..', 'public', 'uploads', 'avatars');
-if (fs.existsSync(avatarDir)) {
-    fs.rmSync(avatarDir, { recursive: true, force: true });
-}
+// 本测试自己创建的联传文件(只清理这些,绝不动整个生产目录)
+const createdAvatarFiles = [];
 
 let serverProc;
 let passed = 0, failed = 0;
@@ -144,6 +141,7 @@ const PNG_1x1 = Buffer.from(
     // 验证文件存在
     const avatarUrl = r.data.data.avatarUrl;
     const filePath = path.join(__dirname, '..', 'public', avatarUrl);
+    createdAvatarFiles.push(filePath);
     assert(fs.existsSync(filePath), '头像文件已保存到磁盘');
 
     // 验证数据库已更新
@@ -157,6 +155,7 @@ const PNG_1x1 = Buffer.from(
         'Content-Type': multipart2.contentType
     });
     assert(r.status === 200 && r.data.success, '第二次上传成功');
+    createdAvatarFiles.push(path.join(__dirname, '..', 'public', r.data.data.avatarUrl));
     const oldFileExists = fs.existsSync(filePath);
     assert(!oldFileExists, '旧头像文件已被删除');
 
@@ -192,10 +191,11 @@ const PNG_1x1 = Buffer.from(
     console.log(`头像上传测试结果: ${passed} 通过, ${failed} 失败`);
     console.log(`========================================\n`);
 
-    // 清理测试头像
-    if (fs.existsSync(avatarDir)) {
-        fs.rmSync(avatarDir, { recursive: true, force: true });
+    // 只删本测试创建的上传文件,不再 rm -rf 生产 public/uploads/avatars
+    for (const p of createdAvatarFiles) {
+        try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch { /* 忽略 */ }
     }
+    console.log(`已清理本测试创建的头像文件 ${createdAvatarFiles.length} 个`);
 
     serverProc.kill();
     process.exit(failed > 0 ? 1 : 0);

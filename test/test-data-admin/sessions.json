@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "user_id": 1000000,
+    "session_token": "d068b53929cdf7b7616d6e68ec97819a7ff40322e4e67846cb3678de9edb040f",
+    "refresh_token": "efc56f384dd898f566fb789d6cded8f9b1ab6d236d8a63952f60b584a6f0eaaf",
+    "device_info": "node",
+    "ip_address": "::1",
+    "site": "unknown",
+    "expires_at": "2026-12-19T00:33:08.093Z",
+    "refresh_expires_at": "2027-01-11T00:33:08.093Z",
+    "revoked": false,
+    "created_at": "2026-12-12T00:33:08.093Z",
+    "updated_at": "2026-12-12T00:33:08.093Z"
+  },
+  {
+    "id": 3,
+    "user_id": 1000000,
+    "session_token": "e0d9dd2e6db8ab32e64a005afb557092c295960a5f2ed6e84fd0226ef5eac52d",
+    "refresh_token": "8764067513e097893c57c9e2c00cf4367e41398896affa0d9e52d80f5a743892",
+    "device_info": "node",
+    "ip_address": "::1",
+    "site": "unknown",
+    "expires_at": "2026-12-19T00:33:08.937Z",
+    "refresh_expires_at": "2027-01-11T00:33:08.937Z",
+    "revoked": false,
+    "created_at": "2026-12-12T00:33:08.937Z",
+    "updated_at": "2026-12-12T00:33:08.937Z"
+  }
+]

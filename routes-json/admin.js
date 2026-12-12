@@ -180,6 +180,10 @@ router.put('/users/:id/status', [
             return res.status(400).json({ success: false, message: '不能封禁自己的账号' });
         }
         const updated = User.updateStatus(user.id, req.body.status);
+        // 封禁必须立即生效:直接删掉该用户现存会话,不让它带着旧会话继续访问
+        if (Number(updated.status) !== 1) {
+            Session.deleteByUserId(user.id);
+        }
         UserLog.create({
             userId: req.userId,
             action: 'admin_update_status',

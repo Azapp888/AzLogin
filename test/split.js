@@ -177,8 +177,10 @@ async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
     // ---- 测试 7:静态资源访问 ----
     console.log('\n--- 测试 7:静态资源访问 ---');
+    // 仓库已按 README 说明移除媒体文件(public/icon.png),此处断言"确实不存在",
+    // 而不是断言 200 —— 否则 npm test 的 && 链会在这里断开(审计 S1-28)。
     r = await request('GET', FRONTEND_URL + '/icon.png');
-    assert(r.status === 200, '静态资源 icon.png 可访问');
+    assert(r.status === 404, '已移除的 icon.png 返回 404(不再作为阻断断言)');
 
     console.log(`\n========================================`);
     console.log(`前后端分离测试结果: ${passed} 通过, ${failed} 失败`);

@@ -1,0 +1,135 @@
+/**
+ * 入口安全装配自检(纯静态断言,不启服务、不占端口)
+ * 覆盖 AUDIT-REPORT.md §2.1 S0-2、§2.2 S1-1/S1-14/S1-18/S1-19
+ * 运行: node test/verify-server.js
+ */
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+let passed = 0;
+function check(name, fn) {
+    fn();
+    passed++;
+    console.log(`  ✓ ${name}`);
+}
+
+console.log('\n=== 入口安全装配自检 ===\n');
+
+const serverJson = read('server-json.js');
+const serverFrontend = read('server-frontend.js');
+const serverMysql = read('server.js');
+const serverSqlite = read('server-sqlite.js');
+
+// ---- server-json.js ----
+check('server-json: CSP 不再整体关闭', () => {
+    assert.ok(!/contentSecurityPolicy\s*:\s*false/.test(serverJson), 'server-json.js 仍把 CSP 设为 false');
+    assert.ok(/contentSecurityPolicy\s*:\s*\{/.test(serverJson), '未启用 CSP 指令对象');
+});
+
+check('server-json: script-src 为 none(注入脚本无法执行)', () => {
+    assert.ok(/scriptSrc\s*:\s*\[\s*["']'none'["']\s*\]/.test(serverJson), 'script-src 不是 none');
+});
+
+check('server-json: 含进程级 uncaughtException 与 unhandledRejection 兜底', () => {
+    assert.ok(/process\.on\(\s*['"]uncaughtException['"]/.test(serverJson), '缺少 uncaughtException');
+    assert.ok(/process\.on\(\s*['"]unhandledRejection['"]/.test(serverJson), '缺少 unhandledRejection');
+});
+
+check('server-json: EADDRINUSE 有明确提示', () => {
+    assert.ok(/EADDRINUSE/.test(serverJson), '缺少 EADDRINUSE 处理');
+});
+
+check('server-json: 挂载 GET /api 与 GET /api/openapi.yaml', () => {
+    assert.ok(/app\.get\(\s*['"]\/api['"]/.test(serverJson), '缺少 GET /api');
+    assert.ok(/app\.get\(\s*['"]\/api\/openapi\.yaml['"]/.test(serverJson), '缺少 GET /api/openapi.yaml');
+});
+
+check('server-json: 信任代理为"显式 false 才关闭,缺省 1"', () => {
+    assert.ok(/TRUST_PROXY\s*!==\s*['"]false['"]/.test(serverJson), '未按"仅显式 false 才关闭"实现');
+    // 旧实现缺省不信任代理;新实现必须在未设置时也按 1 处理
+    assert.ok(/raw\s*===\s*undefined/.test(serverJson), '未处理 TRUST_PROXY 未设置(缺省 1)的分支');
+    assert.ok(/app\.set\(\s*['"]trust proxy['"]\s*,\s*1\s*\)/.test(serverJson), '缺省值不是 1');
+});
+
+// ---- server-frontend.js ----
+check('server-frontend: 不再用自身 peer IP 覆盖 X-Forwarded-For', () => {
+    assert.ok(!/setHeader\(\s*['"]x-forwarded-for['"]\s*,\s*clientIp/.test(serverFrontend), '仍在覆盖 XFF');
+    assert.ok(/headers\[\s*['"]x-forwarded-for['"]\s*\]/.test(serverFrontend), '未读取并透传上游 XFF');
+});
+
+check('server-frontend: 启用 helmet 且自身 trust proxy', () => {
+    assert.ok(/require\(\s*['"]helmet['"]\s*\)/.test(serverFrontend), '未引入 helmet');
+    assert.ok(/app\.set\(\s*['"]trust proxy['"]\s*,\s*1\s*\)/.test(serverFrontend), '未设置 trust proxy');
+});
+
+// 抓出该文件里 /uploads 专属静态分支的完整代码块,在块内判 header
+// (不整文件搜字符串:否则通用 static 或注释里出现一次字样就假通过)
+function uploadsBlock(src) {
+    const m = src.match(/app\.use\(\s*['"]\/uploads['"][\s\S]*?\}\)\);/);
+    return m ? m[0] : null;
+}
+const GENERAL_STATIC = /app\.use\(express\.static\(path\.join\(__dirname,\s*['"]public['"]\)\)\);/;
+
+for (const [name, src] of [['server-frontend.js', serverFrontend], ['server.js', serverMysql], ['server-sqlite.js', serverSqlite]]) {
+    check(`${name}: /uploads 分支强制 attachment + nosniff`, () => {
+        const block = uploadsBlock(src);
+        assert.ok(block, `${name} 缺少 /uploads 专属静态分支`);
+        assert.ok(/Content-Disposition['"]\s*,\s*['"]attachment['"]/.test(block), `${name} 的 /uploads 分支未设 Content-Disposition: attachment`);
+        assert.ok(/X-Content-Type-Options['"]\s*,\s*['"]nosniff['"]/.test(block), `${name} 的 /uploads 分支未设 X-Content-Type-Options: nosniff`);
+    });
+
+    check(`${name}: /uploads 分支排在通用 static 之前,且 public/*.html 仍可直取`, () => {
+        const block = uploadsBlock(src);
+        const general = src.match(GENERAL_STATIC);
+        assert.ok(block && general, `${name} 缺少 uploads 分支或通用 static`);
+        assert.ok(src.indexOf(block) < src.indexOf(general[0]), `${name} 里 /uploads 排在通用 static 之后,头会被绕过`);
+    });
+}
+
+check('server-frontend: 代理失败返回 502 JSON(http-proxy-middleware v3 的 on.error)', () => {
+    assert.ok(/on:\s*\{[\s\S]*?\berror\s*:/.test(serverFrontend), '缺少 v3 的 on.error 钩子(旧 onError 在 v3 不生效)');
+    assert.ok(!/onError\s*:/.test(serverFrontend), '仍在用 v3 不支持的旧 onError 写法');
+    assert.ok(/502/.test(serverFrontend), '未返回 502');
+});
+
+check('server-frontend: CSP 放开内联事件属性(pageonclick 才不会被拦)', () => {
+    assert.ok(/scriptSrcAttr\s*:\s*\[[^\]]*'unsafe-inline'/.test(serverFrontend), '未放开 script-src-attr,onclick 会被 CSP 拦掉');
+});
+
+check('server.js / server-sqlite.js: 同样放开内联事件属性(两入口也发 public/*.html)', () => {
+    for (const [name, src] of [['server.js', serverMysql], ['server-sqlite.js', serverSqlite]]) {
+        assert.ok(/scriptSrcAttr\s*:\s*\[[^\]]*'unsafe-inline'/.test(src), `${name} 未放开 script-src-attr,admin.html 的 onclick 会被拦掉`);
+    }
+});
+
+// ---- server.js ----
+check('server.js: CORS 读 CORS_ORIGINS 并回退 SITE_*(补 scheme)', () => {
+    assert.ok(/CORS_ORIGINS/.test(serverMysql), '未读取 CORS_ORIGINS');
+    assert.ok(/SITE_AZAPP_DOMAIN/.test(serverMysql), '未回退 SITE_AZAPP_DOMAIN');
+    assert.ok(/\^https\?:\\?\/\\?\//.test(serverMysql), '未做 scheme 容错');
+});
+
+check('server.js: 补 helmet 与 apiLimiter', () => {
+    assert.ok(/require\(\s*['"]helmet['"]\s*\)/.test(serverMysql), '未引入 helmet');
+    assert.ok(/apiLimiter/.test(serverMysql), '未挂载 apiLimiter');
+});
+
+// ---- server-sqlite.js ----
+check('server-sqlite.js: 与 server.js 对齐(cors/helmet/限流/错误/404)', () => {
+    assert.ok(/require\(\s*['"]cors['"]\s*\)/.test(serverSqlite), '未引入 cors');
+    assert.ok(/require\(\s*['"]helmet['"]\s*\)/.test(serverSqlite), '未引入 helmet');
+    assert.ok(/apiLimiter/.test(serverSqlite), '未挂载 apiLimiter');
+    assert.ok(/接口不存在/.test(serverSqlite), '缺少 404 JSON');
+    assert.ok(/服务器内部错误/.test(serverSqlite), '缺少统一错误中间件');
+});
+
+check('server-sqlite.js: SITE_* 回退同样补 scheme', () => {
+    assert.ok(/function withScheme/.test(serverSqlite), '缺少 withScheme 容错');
+    assert.ok(/withScheme\(\s*process\.env\.SITE_AZAPP_DOMAIN/.test(serverSqlite), 'SITE_AZAPP_DOMAIN 未走 withScheme');
+});
+
+console.log(`\n入口装配自检结果: ${passed} 通过\n`);

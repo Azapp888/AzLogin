@@ -19,6 +19,13 @@ logs/
 *.trashed-*
 .DS_Store
 
+# ===== 运行时数据库文件不上传 =====
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
 # ===== 媒体文件不纳入版本控制 =====
 *.png
 *.jpg
@@ -43,3 +50,6 @@ logs/
 *.apk
 *.aab
 *.zip
+
+# ===== AgentTeams 本地状态不入库 =====
+.agent-teams/

@@ -38,6 +38,7 @@ router.post('/', [
 
         const { appName, description, redirectUris, allowedScopes, logoUrl } = req.body;
         const client = Client.create({
+            ownerId: req.userId,
             appName,
             description,
             redirectUris,
@@ -95,6 +96,10 @@ router.post('/:clientId/regenerate', [
 ], async (req, res) => {
     try {
         const { clientId } = req.params;
+        // 属主校验:非属主一律按"不存在"处理,避免用状态码差异枚举他人 client_id
+        if (!Client.isOwner(clientId, req.userId)) {
+            return res.status(404).json({ success: false, message: '客户端不存在' });
+        }
         const result = await Client.regenerateSecret(clientId);
         if (!result) {
             return res.status(404).json({ success: false, message: '客户端不存在' });
@@ -130,6 +135,9 @@ router.post('/:clientId/revoke', [
 ], (req, res) => {
     try {
         const { clientId } = req.params;
+        if (!Client.isOwner(clientId, req.userId)) {
+            return res.status(404).json({ success: false, message: '客户端不存在' });
+        }
         const revoked = Client.revoke(clientId);
         if (!revoked) {
             return res.status(404).json({ success: false, message: '客户端不存在' });
@@ -158,6 +166,9 @@ router.post('/:clientId/revoke', [
 router.get('/:clientId', authMiddleware, (req, res) => {
     try {
         const { clientId } = req.params;
+        if (!Client.isOwner(clientId, req.userId)) {
+            return res.status(404).json({ success: false, message: '客户端不存在' });
+        }
         const client = Client.findByClientId(clientId);
         if (!client) {
             return res.status(404).json({ success: false, message: '客户端不存在' });

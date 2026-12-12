@@ -1,16 +1,16 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const multer = require('multer');
+const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const User = require('../models-json/User');
 const Session = require('../models-json/Session');
 const UserLog = require('../models-json/UserLog');
 const EmailVerification = require('../models-json/EmailVerification');
-const Client = require('../models-json/Client');
-const AuthorizationCode = require('../models-json/AuthorizationCode');
-const OAuthAuthorization = require('../models-json/OAuthAuthorization');
 const { hashPassword, verifyPassword, generateToken, generateVerificationCode } = require('../utils/crypto');
+const { detectImageExt } = require('../utils/image-sniff');
+const { hasUsablePasswordHash, NO_PASSWORD_MESSAGE, getRefreshAbsoluteExpiry, emailsMatch } = require('../utils/auth-guards');
 const emailService = require('../utils/email');
 const captcha = require('../utils/captcha');
 const authMiddleware = require('../middleware/auth-json');
@@ -27,16 +27,9 @@ if (!fs.existsSync(AVATAR_DIR)) {
 
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
-const avatarStorage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, AVATAR_DIR),
-    filename: (req, file, cb) => {
-        const ext = path.extname(file.originalname).toLowerCase() || '.png';
-        cb(null, `avatar_${req.userId}_${Date.now()}${ext}`);
-    }
-});
-
+// 先收进内存:扩展名只能由 magic bytes 决定,磁盘上的文件名绝不能取自 originalname
 const avatarUpload = multer({
-    storage: avatarStorage,
+    storage: multer.memoryStorage(),
     limits: { fileSize: 2 * 1024 * 1024 }, // 2MB
     fileFilter: (req, file, cb) => {
         if (ALLOWED_MIME.includes(file.mimetype)) {
@@ -153,14 +146,22 @@ router.post('/register', [
         const { account, password, nickname, email, phone, avatarUrl } = req.body;
         const { ipAddress, userAgent, site } = getClientInfo(req);
 
-        if (User.exists(account)) {
+        // 账号/邮箱统一小写存取,避免 Test / test 绕过唯一性判断
+        const normalizedAccount = String(account).toLowerCase();
+        const normalizedEmail = email ? String(email).toLowerCase() : null;
+
+        if (User.exists(normalizedAccount)) {
             return res.status(400).json({ success: false, message: '账号已存在' });
+        }
+        // 邮箱唯一:此前完全不查重,攻击者可抢注他人邮箱占住验证码登录入口
+        if (normalizedEmail && User.findByEmail(normalizedEmail)) {
+            return res.status(400).json({ success: false, message: '该邮箱已被使用' });
         }
 
         const passwordHash = await hashPassword(password);
         const user = User.create({
-            account,
-            email,
+            account: normalizedAccount,
+            email: normalizedEmail,
             phone,
             passwordHash,
             nickname,
@@ -250,6 +251,20 @@ router.post('/login', [
                 success: false,
                 message: `账号已被锁定,请 ${remainMin} 分钟后再试`
             });
+        }
+
+        // 账号存在但没有可用密码哈希(历史污染的 password_hash = {} 等):
+        // 给明确提示,不计失败次数、不 500 —— 否则这个账号永远登不进去还会被锁号
+        if (!hasUsablePasswordHash(user)) {
+            UserLog.create({
+                userId: user.id,
+                action: 'login_no_password',
+                site,
+                ipAddress,
+                userAgent,
+                details: { reason: 'password_hash_missing' }
+            });
+            return res.status(400).json({ success: false, message: NO_PASSWORD_MESSAGE });
         }
 
         const passwordValid = await verifyPassword(password, user.password_hash);
@@ -382,7 +397,36 @@ router.post('/login-with-code', [
             return res.status(400).json({ success: false, message: '验证码错误或已过期' });
         }
 
-        let user = User.findByEmail(email);
+        let user = null;
+        const matches = User.findAllByEmail(email);
+        if (matches.length > 1) {
+            // 邮箱不唯一时无法判定这是谁的账号,直接拒绝而不是随机落进某个账号
+            UserLog.create({
+                userId: null,
+                action: 'login_with_code_failed',
+                site,
+                ipAddress,
+                userAgent,
+                details: { email, reason: 'email_ambiguous', matched: matches.length }
+            });
+            return res.status(400).json({ success: false, message: '该邮箱关联多个账号,请联系管理员' });
+        }
+        if (matches.length === 1) {
+            const candidate = matches[0];
+            // 命中的账号邮箱必须与输入一字不差(大小写/命名空间差异都算不一致)
+            if (!emailsMatch(candidate.email, email)) {
+                UserLog.create({
+                    userId: null,
+                    action: 'login_with_code_failed',
+                    site,
+                    ipAddress,
+                    userAgent,
+                    details: { email, reason: 'email_mismatch' }
+                });
+                return res.status(400).json({ success: false, message: '该邮箱与账号记录不一致,请联系管理员' });
+            }
+            user = candidate;
+        }
         const isNewUser = !user;
 
         if (isNewUser) {
@@ -393,8 +437,8 @@ router.post('/login-with-code', [
             // 邮箱注册用户使用随机强密码占位,后续可通过修改密码或邮箱验证码登录
             const passwordHash = await hashPassword(generateToken(48));
             user = User.create({
-                account: email,
-                email,
+                account: String(email).toLowerCase(),
+                email: String(email).toLowerCase(),
                 passwordHash,
                 nickname: nickname.trim(),
                 avatarUrl: null
@@ -506,12 +550,19 @@ router.post('/avatar', authMiddleware, (req, res, next) => {
             return res.status(400).json({ success: false, message: '请选择图片文件' });
         }
 
+        // 只认文件头:改名成 .png 的 HTML/纯文本在这里被拒
+        const ext = detectImageExt(req.file.buffer);
+        if (!ext) {
+            return res.status(400).json({ success: false, message: '仅支持 JPG/PNG/GIF/WebP 图片文件(内容校验失败)' });
+        }
+
         const user = User.findById(req.userId);
         if (!user) {
-            // 清理已上传的文件
-            fs.unlink(req.file.path, () => {});
             return res.status(404).json({ success: false, message: '用户不存在' });
         }
+
+        const filename = `avatar_${req.userId}_${crypto.randomBytes(8).toString('hex')}${ext}`;
+        fs.writeFileSync(path.join(AVATAR_DIR, filename), req.file.buffer);
 
         // 删除旧头像文件(如果是本地上传的)
         if (user.avatar_url && user.avatar_url.startsWith('/uploads/avatars/')) {
@@ -520,7 +571,7 @@ router.post('/avatar', authMiddleware, (req, res, next) => {
         }
 
         // 保存相对路径,由前端静态服务提供
-        const avatarUrl = '/uploads/avatars/' + req.file.filename;
+        const avatarUrl = '/uploads/avatars/' + filename;
         const updated = User.update(req.userId, { avatarUrl });
         if (!updated) {
             return res.status(500).json({ success: false, message: '更新失败' });
@@ -663,39 +714,46 @@ router.post('/refresh', (req, res) => {
             return res.status(401).json({ success: false, message: '会话已过期' });
         }
 
-        // 使用 refresh token 自己的过期时间校验
+        // 绝对上限:从会话创建时刻起 30 天,不随每次刷新顺延(旧实现每次 now+30d = 永不过期)
         const nowTime = new Date();
-        const refreshExpires = new Date(session.refresh_expires_at || session.expires_at);
-        if (refreshExpires < nowTime) {
+        const absoluteExpiry = getRefreshAbsoluteExpiry(session, REFRESH_EXPIRES_DAYS);
+        if (absoluteExpiry < nowTime) {
             Session.delete(session.session_token);
-            return res.status(401).json({ success: false, message: '会话已过期' });
+            return res.status(401).json({ success: false, message: '会话已过期,请重新登录' });
         }
 
         const user = User.findById(session.user_id);
         if (!user) {
             return res.status(404).json({ success: false, message: '用户不存在' });
         }
+        // 封禁用户不允许续期
+        if (user.status !== 1) {
+            Session.delete(session.session_token);
+            return res.status(401).json({ success: false, message: '账号已被禁用' });
+        }
 
-        // 轮换 session token(refresh token 可保留以支持连续刷新)
+        // 轮换:session token 与 refresh token 同时换新,旧的立即失效(一次性使用)
         const newSessionToken = generateToken();
+        const newRefreshToken = generateToken();
         const { ipAddress, userAgent, site } = getClientInfo(req);
         Session.create({
             userId: user.id,
             sessionToken: newSessionToken,
-            refreshToken: session.refresh_token,
+            refreshToken: newRefreshToken,
             deviceInfo: session.device_info,
             ipAddress,
             site,
             expiresAt: getExpiresAt(SESSION_EXPIRES_DAYS),
-            refreshExpiresAt: getExpiresAt(REFRESH_EXPIRES_DAYS)
+            // 与绝对上限保持一致,不再顺延
+            refreshExpiresAt: absoluteExpiry
         });
         Session.delete(session.session_token);
 
-        setAuthCookies(res, newSessionToken, session.refresh_token);
+        setAuthCookies(res, newSessionToken, newRefreshToken);
 
         res.json({
             success: true,
-            data: { user: publicUser(user) }
+            data: { user: publicUser(user), refreshToken: newRefreshToken }
         });
     } catch (error) {
         console.error('刷新会话错误:', error);
@@ -719,74 +777,12 @@ router.get('/check', authMiddleware, (req, res) => {
     }
 });
 
-/**
- * 第一方应用 OAuth 简化登录
- * GET /api/auth/oauth/login?code=xxx&client_id=xxx&redirect_uri=xxx
+/*
+ * 【已移除】GET /api/auth/oauth/login(第一方应用 OAuth 简化登录)
  *
- * 消费 OAuth 授权码并直接签发会话(免 client_secret,面向第一方应用如 Azkpop/Azmusic)。
- * 与标准流程 /api/oauth/token + /api/oauth/userinfo 等价,但一步完成并建立本服务会话。
+ * 该端点免 client_secret 就能用一次授权码换取本服务 7 天会话;配合无 PKCE、
+ * state 从不校验与通配回调,截获一次 code 即等于拿到全站会话(审计 S1-8)。
+ * 标准入口: POST /api/oauth/token(client_secret 校验) + GET /api/oauth/userinfo。
  */
-router.get('/oauth/login', async (req, res) => {
-    try {
-        const { code, client_id, redirect_uri } = req.query;
-        if (!code || !client_id || !redirect_uri) {
-            return res.status(400).json({ success: false, message: '缺少必填参数' });
-        }
-
-        const client = Client.findByClientId(client_id);
-        if (!client) {
-            return res.status(404).json({ success: false, message: '应用不存在' });
-        }
-        if (!Client.validateRedirectUri(client, redirect_uri)) {
-            return res.status(400).json({ success: false, message: '重定向地址未授权' });
-        }
-
-        // 消费授权码(单次使用/过期/客户端匹配/URI 一致校验)
-        const result = AuthorizationCode.consume(code, client_id, redirect_uri);
-        if (!result.valid) {
-            const errorMap = {
-                code_not_found: '授权码不存在',
-                code_expired: '授权码已过期',
-                client_mismatch: '授权码与客户端不匹配',
-                redirect_uri_mismatch: '重定向地址与授权时不一致',
-                code_replayed: '授权码已被使用(请重新授权)'
-            };
-            return res.status(400).json({ success: false, message: errorMap[result.reason] || '授权码无效' });
-        }
-
-        const user = User.findById(result.record.user_id);
-        if (!user) {
-            return res.status(404).json({ success: false, message: '用户不存在' });
-        }
-
-        // 记录授权关系 + 签发会话 Cookie
-        OAuthAuthorization.record(user.id, client_id, result.record.scope);
-        const { ipAddress, userAgent, site } = getClientInfo(req);
-        const { sessionToken, refreshToken } = createSessionForUser(user.id, req);
-        setAuthCookies(res, sessionToken, refreshToken);
-
-        UserLog.create({
-            userId: user.id,
-            action: 'oauth_first_party_login',
-            site,
-            ipAddress,
-            userAgent,
-            details: { clientId: client_id }
-        });
-
-        res.json({
-            success: true,
-            message: '登录成功',
-            data: {
-                user: publicUser(user),
-                token: sessionToken,
-                refreshToken
-            }
-        });
-    } catch (error) {
-        console.error('OAuth 简化登录错误:', error);
-        res.status(500).json({ success: false, message: '服务器错误' });
-    }
-});
 
 module.exports = router;

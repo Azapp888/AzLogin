@@ -17,9 +17,23 @@ if (fs.existsSync(TEST_DATA_DIR)) {
 }
 fs.mkdirSync(TEST_DATA_DIR, { recursive: true });
 
-// 管理员账号(通过 ADMIN_ACCOUNTS 环境变量指定)
+// 管理员账号(管理员身份只认 user.role === 'admin',注册后需在测试库里把 role 置上)
 const ADMIN_ACCOUNT = 'adminuser';
 const NORMAL_ACCOUNT = 'normaluser';
+
+/**
+ * 把测试库里某账号提升为管理员。
+ * 生产环境靠初始化脚本 / 手工改数据设置 role=admin;测试里直接在隔离的测试数据目录上写。
+ */
+function promoteToAdmin(account) {
+    const usersFile = path.join(TEST_DATA_DIR, 'users.json');
+    const users = JSON.parse(fs.readFileSync(usersFile, 'utf8'));
+    const target = users.find(u => u.account === account);
+    if (!target) throw new Error(`测试库里找不到账号 ${account}`);
+    target.role = 'admin';
+    fs.writeFileSync(usersFile, JSON.stringify(users, null, 2), 'utf8');
+    return target.id;
+}
 
 let serverProc;
 let passed = 0, failed = 0;
@@ -86,14 +100,13 @@ async function login(account, password, jar) {
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 (async () => {
-    // 启动服务器(带管理员账号环境变量)
+    // 启动服务器
     serverProc = spawn('node', ['server-json.js'], {
         cwd: path.join(__dirname, '..'),
         env: {
             ...process.env,
             PORT: String(TEST_PORT),
-            DATA_DIR: TEST_DATA_DIR,
-            ADMIN_ACCOUNTS: ADMIN_ACCOUNT
+            DATA_DIR: TEST_DATA_DIR
         },
         stdio: ['pipe', 'pipe', 'pipe']
     });
@@ -117,6 +130,9 @@ async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
         captchaAnswer: String(solveCaptcha(cap.data.question))
     }, 'admin');
     assert(r.status === 200 && r.data.success, '管理员账号注册成功');
+    // 注册出来的账号默认 role 为空;管理员身份只认 role === 'admin',故在隔离测试库里提升
+    promoteToAdmin(ADMIN_ACCOUNT);
+    console.log('  (已在测试库中把 adminuser 的 role 置为 admin)');
 
     // 注册接口的验证码已被消费,重新获取
     cap = await getCaptcha();

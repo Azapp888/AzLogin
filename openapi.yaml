@@ -1,0 +1,977 @@
+openapi: 3.0.3
+info:
+  title: Azapp 统一用户中心 API
+  description: |
+    Azapp 统一用户中心(SSO)开放接口。支持账号密码注册/登录、邮箱验证码登录、
+    OAuth2.0 授权码流程(第三方软件接入)、会话管理、用户资料管理、管理后台。
+
+    ## 生产环境地址
+    - API 基础地址: `https://loginservice.azayu.top`
+    - 前端地址: `https://azapplogin.azayu.top`
+
+    ## 认证方式
+    - **Cookie 会话**(浏览器场景):登录接口会通过 Set-Cookie 写入
+      `session_token` / `refresh_token`(HttpOnly),后续请求自动携带。
+    - **OAuth2 Bearer Token**(第三方软件场景):通过 `/api/oauth/token` 换取
+      `access_token`,调用 `/api/oauth/userinfo` 时放入 `Authorization: Bearer <token>`。
+    - **站点标识**:可选请求头 `X-Site`(如 `azapp` / `azkpop`),用于区分登录来源站点。
+
+    ## 安全限制
+    - 登录/注册接口需要先调用 `GET /api/auth/captcha` 获取验证码题,
+      提交时附带 `captchaId` 与 `captchaAnswer`。
+    - 速率限制:API 通用 60 次/分钟/IP,登录 10 次/分钟/IP,注册 5 次/分钟/IP,
+      发送验证码 3 次/分钟/IP。
+    - 错误响应统一为 `{ "success": false, "message": "..." }`。
+  version: 1.0.0
+  contact:
+    name: Azapp
+servers:
+  - url: https://loginservice.azayu.top
+    description: 生产环境
+  - url: http://localhost:8001
+    description: 本地开发
+tags:
+  - name: Auth
+    description: 认证与用户管理
+  - name: OAuth2
+    description: OAuth2.0 授权码流程(第三方软件接入)
+  - name: Clients
+    description: OAuth 客户端应用管理
+  - name: Admin
+    description: 管理后台(需管理员权限)
+  - name: System
+    description: 系统信息
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      summary: 健康检查
+      description: 检测服务是否存活,返回数据库类型与前端地址。
+      responses:
+        '200':
+          description: 服务正常
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  message: { type: string, example: 后端服务正常运行 }
+                  database: { type: string, example: JSON 文件存储 }
+                  frontend: { type: string, example: https://azapplogin.azayu.top }
+  /api:
+    get:
+      tags: [System]
+      summary: API 目录
+      description: 返回全部接口分组,便于第三方软件发现接口。
+      responses:
+        '200':
+          description: 接口目录
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  openapi: { type: string, example: /api/openapi.yaml }
+                  endpoints:
+                    type: object
+                    properties:
+                      auth: { type: string, example: /api/auth/* }
+                      oauth: { type: string, example: /api/oauth/* }
+                      clients: { type: string, example: /api/clients/* }
+                      admin: { type: string, example: /api/admin/* }
+  /api/openapi.yaml:
+    get:
+      tags: [System]
+      summary: OpenAPI 规范文件
+      description: 返回本规范的 YAML 文件,可导入 Postman/Apifox/Swagger 等工具。
+      responses:
+        '200':
+          description: OpenAPI YAML 文件
+          content:
+            application/yaml:
+              schema:
+                type: string
+  /api/auth/captcha:
+    get:
+      tags: [Auth]
+      summary: 获取图形验证码
+      description: 返回一道数学验证题与 captchaId,登录/注册时必须提交答案。
+      responses:
+        '200':
+          description: 验证码题
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      captchaId: { type: string, example: 6c5aa6bca9cf6b15bda23a0036e00844 }
+                      question: { type: string, example: 10 × 2 = ? }
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: 用户注册
+      description: 创建账号并自动登录(设置会话 Cookie)。需先获取验证码。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account, password, nickname, captchaId, captchaAnswer]
+              properties:
+                account:
+                  type: string
+                  description: 账号,3-50 位字母数字下划线
+                  example: testuser
+                password:
+                  type: string
+                  description: 密码,8-100 位,必须包含字母和数字
+                  example: Pass1234
+                nickname:
+                  type: string
+                  description: 昵称,1-50 字符
+                  example: 测试用户
+                email:
+                  type: string
+                  description: 可选,邮箱
+                  example: test@example.com
+                phone:
+                  type: string
+                  description: 可选,中国大陆手机号
+                  example: '13800138000'
+                captchaId: { type: string, example: 6c5aa6bca9cf6b15bda23a0036e00844 }
+                captchaAnswer: { type: string, example: '20' }
+      responses:
+        '200':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  message: { type: string, example: 注册成功 }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '400':
+          description: 参数错误 / 验证码错误 / 账号已存在
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: 密码登录
+      description: 使用账号或邮箱 + 密码登录,成功设置会话 Cookie。需先获取验证码。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account, password, captchaId, captchaAnswer]
+              properties:
+                account:
+                  type: string
+                  description: 账号或邮箱
+                  example: testuser
+                password: { type: string, example: Pass1234 }
+                captchaId: { type: string }
+                captchaAnswer: { type: string }
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  message: { type: string, example: 登录成功 }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '401':
+          description: 账号或密码错误
+        '403':
+          description: 账号已被封禁
+        '429':
+          description: 账号已锁定或请求过于频繁
+  /api/auth/send-code:
+    post:
+      tags: [Auth]
+      summary: 发送邮箱验证码
+      description: 向指定邮箱发送 6 位验证码(5 分钟有效,同一邮箱 60 秒一次)。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, example: user@example.com }
+      responses:
+        '200':
+          description: 发送成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  message: { type: string, example: 验证码已发送到您的邮箱 }
+        '400':
+          description: 邮箱格式错误 / 发送过于频繁
+  /api/auth/login-with-code:
+    post:
+      tags: [Auth]
+      summary: 邮箱验证码登录/注册
+      description: 输入邮箱 + 验证码一步完成登录;新邮箱自动注册(需提供 nickname)。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email: { type: string, example: user@example.com }
+                code: { type: string, description: 6 位验证码, example: '123456' }
+                nickname:
+                  type: string
+                  description: 新用户必填,老用户可省略
+                  example: 新用户昵称
+      responses:
+        '200':
+          description: 登录/注册成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  message: { type: string, example: 登录成功 }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+                      isNewUser: { type: boolean, example: false }
+        '400':
+          description: 验证码错误或已过期
+  /api/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: 刷新会话
+      description: 使用 refresh_token Cookie 换取新的 session_token(轮换机制)。
+      responses:
+        '200':
+          description: 刷新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '401':
+          description: 未登录或会话已过期
+  /api/auth/check:
+    get:
+      tags: [Auth]
+      summary: 检查登录状态
+      description: 各站点初始化时调用,返回当前登录用户;未登录返回 401。
+      responses:
+        '200':
+          description: 已登录
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '401':
+          description: 未登录
+  /api/auth/profile:
+    get:
+      tags: [Auth]
+      summary: 获取用户信息
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: 用户信息
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '401':
+          description: 未登录
+    put:
+      tags: [Auth]
+      summary: 更新用户资料
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nickname: { type: string, description: 昵称 1-50 字符 }
+                email: { type: string, description: 邮箱(不可与其他账号重复) }
+                avatarUrl: { type: string, description: 头像 URL }
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  message: { type: string, example: 更新成功 }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '400':
+          description: 邮箱已被占用等
+  /api/auth/avatar:
+    post:
+      tags: [Auth]
+      summary: 上传头像
+      description: multipart/form-data 上传头像图片,支持 JPG/PNG/GIF/WebP,最大 2MB。
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: 上传成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  message: { type: string, example: 头像上传成功 }
+                  data:
+                    type: object
+                    properties:
+                      avatarUrl: { type: string, example: /uploads/avatars/avatar_1_1785259851137.jpg }
+        '400':
+          description: 文件过大或格式不支持
+  /api/auth/password:
+    put:
+      tags: [Auth]
+      summary: 修改密码
+      description: 修改密码后其他设备会话全部吊销,当前会话自动续期。
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword:
+                  type: string
+                  description: 8-100 位,含字母和数字,且与旧密码不同
+                  example: NewPass1234
+      responses:
+        '200':
+          description: 修改成功
+        '401':
+          description: 当前密码错误
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: 登出
+      description: 吊销当前会话并清除 Cookie。
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: 登出成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  message: { type: string, example: 登出成功 }
+  /api/oauth/authorize:
+    get:
+      tags: [OAuth2]
+      summary: OAuth2 授权页面
+      description: |
+        浏览器跳转到此地址展示授权确认页;未登录时跳转前端登录页。
+        参数: response_type=code & client_id & redirect_uri & scope & state
+      parameters:
+        - name: response_type
+          in: query
+          required: true
+          schema: { type: string, enum: [code] }
+        - name: client_id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: redirect_uri
+          in: query
+          required: true
+          schema: { type: string }
+        - name: scope
+          in: query
+          schema: { type: string, example: read }
+        - name: state
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: 授权确认页(HTML)
+        '302':
+          description: 未登录时跳转登录页
+        '400':
+          description: 参数不合法 / 重定向地址未授权
+    post:
+      tags: [OAuth2]
+      summary: 确认授权并获取授权码
+      description: 用户在授权页确认后,后端生成授权码并 302 重定向到 redirect_uri。
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [client_id, redirect_uri, approved]
+              properties:
+                client_id: { type: string }
+                redirect_uri: { type: string }
+                scope: { type: string, default: read }
+                state: { type: string }
+                approved: { type: string, description: true/false, example: 'true' }
+                remember: { type: string, description: 'true 时 access_token 有效期 7 天', example: 'true' }
+      responses:
+        '302':
+          description: 重定向到 redirect_uri,携带 code 或 error
+        '400':
+          description: 参数错误
+  /api/oauth/token:
+    post:
+      tags: [OAuth2]
+      summary: 授权码换 access_token
+      description: 第三方软件核心接口:使用授权码 + client_secret 换取 access_token。
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, code, redirect_uri, client_id, client_secret]
+              properties:
+                grant_type: { type: string, enum: [authorization_code], example: authorization_code }
+                code: { type: string }
+                redirect_uri: { type: string }
+                client_id: { type: string }
+                client_secret: { type: string }
+      responses:
+        '200':
+          description: 换取成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: { type: string }
+                  token_type: { type: string, example: Bearer }
+                  expires_in: { type: integer, example: 3600 }
+                  scope: { type: string, example: read }
+        '400':
+          description: 授权码无效/过期/已被使用
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: invalid_grant }
+                  error_description: { type: string }
+        '401':
+          description: client_secret 错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: invalid_client }
+  /api/oauth/userinfo:
+    get:
+      tags: [OAuth2]
+      summary: 获取用户信息(第三方)
+      description: |
+        使用 access_token 获取用户信息。返回字段随 scope 变化:
+        - 默认: id / account / nickname / avatar_url
+        - 含 read_email: 增加 email
+        - 含 read_phone: 增加 phone
+        - 含 admin: 增加 status / created_at
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 用户信息
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer, example: 1000001 }
+                  account: { type: string, example: testuser }
+                  nickname: { type: string, example: 测试用户 }
+                  avatar_url: { type: string, nullable: true }
+                  email: { type: string, nullable: true }
+                  phone: { type: string, nullable: true }
+        '401':
+          description: token 无效或缺失
+  /api/oauth/revoke:
+    post:
+      tags: [OAuth2]
+      summary: 撤销 access_token
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '200':
+          description: 撤销成功
+  /api/oauth/my-apps:
+    get:
+      tags: [OAuth2]
+      summary: 当前用户已授权应用列表
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: 授权应用列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      apps:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            client_id: { type: string }
+                            app_name: { type: string }
+                            scope: { type: string }
+                            authorized_at: { type: string }
+                            last_authorized_at: { type: string }
+  /api/oauth/revoke-app:
+    post:
+      tags: [OAuth2]
+      summary: 撤销对某应用的授权
+      description: 撤销后该应用与该用户的所有会话将被吊销。
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_id]
+              properties:
+                client_id: { type: string }
+      responses:
+        '200':
+          description: 撤销成功
+  /api/clients:
+    post:
+      tags: [Clients]
+      summary: 创建 OAuth 客户端应用
+      description: 创建后 client_secret 仅返回一次,请妥善保管。
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [appName, redirectUris]
+              properties:
+                appName: { type: string, description: 应用名称 1-50 字符 }
+                description: { type: string }
+                redirectUris:
+                  type: array
+                  description: 重定向地址白名单(支持末尾 /* 通配)
+                  items: { type: string }
+                  example: ['https://app.example.com/callback']
+                allowedScopes:
+                  type: array
+                  description: 允许的 scope,默认 ['read']
+                  items: { type: string }
+                logoUrl: { type: string }
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  message: { type: string }
+                  data:
+                    type: object
+                    properties:
+                      client_id: { type: string }
+                      client_secret: { type: string }
+                      app_name: { type: string }
+                      redirect_uris: { type: array, items: { type: string } }
+        '400':
+          description: 参数校验失败
+    get:
+      tags: [Clients]
+      summary: 客户端列表
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: 客户端列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      clients: { type: array }
+  /api/clients/{clientId}:
+    get:
+      tags: [Clients]
+      summary: 客户端详情
+      description: 不返回 client_secret。
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: 客户端详情
+        '404':
+          description: 客户端不存在
+  /api/clients/{clientId}/regenerate:
+    post:
+      tags: [Clients]
+      summary: 重新生成 client_secret
+      description: 旧 secret 立即失效,新 secret 仅返回一次。
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: 新 secret
+  /api/clients/{clientId}/revoke:
+    post:
+      tags: [Clients]
+      summary: 吊销客户端
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: 已吊销
+  /api/admin/stats:
+    get:
+      tags: [Admin]
+      summary: 管理概览统计
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: 统计信息
+  /api/admin/users:
+    get:
+      tags: [Admin]
+      summary: 用户列表
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: keyword
+          in: query
+          schema: { type: string }
+          description: 账号/邮箱/昵称/手机模糊搜索
+        - name: status
+          in: query
+          schema: { type: integer, enum: [0, 1] }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+      responses:
+        '200':
+          description: 分页用户列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      list: { type: array }
+                      total: { type: integer }
+                      page: { type: integer }
+                      pageSize: { type: integer }
+  /api/admin/users/{id}:
+    get:
+      tags: [Admin]
+      summary: 用户详情(含会话与日志)
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: logLimit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: 用户详情
+    delete:
+      tags: [Admin]
+      summary: 删除用户
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 已删除
+        '400':
+          description: 不能删除自己
+  /api/admin/users/{id}/status:
+    put:
+      tags: [Admin]
+      summary: 封禁/解封用户
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: integer, enum: [0, 1], description: 0 封禁,1 解封 }
+      responses:
+        '200':
+          description: 操作成功
+  /api/admin/users/{id}/unlock:
+    post:
+      tags: [Admin]
+      summary: 解除账户锁定
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 已解锁
+  /api/admin/users/{id}/reset-password:
+    post:
+      tags: [Admin]
+      summary: 重置用户密码
+      description: 重置后该用户所有会话失效。
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [newPassword]
+              properties:
+                newPassword: { type: string, description: 8-100 位,含字母和数字 }
+      responses:
+        '200':
+          description: 密码已重置
+  /api/admin/users/{id}/revoke-sessions:
+    post:
+      tags: [Admin]
+      summary: 吊销用户全部会话
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 已吊销
+  /api/admin/sessions:
+    get:
+      tags: [Admin]
+      summary: 会话列表
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+      responses:
+        '200':
+          description: 分页会话列表
+  /api/admin/sessions/{id}/revoke:
+    post:
+      tags: [Admin]
+      summary: 吊销指定会话
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 已吊销
+  /api/admin/logs:
+    get:
+      tags: [Admin]
+      summary: 操作日志列表
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: userId
+          in: query
+          schema: { type: integer }
+        - name: action
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+      responses:
+        '200':
+          description: 分页日志列表
+components:
+  securitySchemes:
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: session_token
+      description: 登录后由服务端 Set-Cookie 写入的会话令牌
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: OAuth2 access_token
+  schemas:
+    User:
+      type: object
+      description: 公开用户信息(不含密码等敏感字段)
+      properties:
+        id: { type: integer, example: 1000001 }
+        account: { type: string, example: testuser }
+        nickname: { type: string, example: 测试用户 }
+        avatarUrl: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string, example: 参数错误 }

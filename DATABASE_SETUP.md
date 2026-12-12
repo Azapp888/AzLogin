@@ -1,5 +1,50 @@
 # 数据库设置指南
 
+> 先看这里：项目有**三套存储实现**，只有 JSON 版开箱即用。下面的 MySQL 步骤只对 `server.js` 有效。
+
+| 入口 | 存储 | 需要做的准备 |
+|---|---|---|
+| `server-json.js` | JSON 文件（`DATA_DIR`，默认 `data/`） | 无。`data/*.json` 运行时自动创建 |
+| `server-sqlite.js` | SQLite | `npm i better-sqlite3`（只声明在 `optionalDependencies`，默认不装） |
+| `server.js` | MySQL | 建库 + 执行 `database_schema.sql` + 跑迁移 |
+
+### SQLite 版（`server-sqlite.js`）
+
+```bash
+npm i better-sqlite3        # 原生模块,需要本机编译工具链
+node server-sqlite.js       # 未安装时启动即报错,并给出三条替代路径的提示
+```
+
+数据库文件位置优先级：`DB_PATH` → `DATA_DIR/azapp_auth.db`（自动建目录）→ 项目根 `azapp_auth.db`。
+`*.db` / `*.db-wal` / `*.db-shm` 已在 `.gitignore` 里，不要提交。
+
+### 管理员初始化（三套存储通用要求）
+
+管理员身份只看 `users.role`，`ADMIN_ACCOUNTS` 已废弃：
+
+```sql
+-- MySQL / SQLite
+UPDATE users SET role = 'admin' WHERE account = '你的账号';
+```
+
+```bash
+# JSON 版
+node -e "const fs=require('fs');const p='data/users.json';const u=JSON.parse(fs.readFileSync(p));u.find(x=>x.account==='你的账号').role='admin';fs.writeFileSync(p,JSON.stringify(u,null,2))"
+```
+
+### 从 JSON 版迁移到 MySQL/SQLite 时的两个坑
+
+1. **`owner_id`**：JSON 的 `data/clients.json` 里有 `owner_id`（OAuth 客户端属主）；迁移后该列必须有值，
+   否则客户端的属主校验会把所有人都判成非属主（一律 404）。`data/*.json` 在 `.gitignore` 内，
+   新环境需要按迁移说明补字段，不能指望仓库里有现成数据。
+2. **`password_hash IS NULL`**：纯邮箱验证码注册的账号没有密码哈希。迁移时保留 `NULL` 即可，
+   密码登录会提示「该账号未设置密码，请使用邮箱验证码登录」；不要写成 `''` 或占位串，否则会变成"可登录的未知密码"。
+
+### JSON 存储的并发上限
+
+JSON 版用 `readData` / `writeData`（写临时文件 + rename）保证不写坏文件，但**没有跨进程锁**。
+单个 `server-json.js` 进程内够用；要跑多实例或多进程写同一 `DATA_DIR`，请改用 SQLite/MySQL。
+
 ## 问题分析
 
 当前错误：`ECONNREFUSED ::1:3306` - 无法连接到MySQL数据库
@@ -60,9 +105,25 @@ mysql -u root -p
 mysql -u root -p azapp_auth < database_schema.sql
 ```
 
-### 6. 重启应用
+### 6. 执行迁移（按顺序）
+
+`database_schema.sql` 只包含建表语句；字段增补在 `migrations/` 下，必须按文件名顺序执行：
+
+```powershell
+# 1) users 表补 birthday / gender(幂等,重复执行会跳过已存在的列)
+mysql -u root -p azapp_auth < migrations/add_user_birthday_gender.sql
+```
+
+> 该迁移内部先查 `information_schema` 再决定是否 `ALTER TABLE`，
+> 因此可以安全地重复执行（MySQL 8 不支持 `ADD COLUMN IF NOT EXISTS`）。
+> 若跳过这一步，`models/User.js` 的注册 INSERT 会因缺列直接 500。
+
+### 7. 重启应用
 
 重启服务器使配置生效。
+
+> 提醒：MySQL 入口 `server.js` 目前只挂载 `/api/auth`，
+> OAuth / 应用管理 / 管理后台只在 JSON 版（`server-json.js`）中提供。
 
 ## Windows MySQL快速设置
 

@@ -1,16 +1,47 @@
-const Database = require('better-sqlite3');
 const path = require('path');
+const fs = require('fs');
 require('dotenv').config();
 
-// 数据库文件路径
-const dbPath = path.join(__dirname, '..', 'azapp_auth.db');
+// better-sqlite3 是原生模块(optionalDependency):装不上时给出可执行的提示,而不是 MODULE_NOT_FOUND
+let Database;
+try {
+    Database = require('better-sqlite3');
+} catch (e) {
+    throw new Error(
+        '缺少 better-sqlite3,SQLite 版本无法启动。\n' +
+        '  安装: npm i better-sqlite3\n' +
+        '  或改用 JSON 版: node server-json.js\n' +
+        '  或改用 MySQL 版: node server.js\n' +
+        `原始错误: ${e.message}`
+    );
+}
+
+// 数据库文件路径:DB_PATH 优先,其次 DATA_DIR/azapp_auth.db,最后项目根目录默认
+function resolveDbPath() {
+    if (process.env.DB_PATH) return path.resolve(process.env.DB_PATH);
+    if (process.env.DATA_DIR) {
+        const dir = path.resolve(process.env.DATA_DIR);
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        return path.join(dir, 'azapp_auth.db');
+    }
+    return path.join(__dirname, '..', 'azapp_auth.db');
+}
+
+const dbPath = resolveDbPath();
 
 // 创建数据库连接
-const db = new Database(dbPath);
+let db;
+try {
+    db = new Database(dbPath);
+} catch (e) {
+    throw new Error(`打开 SQLite 数据库失败(${dbPath}): ${e.message}`);
+}
 
 // 设置更宽松的超时
 db.pragma('journal_mode = WAL');
 db.pragma('synchronous = NORMAL');
+// 外键约束默认关闭,必须显式打开,否则 sessions.user_id 之类的约束形同虚设
+db.pragma('foreign_keys = ON');
 
 // 初始化数据库表
 function initDatabase() {

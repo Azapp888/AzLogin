@@ -159,20 +159,28 @@ DB_USER=your_db_user
 DB_PASSWORD=your_db_password
 DB_NAME=azapp_auth
 
-# JWT密钥（生产环境必须修改！）
-JWT_SECRET=your-very-secure-secret-key-change-this-in-production
+# JWT 密钥:必须生成,缺失或 <32 字符时服务会拒绝启动(不会回退到任何默认值)
+# 生成: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=<64 位十六进制随机串>
 
-# 服务器端口
-PORT=3000
+# 服务器端口（后端 API 默认 8001,前端静态服务默认 3001）
+PORT=8001
+FRONTEND_PORT=3001
+
+# 反向代理跳数:经 server-frontend / Nginx 反代时必须为 1,否则所有请求共用代理 IP
+# （限流桶会被打穿、审计日志里的客户端 IP 全是代理地址）。只有前置没有反代时才设 false
+TRUST_PROXY=1
 
 # Cookie配置（关键！）
 COOKIE_DOMAIN=.your-domain.com
 COOKIE_SECURE=true
 COOKIE_SAME_SITE=lax
 
-# 站点域名配置
+# 站点域名配置（CORS 白名单,必须带 scheme）
 SITE_AZAPP_DOMAIN=https://azapp.your-domain.com
 SITE_AZKPOP_DOMAIN=https://azkpop.your-domain.com
+# 或用 CORS_ORIGINS 一次性覆盖（逗号分隔的完整 Origin）
+# CORS_ORIGINS=https://azapp.your-domain.com,https://azkpop.your-domain.com
 
 # 邮件SMTP配置
 SMTP_USER=your_email@qq.com
@@ -188,12 +196,22 @@ npm install
 ### 3. 启动服务
 
 ```bash
-# 开发环境
-npm run dev
+# 仓库当前实际可用的入口是 JSON 版（默认 DATA_DIR=data/,零外部依赖）:
+npm run start:all          # 同时起后端 8001 + 前端 3001
+# 或分别启动:
+npm run start:backend      # node server-json.js
+npm run start:frontend     # node server-frontend.js
 
-# 生产环境（推荐使用PM2）
+# 注意:SQLite 版需要手动安装原生依赖后才可启动
+npm i better-sqlite3 && npm run start:sqlite 2>/dev/null || node server-sqlite.js
+
+# MySQL 版(server.js)只挂了 /api/auth,限流/helmet 已补齐,但 admin/oauth/clients 仍只有 JSON 版提供
+node server.js
+
+# 生产环境（推荐使用PM2,注意必须是实际要跑的那个入口）
 npm install -g pm2
-pm2 start server.js --name azapp-auth
+pm2 start server-json.js --name azapp-auth
+pm2 start server-frontend.js --name azapp-web
 ```
 
 ### 4. 反向代理配置（Nginx示例）
@@ -207,7 +225,7 @@ server {
     ssl_certificate_key /path/to/key.pem;
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:3001;   # 前端静态服务;后端 API 由它反代到 8001
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -313,7 +331,66 @@ fetch('https://auth.your-domain.com/api/auth/check', {
 })
 ```
 
-## 七、安全建议
+## 七、认证实现要点（部署时必须知道的行为）
+
+### 1. 三套存储入口的能力矩阵
+
+| 入口 | 存储 | 能力 | 前置条件 |
+|---|---|---|---|
+| `server-json.js` | JSON 文件（`DATA_DIR`，默认 `data/`） | 全功能：auth / oauth / clients / admin | 无外部依赖，**生产用它** |
+| `server-frontend.js` | — | 静态页 + `/api` 反代到后端 | 后端需先跑起来 |
+| `server-sqlite.js` | SQLite | 同 JSON 版功能子集 | 必须手动 `npm i better-sqlite3`（只在 `optionalDependencies` 里声明） |
+| `server.js` | MySQL | 仅 `/api/auth`，无 oauth / clients / admin | 建库 + 执行 `database_schema.sql` |
+
+`DB_PATH` 未设时 SQLite 落在 `DATA_DIR/azapp_auth.db`，`DATA_DIR` 也未设则落在项目根。
+
+### 2. 管理员初始化
+
+管理员身份**只认** `user.role === 'admin'`（`ADMIN_ACCOUNTS` 账号白名单已移除——账号名来自可自注册的
+`/api/auth/register`，按账号名判定等于"谁先注册谁是管理员"）。用邮箱验证码注册后手动提权：
+
+```bash
+# JSON 版
+node -e "const fs=require('fs');const p='data/users.json';const u=JSON.parse(fs.readFileSync(p));u.find(x=>x.account==='你的账号').role='admin';fs.writeFileSync(p,JSON.stringify(u,null,2))"
+```
+
+```sql
+-- MySQL 版
+UPDATE users SET role = 'admin' WHERE account = '你的账号';
+```
+
+同时确认 `OAuth clients` 的 `owner_id` 指向该管理员（JSON 版为 `data/clients.json` 的 `owner_id` 字段）。
+缺 `owner_id` 的旧客户端不属于任何人，属主校验会一律返回 404。
+
+### 3. 登录行为
+
+- 账号/邮箱统一按小写存取，注册时 `account` 与 `email` 均查重；邮箱不唯一时验证码登录直接 400 并提示联系管理员。
+- `password_hash` 为 `null`（历史纯验证码账号）时，密码登录返回「该账号未设置密码，请使用邮箱验证码登录」，
+  不累计失败次数、不锁号。
+- 封禁（`status = 0`）**立即**生效：中间件每次回查账号状态，现存会话被删除，`/refresh` 同样拒绝。
+- `refresh` 一次性轮换（旧值立即失效），绝对有效期 30 天，不随刷新顺延。
+
+### 4. OAuth 语义（与旧文档的差异）
+
+- `scope` 一律与客户端的 `allowed_scopes` **求交**，请求 `read admin` 而客户端只有 `read` 时，签发的只有 `read`。
+- `POST /api/oauth/revoke` 是**真实撤销**：按 `jti` 写入撤销名单到原 token 过期为止，撤销后 `userinfo` 立即 401；
+  `revoke-app` 只撤销该应用的授权，不再踢掉全站会话。
+- `GET /api/oauth/userinfo` 会校验 `aud` 对应客户端仍存在且有效，客户端被吊销后其 token 立即失效。
+
+### 5. 契约与测试
+
+```bash
+curl http://127.0.0.1:8001/api                      # 服务标识
+curl http://127.0.0.1:8001/api/openapi.yaml         # OpenAPI 契约(200, application/yaml)
+
+npm test                        # 接口回归链
+node test/regression.js         # 认证缺陷黑盒回归,10 条,临时 DATA_DIR + 动态端口
+node test/verify-jwt.js         # 等纯静态自检
+```
+
+`test/functional.js` 的发信路径默认 SKIP，只有显式 `TEST_SEND_MAIL=1` 且配好 SMTP 才发信。
+
+## 八、安全建议
 
 1. **密码加密**：已使用bcrypt加密，无需额外处理
 2. **HTTPS**：生产环境必须启用HTTPS
@@ -330,7 +407,7 @@ fetch('https://auth.your-domain.com/api/auth/check', {
    - 同一邮箱60秒内只能发送一次
    - 验证后立即删除验证码
 
-## 八、注意事项
+## 九、注意事项
 
 ### 域名要求
 - **必须使用父域名共享**，两个站点不能是完全不同的顶级域名

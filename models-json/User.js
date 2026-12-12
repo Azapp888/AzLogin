@@ -15,13 +15,26 @@ class User {
     static findByAccount(account) {
         const users = readData('users');
         if (!account) return null;
-        return users.find(u => u.account === account) || null;
+        const target = String(account).toLowerCase();
+        return users.find(u => typeof u.account === 'string' && u.account.toLowerCase() === target) || null;
     }
 
     static findByEmail(email) {
         const users = readData('users');
         if (!email) return null;
-        return users.find(u => u.email === email) || null;
+        const target = String(email).toLowerCase();
+        return users.find(u => typeof u.email === 'string' && u.email.toLowerCase() === target) || null;
+    }
+
+    /**
+     * 按邮箱查全部命中(邮箱在 JSON 存储里没有唯一约束,重复绑定是真实存在的)
+     * 登录/注册必须能判断"这个邮箱绑了多个账号",否则验证码登录会落进任意一个账号。
+     */
+    static findAllByEmail(email) {
+        const users = readData('users');
+        if (!email) return [];
+        const target = String(email).toLowerCase();
+        return users.filter(u => typeof u.email === 'string' && u.email.toLowerCase() === target);
     }
 
     static create(data) {
@@ -70,7 +83,9 @@ class User {
 
     static exists(account) {
         const users = readData('users');
-        return users.some(u => u.account === account);
+        if (!account) return false;
+        const target = String(account).toLowerCase();
+        return users.some(u => typeof u.account === 'string' && u.account.toLowerCase() === target);
     }
 
     /**

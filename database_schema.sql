@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS `users` (
     `password_hash` VARCHAR(255) NOT NULL COMMENT '加密后的密码',
     `nickname` VARCHAR(50) NOT NULL COMMENT '昵称',
     `avatar_url` VARCHAR(500) DEFAULT NULL COMMENT '头像URL',
+    `birthday` DATE DEFAULT NULL COMMENT '生日（YYYY-MM-DD）',
+    `gender` ENUM('male','female','other') DEFAULT NULL COMMENT '性别',
     `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态：1-正常，0-禁用',
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',

@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1000000,
+    "account": "adminuser",
+    "email": null,
+    "phone": null,
+    "password_hash": "$2a$12$4T4lqtpKnkJOu3HYI53pc.COfXKOEa.h62tTuifMSv2ajuS8IPnd2",
+    "nickname": "Admin",
+    "avatar_url": null,
+    "status": 1,
+    "failed_login_count": 0,
+    "locked_until": null,
+    "created_at": "2026-12-12T00:33:08.090Z",
+    "updated_at": "2026-12-12T00:33:08.934Z",
+    "role": "admin"
+  }
+]

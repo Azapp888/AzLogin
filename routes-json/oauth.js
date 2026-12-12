@@ -6,7 +6,9 @@ const OAuthAuthorization = require('../models-json/OAuthAuthorization');
 const User = require('../models-json/User');
 const Session = require('../models-json/Session');
 const UserLog = require('../models-json/UserLog');
-const { generateOAuthAccessToken, buildOAuthTokenResponse } = require('../utils/jwt');
+const TokenRevocation = require('../models-json/TokenRevocation');
+const { generateOAuthAccessToken, buildOAuthTokenResponse, verifyOAuthAccessToken } = require('../utils/jwt');
+const { filterGrantedScopes } = require('../utils/oauth-scopes');
 const authMiddleware = require('../middleware/auth-json');
 const { apiLimiter, loginLimiter } = require('../middleware/security');
 require('dotenv').config();
@@ -52,10 +54,10 @@ router.get('/authorize', (req, res) => {
 
     const client = Client.findByClientId(client_id);
     if (!client) {
-        return res.status(404).send(getErrorPage('应用不存在', `client_id: ${client_id}`));
+        return res.status(404).send(getErrorPage('应用不存在', `client_id: ${escapeHtml(client_id)}`));
     }
     if (!Client.validateRedirectUri(client, redirect_uri)) {
-        return res.status(400).send(getErrorPage('重定向地址未授权', `redirect_uri: ${redirect_uri}`));
+        return res.status(400).send(getErrorPage('重定向地址未授权', `redirect_uri: ${escapeHtml(redirect_uri)}`));
     }
 
     // 已登录 → 展示授权确认页(未登录则跳转登录)
@@ -73,12 +75,16 @@ router.get('/authorize', (req, res) => {
         const loginUrl = FRONTEND_ORIGIN + '/login?redirect=' + encodeURIComponent(oauthUrl);
         return res.redirect(loginUrl);
     }
+    // 封禁立即生效:这段是手工解析会话(没用 authMiddleware),必须自己补 status 校验,
+    // 否则禁用账号仍能看到授权页并走完授权。未登录→跳登录的行为保持不变。
+    if (user.status !== 1) {
+        return res.status(401).send(getErrorPage('账号已被禁用', '该账号已被禁用,请联系管理员'));
+    }
     const requestedScope = scope || 'read';
-    const clientScopes = (client.allowed_scopes || []).filter(s =>
-        requestedScope.split(' ').some(rs => rs === s)
-    );
-    const requested = requestedScope.split(' ');
-    const allowed = requested.filter(s => (client.allowed_scopes || []).includes(s));
+    const requested = requestedScope.split(/\s+/).filter(Boolean);
+    // 关键:实际可授予的 scope 必须与 client.allowed_scopes 求交,而不是直接回传请求值
+    const allowed = filterGrantedScopes(client, requestedScope);
+    console.log(`[oauth] authorize requested=${requested.join(' ') || '-'} granted=${allowed.join(' ') || '-'} client=${client.client_id}`);
 
     res.send(renderConsentPage(client, redirect_uri, state, requested, allowed, user));
 });
@@ -124,12 +130,16 @@ router.post('/authorize', [
             return res.redirect(`${redirect_uri}${separator}error=access_denied${state ? '&state=' + encodeURIComponent(state) : ''}`);
         }
 
-        // 生成授权码
+        // 生成授权码:scope 一律按 client.allowed_scopes 求交,不信任表单回传的原始集合
+        const requestedScopes = String(scope || 'read').split(/\s+/).filter(Boolean);
+        const grantedScopes = filterGrantedScopes(client, scope || 'read');
+        console.log(`[oauth] approve requested=${requestedScopes.join(' ') || '-'} granted=${grantedScopes.join(' ') || '-'} client=${client_id} user=${req.userId}`);
+
         const codeRecord = AuthorizationCode.create({
             clientId: client_id,
             userId: req.userId,
             redirectUri: redirect_uri,
-            scope: scope || 'read',
+            scope: grantedScopes.join(' '),
             state,
             remember: req.body.remember === 'true'
         });
@@ -140,7 +150,12 @@ router.post('/authorize', [
             site: req.headers['x-site'] || 'unknown',
             ipAddress: getClientInfo(req).ipAddress,
             userAgent: req.get('user-agent'),
-            details: { clientId: client_id, scope: scope || 'read' }
+            details: {
+                clientId: client_id,
+                scope: grantedScopes.join(' '),
+                requestedScope: requestedScopes.join(' '),
+                deniedScopes: requestedScopes.filter(s => !grantedScopes.includes(s)).join(' ')
+            }
         });
 
         const separator = redirect_uri.includes('?') ? '&' : '?';
@@ -246,15 +261,31 @@ router.get('/userinfo', (req, res) => {
         }
 
         const token = authHeader.slice(7);
-        const { verifyOAuthAccessToken } = require('../utils/jwt');
         const payload = verifyOAuthAccessToken(token);
         if (!payload) {
             return res.status(401).json({ error: 'invalid_token', error_description: 'access_token 无效或已过期' });
         }
 
+        // token 必须属于一个仍然存在的活跃客户端(客户端被吊销后其 token 立即失效)
+        const client = Client.findByClientId(payload.aud);
+        if (!client) {
+            return res.status(401).json({ error: 'invalid_token', error_description: '客户端不存在或已被吊销' });
+        }
+
+        // 已撤销的 token 即使未过期也必须拒绝
+        if (TokenRevocation.isRevoked(payload.jti)) {
+            return res.status(401).json({ error: 'invalid_token', error_description: 'access_token 已被撤销' });
+        }
+
         const user = User.findById(parseInt(payload.sub, 10));
         if (!user) {
             return res.status(404).json({ error: 'user_not_found' });
+        }
+
+        // 封禁必须立即生效:bearer 是无状态 JWT(remember=true 时最长 7 天),
+        // 不查 status 就等于封禁对第三方应用完全无效。口径与 middleware/auth-json.js 一致。
+        if (user.status !== 1) {
+            return res.status(401).json({ error: 'invalid_token', error_description: '账号已被禁用' });
         }
 
         // 根据 scope 返回不同级别的信息
@@ -289,9 +320,42 @@ router.get('/userinfo', (req, res) => {
  * POST /api/oauth/revoke
  */
 router.post('/revoke', authMiddleware, (req, res) => {
-    const { token } = req.body;
-    if (!token) return res.status(400).json({ success: false, message: '缺少 token' });
-    res.json({ success: true, revoked: true });
+    try {
+        const authHeader = req.headers.authorization || req.headers.Authorization || '';
+        const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        const token = bearer || req.body?.token;
+        if (!token) return res.status(400).json({ success: false, message: '缺少 token' });
+
+        const payload = verifyOAuthAccessToken(token);
+        if (!payload || !payload.jti) {
+            return res.status(400).json({ success: false, message: 'token 无效或已过期' });
+        }
+
+        // 只允许撤销自己名下的 token:否则任何登录用户拿别人的 token 来 revoke,
+        // 就能定向把对方踢下线(定向 DoS)。sub 是字符串、req.userId 可能为数字,统一 String 比较。
+        // 文案不区分"token 不存在/不属于你",避免回显 token 归属。
+        if (String(payload.sub) !== String(req.userId)) {
+            return res.status(403).json({ success: false, message: '无权执行该撤销操作' });
+        }
+
+        // 真实落库:jti 进撤销名单,保留到原 token 过期为止
+        const ttlSeconds = payload.exp ? Math.max(0, payload.exp - Math.floor(Date.now() / 1000)) : 3600;
+        TokenRevocation.revoke(payload.jti, ttlSeconds);
+
+        UserLog.create({
+            userId: req.userId,
+            action: 'oauth_token_revoke',
+            site: req.headers['x-site'] || 'unknown',
+            ipAddress: getClientInfo(req).ipAddress,
+            userAgent: req.get('user-agent'),
+            details: { clientId: payload.aud, jti: payload.jti }
+        });
+
+        res.json({ success: true, revoked: true });
+    } catch (error) {
+        console.error('撤销 token 错误:', error);
+        res.status(500).json({ success: false, message: '服务器错误' });
+    }
 });
 
 /**
@@ -336,30 +400,23 @@ router.post('/revoke-app', authMiddleware, [
             details: { clientId: client_id }
         });
 
-        // 同时吊销该客户端的所有会话
-        Session.deleteByUserId(req.userId);
-        const cookieOptions = {
-            httpOnly: true,
-            secure: process.env.COOKIE_SECURE === 'true',
-            sameSite: process.env.COOKIE_SAME_SITE || 'lax',
-            path: '/'
-        };
-        res.clearCookie('session_token', cookieOptions);
-        res.clearCookie('refresh_token', cookieOptions);
-
-        res.json({ success: true, message: '授权已撤销,相关会话已登出' });
+        // 只撤销"该用户对该应用的授权",不动用户在其它站点的登录会话
+        // (旧实现这里还调用了 Session.deleteByUserId,撤销一个应用就把用户全站踢下线)
+        res.json({ success: true, message: '授权已撤销' });
     } catch (error) {
         console.error('撤销授权错误:', error);
         res.status(500).json({ success: false, message: '服务器错误' });
     }
 });
 
-// 辅助:错误 HTML 页面
+// 辅助:错误 HTML 页面(内部统一转义,调用方可再转一次作双保险)
 function getErrorPage(title, message) {
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
+    const safeTitle = escapeHtml(title);
+    const safeMessage = escapeHtml(message);
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title>
     <style>body{font-family:Arial,sans-serif;max-width:500px;margin:80px auto;text-align:center;color:#333}
     h1{color:#e91429;font-size:24px}p{color:#666;margin-top:16px}</style></head>
-    <body><h1>${title}</h1><p>${message}</p></body></html>`;
+    <body><h1>${safeTitle}</h1><p>${safeMessage}</p></body></html>`;
 }
 
 // 辅助:授权确认页面
@@ -412,7 +469,7 @@ function renderConsentPage(client, redirectUri, state, requestedScopes, allowedS
     <form method="POST" action="/api/oauth/authorize">
         <input type="hidden" name="client_id" value="${escapeHtml(client.client_id)}">
         <input type="hidden" name="redirect_uri" value="${escapeHtml(redirectUri)}">
-        <input type="hidden" name="scope" value="${escapeHtml(requestedScopes.join(' '))}">
+        <input type="hidden" name="scope" value="${escapeHtml(allowedScopes.join(' '))}">
         <input type="hidden" name="state" value="${escapeHtml(state || '')}">
         <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:8px 12px;background:#f0f7ff;border-radius:8px;cursor:pointer">
             <input type="checkbox" name="remember" value="true" style="width:16px;height:16px;accent-color:#1DB954">

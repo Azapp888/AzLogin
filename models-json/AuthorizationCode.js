@@ -55,8 +55,9 @@ class AuthorizationCode {
         const record = codes[index];
 
         if (record.used) {
-            // 检测到重放攻击!立即删除此码及该用户所有未使用码
-            codes.length = 0; // 清空所有码,防止进一步滥用
+            // 检测到重放:只作废这一条码。
+            // 旧实现 `codes.length = 0` 会清空全库所有用户的授权码 —— 任何人重放一次就能 DoS 全站授权流。
+            codes.splice(index, 1);
             writeData('authorization_codes', codes);
             return { valid: false, reason: 'code_replayed', userId: record.user_id };
         }
@@ -82,12 +83,24 @@ class AuthorizationCode {
             return { valid: false, reason: 'redirect_uri_mismatch' };
         }
 
-        // 标记为已用
-        record.used = true;
-        codes[index] = record;
-        writeData('authorization_codes', codes);
+        // 标记为已用。写入前重新读取一次做二次确认,缩短"读到写"之间的窗口。
+        // 注意:JSON 文件存储没有跨进程锁,同一毫秒内的并发兑换仍可能双花,
+        // 彻底解决需要换数据库事务或文件锁;此处只把窗口压到最小。
+        const fresh = readData('authorization_codes');
+        const freshIndex = fresh.findIndex(c => c.code_hash === codeHash);
+        if (freshIndex === -1) {
+            return { valid: false, reason: 'code_not_found' };
+        }
+        if (fresh[freshIndex].used) {
+            const replayUserId = fresh[freshIndex].user_id;
+            fresh.splice(freshIndex, 1);
+            writeData('authorization_codes', fresh);
+            return { valid: false, reason: 'code_replayed', userId: replayUserId };
+        }
+        fresh[freshIndex].used = true;
+        writeData('authorization_codes', fresh);
 
-        return { valid: true, record };
+        return { valid: true, record: fresh[freshIndex] };
     }
 
     /**
