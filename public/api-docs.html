@@ -1,191 +1,358 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API 文档 - Azapp 统一用户中心</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: #fafafa;
-            color: #1e293b;
-            line-height: 1.7;
-        }
-        .header {
-            background: linear-gradient(135deg, #0f172a, #1DB954);
-            color: #fff;
-            padding: 48px 24px;
-            text-align: center;
-        }
-        .header h1 { font-size: 28px; margin-bottom: 8px; }
-        .header p { opacity: 0.85; font-size: 15px; }
-        .container { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
-        .card {
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 20px;
-        }
-        .card h2 {
-            font-size: 18px;
-            margin-bottom: 12px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .card h3 { font-size: 15px; margin: 16px 0 8px; }
-        code, .code {
-            font-family: 'SF Mono', 'Consolas', monospace;
-            font-size: 13px;
-            background: #f1f5f9;
-            padding: 2px 6px;
-            border-radius: 4px;
-        }
-        pre {
-            background: #0f172a;
-            color: #e2e8f0;
-            padding: 16px;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-size: 13px;
-            margin: 10px 0;
-        }
-        pre code { background: none; color: inherit; padding: 0; }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
-        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
-        th { background: #f8fafc; font-weight: 600; white-space: nowrap; }
-        .method {
-            display: inline-block;
-            min-width: 56px;
-            text-align: center;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #fff;
-        }
-        .method.get { background: #3b82f6; }
-        .method.post { background: #22c55e; }
-        .method.put { background: #f59e0b; }
-        .method.delete { background: #ef4444; }
-        .endpoint { font-family: 'SF Mono', 'Consolas', monospace; font-size: 13px; }
-        .badge {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-left: 8px;
-        }
-        .badge.auth { background: #fef3c7; color: #92400e; }
-        .badge.admin { background: #fee2e2; color: #b91c1c; }
-        .badge.public { background: #dcfce7; color: #166534; }
-        ul { padding-left: 20px; }
-        li { margin: 4px 0; }
-        .note { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 14px; margin: 12px 0; }
-        .links { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
-        .links a {
-            background: rgba(255,255,255,0.15);
-            color: #fff;
-            padding: 10px 20px;
-            border-radius: 999px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-        .links a:hover { background: rgba(255,255,255,0.28); }
-        @media (max-width: 600px) {
-            .container { padding: 20px 12px 60px; }
-            .card { padding: 16px; }
-            table { font-size: 13px; }
-            th, td { padding: 8px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API 文档 - Azapp 统一用户中心</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/theme.css">
+<style>
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .nav {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: var(--sp-3);
+    height: var(--nav-h); padding: 0 var(--container-pad);
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex; align-items: center; gap: var(--sp-2);
+    font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold);
+    color: var(--text); text-decoration: none;
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-logo { width: 24px; height: 24px; flex: 0 0 auto; }
+  .nav-spacer { flex: 1; }
+  .nav-link {
+    display: inline-flex; align-items: center; height: 32px; padding: 0 var(--sp-3);
+    border-radius: var(--r-sm);
+    font-size: var(--fs-13); line-height: var(--lh-13); font-weight: var(--fw-medium);
+    color: var(--text-secondary); text-decoration: none;
+    transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+  }
+  .nav-link:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
+
+  .layout {
+    display: grid; grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--sp-8); align-items: start;
+    max-width: var(--container-max); margin: 0 auto;
+    padding: var(--sp-7) var(--container-pad) var(--sp-10);
+  }
+  .toc { position: sticky; top: calc(var(--nav-h) + var(--sp-4)); }
+  .toc-title {
+    padding: 0 var(--sp-3) var(--sp-2);
+    font-size: var(--fs-12); line-height: var(--lh-12);
+    font-weight: var(--fw-semibold); color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .toc a {
+    display: block; height: 32px; line-height: 32px; padding: 0 var(--sp-3);
+    border-radius: var(--r-sm);
+    font-size: var(--fs-13); color: var(--text-secondary); text-decoration: none;
+    transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+  }
+  .toc a:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
+
+  .content { min-width: 0; }
+  .content > h1 {
+    font-size: var(--fs-24); line-height: var(--lh-24);
+    font-weight: var(--fw-bold); letter-spacing: var(--tracking-tight);
+  }
+  .lead {
+    margin-top: var(--sp-2); max-width: 64ch;
+    font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-secondary);
+  }
+
+  .card {
+    margin-top: var(--sp-5); padding: var(--sp-6);
+    background: var(--surface-raised); border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+  }
+  .card > h2 {
+    font-size: var(--fs-20); line-height: var(--lh-20); font-weight: var(--fw-semibold);
+    margin-bottom: var(--sp-3);
+  }
+  .card > h3 {
+    margin: var(--sp-4) 0 var(--sp-2);
+    font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold);
+  }
+  .card > h3:first-of-type { margin-top: 0; }
+  .card p { font-size: var(--fs-14); line-height: 1.7; color: var(--text-secondary); }
+  .card p + p { margin-top: var(--sp-2); }
+  .card .hint { margin-top: var(--sp-1); font-size: var(--fs-13); line-height: var(--lh-13); color: var(--text-tertiary); }
+
+  .table-wrap { margin-top: var(--sp-3); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); line-height: var(--lh-14); }
+  th {
+    padding: var(--sp-2) var(--sp-3); text-align: left; white-space: nowrap;
+    font-size: var(--fs-13); line-height: var(--lh-13); font-weight: var(--fw-semibold);
+    color: var(--text-secondary); background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: var(--sp-2) var(--sp-3); vertical-align: middle;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  tbody tr:hover { background: var(--surface-hover); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .path { font-family: var(--font-mono); font-size: var(--fs-13); }
+  td code { overflow-wrap: anywhere; }
+
+  .m {
+    display: inline-block; min-width: 52px; height: 22px;
+    padding: 0 var(--sp-1); text-align: center;
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    background: var(--surface);
+    font-family: var(--font-mono); font-size: var(--fs-12); line-height: 20px;
+    font-weight: var(--fw-bold); letter-spacing: 0.02em;
+  }
+  .m-get { color: var(--info); }
+  .m-post { color: var(--success); }
+  .m-put { color: var(--warn); }
+  .m-delete { color: var(--danger); }
+
+  .badge {
+    display: inline-block; height: 22px; padding: 0 var(--sp-2);
+    border-radius: var(--r-full);
+    font-size: var(--fs-12); line-height: 22px; font-weight: var(--fw-semibold);
+  }
+  .badge.public { background: var(--success-tint); color: var(--success); }
+  .badge.auth { background: var(--warn-tint); color: var(--warn); }
+  .badge.admin { background: var(--danger-tint); color: var(--danger); }
+
+  .group { border-top: 1px solid var(--border-subtle); }
+  .group:first-of-type { border-top: 0; }
+  .group > summary {
+    display: flex; align-items: center; gap: var(--sp-2);
+    height: 40px; padding: 0 var(--sp-2); border-radius: var(--r-sm);
+    font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold);
+    cursor: pointer; list-style: none;
+  }
+  .group > summary::-webkit-details-marker { display: none; }
+  .group > summary::before {
+    content: ""; flex: 0 0 auto; width: 6px; height: 6px; margin-right: var(--sp-1);
+    border-right: 2px solid var(--text-tertiary); border-bottom: 2px solid var(--text-tertiary);
+    transform: rotate(-45deg);
+    transition: transform var(--dur-1) var(--ease);
+  }
+  .group[open] > summary::before { transform: rotate(45deg); }
+  .group > summary:hover { background: var(--surface-hover); }
+  .group > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .count {
+    margin-left: auto;
+    font-size: var(--fs-12); font-weight: var(--fw-medium); color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  code {
+    padding: 1px 5px; border: 1px solid var(--border-subtle); border-radius: 4px;
+    background: var(--surface);
+    font-family: var(--font-mono); font-size: 0.92em;
+  }
+  pre {
+    margin-top: var(--sp-3); padding: var(--sp-4);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
+    overflow-x: auto;
+    font-size: var(--fs-13); line-height: 1.65;
+  }
+  pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+
+  .note {
+    display: flex; gap: var(--sp-3);
+    margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4);
+    border-left: 3px solid var(--info); border-radius: var(--r-md);
+    background: var(--info-tint);
+    font-size: var(--fs-13); line-height: var(--lh-13); color: var(--text);
+  }
+  .note a { color: var(--text); text-decoration: underline; }
+
+  .list { margin-top: var(--sp-2); }
+  .list li {
+    position: relative; padding-left: var(--sp-4);
+    font-size: var(--fs-14); line-height: 1.7; color: var(--text-secondary);
+  }
+  .list li::before {
+    content: ""; position: absolute; left: 2px; top: 11px;
+    width: 4px; height: 4px; border-radius: var(--r-full); background: var(--border-strong);
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); padding: var(--sp-5) var(--sp-4) var(--sp-8); }
+    .toc { position: static; }
+    .toc-title { padding-bottom: var(--sp-1); }
+    .toc nav { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; }
+    .toc nav::-webkit-scrollbar { display: none; }
+    .toc a { white-space: nowrap; background: var(--surface); border: 1px solid var(--border-subtle); }
+    .nav { padding: 0 var(--sp-4); }
+    .card { padding: var(--sp-4); }
+    .table-wrap { overflow-x: auto; }
+  }
+  @media (max-width: 480px) {
+    .content > h1 { font-size: var(--fs-20); line-height: var(--lh-20); }
+    th, td { padding: var(--sp-2); }
+    .nav-link { padding: 0 var(--sp-2); }
+  }
+</style>
 </head>
 <body>
-    <div class="header">
-        <h1>Azapp 统一用户中心 API 文档</h1>
-        <p>一站式认证 · OAuth2 SSO · 账号密码 / 邮箱验证码登录</p>
-        <div class="links">
-            <a href="/api/openapi.yaml">📄 OpenAPI 3.0 规范 (openapi.yaml)</a>
-            <a href="/login">🔐 前往登录</a>
+<header class="nav">
+  <a class="brand" href="/"><img class="brand-logo" src="icon.svg" alt="Azapp" width="24" height="24">Azapp</a>
+  <span class="nav-spacer"></span>
+  <a class="nav-link" href="/api/openapi.yaml">openapi.yaml</a>
+  <a class="nav-link" href="/apps.html">已授权应用</a>
+  <a class="nav-link" href="/login">前往登录</a>
+</header>
+
+<div class="layout">
+  <aside class="toc" aria-label="页面目录">
+    <p class="toc-title">目录</p>
+    <nav>
+      <a href="#base">服务地址</a>
+      <a href="#auth">认证方式</a>
+      <a href="#endpoints">接口总览</a>
+      <a href="#examples">调用示例</a>
+      <a href="#errors">错误码与限制</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1>API 文档</h1>
+    <p class="lead">Azapp 统一用户中心 · 账号密码 / 邮箱验证码登录 · OAuth2 SSO</p>
+
+    <section class="card" id="base">
+      <h2>服务地址</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">服务地址一览</caption>
+          <thead>
+            <tr><th scope="col">服务</th><th scope="col">地址</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>API 基础地址</td><td><code>https://loginservice.azayu.top</code></td></tr>
+            <tr><td>前端页面</td><td><code>https://azapplogin.azayu.top</code></td></tr>
+            <tr><td>健康检查</td><td><code>https://loginservice.azayu.top/api/health</code></td></tr>
+            <tr><td>OpenAPI 规范</td><td><code>https://loginservice.azayu.top/api/openapi.yaml</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <span>第三方软件可将 <code>openapi.yaml</code> 直接导入 Postman / Apifox / Swagger 等工具，自动生成全部接口与调用示例。</span>
+      </div>
+    </section>
+
+    <section class="card" id="auth">
+      <h2>认证方式</h2>
+      <h3>1. Cookie 会话(浏览器场景)</h3>
+      <p>登录成功后服务端通过 <code>Set-Cookie</code> 写入 <code>session_token</code> 与
+      <code>refresh_token</code>(HttpOnly),浏览器后续请求自动携带,无需额外处理。</p>
+      <h3>2. OAuth2 Bearer Token(第三方软件场景)</h3>
+      <p>第三方软件通过标准 OAuth2 授权码流程换取 <code>access_token</code>,
+      请求时在请求头携带 <code>Authorization: Bearer &lt;token&gt;</code>。</p>
+      <h3>3. 站点标识(可选)</h3>
+      <p>请求头 <code>X-Site</code> 标识来源站点(如 <code>azapp</code> / <code>azkpop</code>),
+      用于区分登录来源与日志统计。</p>
+    </section>
+
+    <section class="card" id="endpoints">
+      <h2>接口总览</h2>
+      <p class="hint">共 32 个端点，按模块分组，点击分组标题可折叠。</p>
+
+      <details class="group" open>
+        <summary>认证 /api/auth <span class="count">12</span></summary>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">认证接口</caption>
+            <thead>
+              <tr><th scope="col">方法</th><th scope="col">路径</th><th scope="col">说明</th><th scope="col">认证</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/auth/captcha</td><td>获取图形验证码</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/auth/register</td><td>用户注册</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/auth/login</td><td>账号/邮箱 + 密码登录</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/auth/send-code</td><td>发送邮箱验证码</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/auth/login-with-code</td><td>邮箱验证码登录/注册</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/auth/refresh</td><td>刷新会话</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/auth/check</td><td>检查登录状态</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/auth/profile</td><td>获取用户信息</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-put">PUT</span></td><td class="path">/api/auth/profile</td><td>更新用户资料</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/auth/avatar</td><td>上传头像</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-put">PUT</span></td><td class="path">/api/auth/password</td><td>修改密码</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/auth/logout</td><td>登出</td><td><span class="badge auth">需登录</span></td></tr>
+            </tbody>
+          </table>
         </div>
-    </div>
+      </details>
 
-    <div class="container">
-        <div class="card">
-            <h2>服务地址</h2>
-            <table>
-                <tr><th>服务</th><th>地址</th></tr>
-                <tr><td>API 基础地址</td><td><code>https://loginservice.azayu.top</code></td></tr>
-                <tr><td>前端页面</td><td><code>https://azapplogin.azayu.top</code></td></tr>
-                <tr><td>健康检查</td><td><code>https://loginservice.azayu.top/api/health</code></td></tr>
-                <tr><td>OpenAPI 规范</td><td><code>https://loginservice.azayu.top/api/openapi.yaml</code></td></tr>
-            </table>
-            <div class="note">
-                💡 第三方软件可将 <code>openapi.yaml</code> 直接导入 Postman / Apifox / Swagger 等工具，
-                自动生成全部接口与调用示例。
-            </div>
+      <details class="group" open>
+        <summary>OAuth2 /api/oauth <span class="count">5</span></summary>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">OAuth2 接口</caption>
+            <thead>
+              <tr><th scope="col">方法</th><th scope="col">路径</th><th scope="col">说明</th><th scope="col">认证</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/oauth/authorize</td><td>OAuth2 授权确认页</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/oauth/token</td><td>授权码换 access_token</td><td><span class="badge public">公开</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/oauth/userinfo</td><td>获取用户信息(第三方)</td><td><span class="badge auth">Bearer</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/oauth/my-apps</td><td>已授权应用列表</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/oauth/revoke-app</td><td>撤销应用授权</td><td><span class="badge auth">需登录</span></td></tr>
+            </tbody>
+          </table>
         </div>
+      </details>
 
-        <div class="card">
-            <h2>认证方式</h2>
-            <h3>1. Cookie 会话(浏览器场景)</h3>
-            <p>登录成功后服务端通过 <code>Set-Cookie</code> 写入 <code>session_token</code> 与
-            <code>refresh_token</code>(HttpOnly),浏览器后续请求自动携带,无需额外处理。</p>
-            <h3>2. OAuth2 Bearer Token(第三方软件场景)</h3>
-            <p>第三方软件通过标准 OAuth2 授权码流程换取 <code>access_token</code>,
-            请求时在请求头携带 <code>Authorization: Bearer &lt;token&gt;</code>。</p>
-            <h3>3. 站点标识(可选)</h3>
-            <p>请求头 <code>X-Site</code> 标识来源站点(如 <code>azapp</code> / <code>azkpop</code>),
-            用于区分登录来源与日志统计。</p>
+      <details class="group" open>
+        <summary>客户端 /api/clients <span class="count">5</span></summary>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">OAuth 客户端接口</caption>
+            <thead>
+              <tr><th scope="col">方法</th><th scope="col">路径</th><th scope="col">说明</th><th scope="col">认证</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/clients</td><td>创建 OAuth 客户端</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/clients</td><td>客户端列表</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/clients/:clientId</td><td>客户端详情</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/clients/:clientId/regenerate</td><td>重新生成 client_secret</td><td><span class="badge auth">需登录</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/clients/:clientId/revoke</td><td>吊销客户端</td><td><span class="badge auth">需登录</span></td></tr>
+            </tbody>
+          </table>
         </div>
+      </details>
 
-        <div class="card">
-            <h2>接口总览</h2>
-            <table>
-                <tr><th>方法</th><th>路径</th><th>说明</th><th>认证</th></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/auth/captcha</td><td>获取图形验证码</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/auth/register</td><td>用户注册</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/auth/login</td><td>账号/邮箱 + 密码登录</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/auth/send-code</td><td>发送邮箱验证码</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/auth/login-with-code</td><td>邮箱验证码登录/注册</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/auth/refresh</td><td>刷新会话</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/auth/check</td><td>检查登录状态</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/auth/profile</td><td>获取用户信息</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method put">PUT</span></td><td class="endpoint">/api/auth/profile</td><td>更新用户资料</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/auth/avatar</td><td>上传头像</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method put">PUT</span></td><td class="endpoint">/api/auth/password</td><td>修改密码</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/auth/logout</td><td>登出</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/oauth/authorize</td><td>OAuth2 授权确认页</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/oauth/token</td><td>授权码换 access_token</td><td><span class="badge public">公开</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/oauth/userinfo</td><td>获取用户信息(第三方)</td><td><span class="badge auth">Bearer</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/oauth/my-apps</td><td>已授权应用列表</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/oauth/revoke-app</td><td>撤销应用授权</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/clients</td><td>创建 OAuth 客户端</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/clients</td><td>客户端列表</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/clients/:clientId</td><td>客户端详情</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/clients/:clientId/regenerate</td><td>重新生成 client_secret</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/clients/:clientId/revoke</td><td>吊销客户端</td><td><span class="badge auth">需登录</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/admin/stats</td><td>管理统计</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/admin/users</td><td>用户列表</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/admin/users/:id</td><td>用户详情</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method put">PUT</span></td><td class="endpoint">/api/admin/users/:id/status</td><td>封禁/解封</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/admin/users/:id/unlock</td><td>解除锁定</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/admin/users/:id/reset-password</td><td>重置密码</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method delete">DELETE</span></td><td class="endpoint">/api/admin/users/:id</td><td>删除用户</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/admin/sessions</td><td>会话列表</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/admin/sessions/:id/revoke</td><td>吊销会话</td><td><span class="badge admin">管理员</span></td></tr>
-                <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/admin/logs</td><td>操作日志</td><td><span class="badge admin">管理员</span></td></tr>
-            </table>
+      <details class="group" open>
+        <summary>管理 /api/admin <span class="count">10</span></summary>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">管理接口</caption>
+            <thead>
+              <tr><th scope="col">方法</th><th scope="col">路径</th><th scope="col">说明</th><th scope="col">认证</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/admin/stats</td><td>管理统计</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/admin/users</td><td>用户列表</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/admin/users/:id</td><td>用户详情</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-put">PUT</span></td><td class="path">/api/admin/users/:id/status</td><td>封禁/解封</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/admin/users/:id/unlock</td><td>解除锁定</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/admin/users/:id/reset-password</td><td>重置密码</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-delete">DELETE</span></td><td class="path">/api/admin/users/:id</td><td>删除用户</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/admin/sessions</td><td>会话列表</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-post">POST</span></td><td class="path">/api/admin/sessions/:id/revoke</td><td>吊销会话</td><td><span class="badge admin">管理员</span></td></tr>
+              <tr><td><span class="m m-get">GET</span></td><td class="path">/api/admin/logs</td><td>操作日志</td><td><span class="badge admin">管理员</span></td></tr>
+            </tbody>
+          </table>
         </div>
+      </details>
+    </section>
 
-        <div class="card">
-            <h2>调用示例</h2>
+    <section class="card" id="examples">
+      <h2>调用示例</h2>
 
-            <h3>1. 邮箱验证码登录(cURL)</h3>
+      <h3>1. 邮箱验证码登录(cURL)</h3>
 <pre><code># 发送验证码
 curl -X POST https://loginservice.azayu.top/api/auth/send-code \
   -H "Content-Type: application/json" \
@@ -201,7 +368,7 @@ curl -X POST https://loginservice.azayu.top/api/auth/login-with-code \
 # 检查登录状态
 curl https://loginservice.azayu.top/api/auth/check -b cookies.txt</code></pre>
 
-            <h3>2. 密码登录(需先获取验证码)</h3>
+      <h3>2. 密码登录(需先获取验证码)</h3>
 <pre><code># 获取验证码题(返回 captchaId 与 question)
 curl https://loginservice.azayu.top/api/auth/captcha
 
@@ -211,7 +378,7 @@ curl -X POST https://loginservice.azayu.top/api/auth/login \
   -c cookies.txt \
   -d '{"account": "testuser", "password": "Pass1234", "captchaId": "...", "captchaAnswer": "20"}'</code></pre>
 
-            <h3>3. OAuth2 授权码流程(第三方软件接入)</h3>
+      <h3>3. OAuth2 授权码流程(第三方软件接入)</h3>
 <pre><code># 步骤1:创建客户端应用(需先登录),得到 client_id 与 client_secret
 curl -X POST https://loginservice.azayu.top/api/clients \
   -b cookies.txt \
@@ -230,7 +397,7 @@ curl -X POST https://loginservice.azayu.top/api/oauth/token \
 curl https://loginservice.azayu.top/api/oauth/userinfo \
   -H "Authorization: Bearer &lt;access_token&gt;"</code></pre>
 
-            <h3>4. JavaScript fetch 示例</h3>
+      <h3>4. JavaScript fetch 示例</h3>
 <pre><code>// 密码登录(浏览器,自动携带 Cookie)
 const cap = await (await fetch('https://loginservice.azayu.top/api/auth/captcha')).json();
 
@@ -246,31 +413,41 @@ const res = await fetch('https://loginservice.azayu.top/api/auth/login', {
     })
 });
 const data = await res.json();  // data.success === true</code></pre>
-        </div>
+    </section>
 
-        <div class="card">
-            <h2>错误码与限制</h2>
-            <h3>统一错误格式</h3>
+    <section class="card" id="errors">
+      <h2>错误码与限制</h2>
+      <h3>统一错误格式</h3>
 <pre><code>{ "success": false, "message": "错误描述" }</code></pre>
-            <h3>常见状态码</h3>
-            <table>
-                <tr><th>状态码</th><th>含义</th></tr>
-                <tr><td>200</td><td>成功</td></tr>
-                <tr><td>400</td><td>参数错误 / 验证码错误 / 业务校验失败</td></tr>
-                <tr><td>401</td><td>未登录或凭证无效</td></tr>
-                <tr><td>403</td><td>无权限(被封禁 / 非管理员)</td></tr>
-                <tr><td>404</td><td>资源不存在</td></tr>
-                <tr><td>429</td><td>请求过于频繁 / 账号锁定</td></tr>
-                <tr><td>500</td><td>服务器内部错误</td></tr>
-            </table>
-            <h3>速率限制(按 IP)</h3>
-            <ul>
-                <li>通用 API:60 次/分钟</li>
-                <li>登录:10 次/分钟;注册:5 次/分钟</li>
-                <li>发送验证码:3 次/分钟;同一邮箱 60 秒一次</li>
-                <li>密码错误 5 次后账号锁定 15 分钟</li>
-            </ul>
-        </div>
-    </div>
+
+      <h3>常见状态码</h3>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">常见 HTTP 状态码</caption>
+          <thead>
+            <tr><th scope="col">状态码</th><th scope="col">含义</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>200</code></td><td>成功</td></tr>
+            <tr><td><code>400</code></td><td>参数错误 / 验证码错误 / 业务校验失败</td></tr>
+            <tr><td><code>401</code></td><td>未登录或凭证无效</td></tr>
+            <tr><td><code>403</code></td><td>无权限(被封禁 / 非管理员)</td></tr>
+            <tr><td><code>404</code></td><td>资源不存在</td></tr>
+            <tr><td><code>429</code></td><td>请求过于频繁 / 账号锁定</td></tr>
+            <tr><td><code>500</code></td><td>服务器内部错误</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>速率限制(按 IP)</h3>
+      <ul class="list">
+        <li>通用 API:60 次/分钟</li>
+        <li>登录:10 次/分钟;注册:5 次/分钟</li>
+        <li>发送验证码:3 次/分钟;同一邮箱 60 秒一次</li>
+        <li>密码错误 5 次后账号锁定 15 分钟</li>
+      </ul>
+    </section>
+  </main>
+</div>
 </body>
 </html>
