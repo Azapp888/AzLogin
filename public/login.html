@@ -1,733 +1,260 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Azapp - 登录/注册</title>
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/theme.css">
-    <style>
-        /* login.html 组件样式；tokens 全部来自 css/theme.css */
-
-        body {
-            background: var(--surface);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: var(--sp-6);
-        }
-
-        .auth {
-            display: grid;
-            grid-template-columns: 400px minmax(0, 1fr);
-            width: 100%;
-            max-width: 960px;
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-lg);
-            box-shadow: var(--sh-2);
-            overflow: hidden;
-        }
-
-        /* ---------- 左：品牌区 ---------- */
-        .brand {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: var(--sp-8);
-            padding: var(--sp-9) var(--sp-7);
-            background: var(--surface);
-            border-right: 1px solid var(--border);
-            text-align: left;
-        }
-        .brand-rule {
-            width: var(--sp-8);
-            height: 3px;
-            border-radius: var(--r-full);
-            background: var(--primary);
-            margin-bottom: var(--sp-6);
-        }
-        .brand-mark { height: 44px; width: auto; margin-bottom: var(--sp-5); }
-        .brand h1 { color: var(--text); font-size: var(--fs-20); line-height: var(--lh-20); text-wrap: balance; }
-        .brand-lede {
-            margin-top: var(--sp-2);
-            color: var(--text-secondary);
-            font-size: var(--fs-14);
-            line-height: var(--lh-14);
-            text-wrap: pretty;
-        }
-        .brand-points { display: flex; flex-direction: column; gap: var(--sp-3); }
-        .brand-points li {
-            display: flex;
-            gap: var(--sp-3);
-            align-items: flex-start;
-            color: var(--text-secondary);
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-        }
-        .brand-points li::before {
-            content: '';
-            flex: none;
-            width: 6px;
-            height: 6px;
-            margin-top: 6px;
-            border-radius: var(--r-full);
-            background: var(--primary);
-        }
-        .brand-foot { color: var(--text-tertiary); font-size: var(--fs-12); line-height: var(--lh-12); }
-
-        /* ---------- 右：表单区 ---------- */
-        .panel { padding: var(--sp-9) var(--sp-8); min-width: 0; }
-        .panel-head { margin-bottom: var(--sp-6); }
-        .panel-head h2 { color: var(--text); font-size: var(--fs-24); line-height: var(--lh-24); }
-        .panel-head p { margin-top: var(--sp-2); color: var(--text-secondary); font-size: var(--fs-13); line-height: var(--lh-13); }
-
-        .tabs {
-            display: flex;
-            gap: var(--sp-6);
-            border-bottom: 1px solid var(--border);
-            margin-bottom: var(--sp-6);
-        }
-        .tab {
-            padding: var(--sp-3) 0;
-            margin-bottom: -1px;
-            font-size: var(--fs-14);
-            font-weight: var(--fw-medium);
-            color: var(--text-secondary);
-            border-bottom: 2px solid transparent;
-            cursor: pointer;
-            user-select: none;
-            transition: color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
-        }
-        .tab:hover { color: var(--text); }
-        .tab.active { color: var(--text); font-weight: var(--fw-semibold); border-bottom-color: var(--primary); }
-
-        .form-group { margin-bottom: var(--sp-5); text-align: left; }
-        label {
-            display: block;
-            margin-bottom: var(--sp-2);
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-            font-weight: var(--fw-medium);
-            color: var(--text-secondary);
-        }
-        input[type="email"],
-        input[type="text"],
-        input[type="password"],
-        input[type="number"] {
-            width: 100%;
-            height: 46px;
-            padding: 0 var(--sp-3);
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-md);
-            font-size: var(--fs-16);
-            color: var(--text);
-            transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease),
-                background var(--dur-2) var(--ease);
-        }
-        input:hover { border-color: var(--border-strong); }
-        input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-tint);
-        }
-        input::placeholder { color: var(--text-disabled); }
-        /* 内联错误态：原生校验，失焦后才标红，输入过程中不打断 */
-        input:not(:focus):user-invalid {
-            border-color: var(--danger);
-            box-shadow: 0 0 0 3px var(--danger-tint);
-        }
-        input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-
-        .field-hint {
-            margin-top: var(--sp-2);
-            color: var(--text-tertiary);
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-        }
-
-        .code-input-group { display: flex; gap: var(--sp-2); }
-
-        .password-group { position: relative; }
-        .password-group input { padding-right: 68px; }
-        .toggle-password {
-            position: absolute;
-            right: var(--sp-1);
-            top: 50%;
-            transform: translateY(-50%);
-            padding: var(--sp-1) var(--sp-2);
-            border-radius: var(--r-sm);
-            font-size: var(--fs-13);
-            color: var(--text-secondary);
-            transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
-        }
-        .toggle-password:hover { color: var(--text); background: var(--surface-hover); }
-
-        .captcha-group {
-            display: flex;
-            align-items: center;
-            gap: var(--sp-2);
-            padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--r-md);
-        }
-        .captcha-question {
-            flex: 1;
-            font-family: var(--font-mono);
-            font-size: var(--fs-20);
-            line-height: var(--lh-20);
-            font-weight: var(--fw-semibold);
-            letter-spacing: 0.08em;
-            color: var(--text);
-        }
-        .captcha-group input {
-            width: 72px;
-            height: 38px;
-            padding: 0;
-            text-align: center;
-            background: var(--surface-raised);
-            border-radius: var(--r-sm);
-        }
-        .captcha-refresh {
-            flex: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 38px;
-            height: 38px;
-            border-radius: var(--r-sm);
-            font-size: var(--fs-16);
-            color: var(--text-secondary);
-            transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
-        }
-        .captcha-refresh:hover { color: var(--text); background: var(--surface-hover); }
-
-        .btn {
-            width: 100%;
-            height: 48px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--sp-2);
-            border-radius: var(--r-md);
-            font-size: var(--fs-14);
-            font-weight: var(--fw-semibold);
-            transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease),
-                border-color var(--dur-2) var(--ease);
-        }
-        .btn-primary { background: var(--primary); color: var(--on-primary); margin-top: var(--sp-2); }
-        .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-        .btn-primary:active:not(:disabled) { background: var(--primary-active); }
-        .btn-primary:disabled { background: var(--primary-disabled); color: var(--on-primary-disabled); }
-
-        .btn-code {
-            flex: none;
-            width: 132px;
-            height: 46px;
-            padding: 0 var(--sp-3);
-            white-space: nowrap;
-            border: 1px solid var(--border-strong);
-            border-radius: var(--r-md);
-            background: transparent;
-            font-size: var(--fs-13);
-            font-weight: var(--fw-semibold);
-            color: var(--text);
-            transition: border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease),
-                color var(--dur-2) var(--ease);
-        }
-        .btn-code:hover:not(:disabled) { border-color: var(--text); background: var(--surface-hover); }
-        .btn-code:disabled {
-            color: var(--text-disabled);
-            border-color: var(--border);
-            background: transparent;
-        }
-        /* 绿底按钮上的绿焦点环看不见，换成中性色 */
-        .btn:focus-visible, .btn-code:focus-visible, .captcha-refresh:focus-visible,
-        .toggle-password:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-
-        .form-content { display: none; }
-        .form-content.active { display: block; }
-
-        .message {
-            display: none;
-            align-items: center;
-            gap: var(--sp-2);
-            margin-bottom: var(--sp-5);
-            padding: var(--sp-3);
-            border: 1px solid transparent;
-            border-radius: var(--r-md);
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-            text-align: left;
-        }
-        .message.success { display: flex; background: var(--success-tint); border-color: var(--success-tint); color: var(--success); }
-        .message.error { display: flex; background: var(--danger-tint); border-color: var(--danger-tint); color: var(--danger); }
-        /* 「登录中...」由 JS 以 error 类 + spinner 渲染，这里按结构换回中性色，不改逻辑 */
-        .message:has(.spinner) {
-            background: var(--surface);
-            border-color: var(--border);
-            color: var(--text-secondary);
-        }
-
-        .panel-foot {
-            margin-top: var(--sp-6);
-            padding-top: var(--sp-4);
-            border-top: 1px solid var(--border-subtle);
-            color: var(--text-tertiary);
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            flex: none;
-            border: 2px solid currentColor;
-            border-top-color: transparent;
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        @media (max-width: 768px) {
-            body { display: block; padding: 0; }
-            .auth {
-                grid-template-columns: minmax(0, 1fr);
-                min-height: 100vh;
-                align-content: start;
-                border: 0;
-                border-radius: 0;
-                box-shadow: none;
-            }
-            .brand {
-                flex-direction: row;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: var(--sp-3);
-                padding: var(--sp-4);
-                border-right: 0;
-                border-bottom: 1px solid var(--border);
-            }
-            .brand-rule, .brand-lede, .brand-points, .brand-foot { display: none; }
-            .brand-mark { height: 32px; margin-bottom: 0; }
-            .brand h1 { font-size: var(--fs-20); line-height: var(--lh-20); }
-            .panel { padding: var(--sp-6) var(--sp-4) var(--sp-8); }
-        }
-
-        @media (max-width: 480px) {
-            .tabs { gap: var(--sp-4); }
-            .panel-head h2 { font-size: var(--fs-20); line-height: var(--lh-20); }
-            .code-input-group { flex-direction: column; }
-            .btn-code { width: 100%; height: 44px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azapp - 登录/注册</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: var(--sp-6); background: var(--surface); }
+  .auth-card { max-width: 440px; }
+  .brand-head { margin-bottom: var(--sp-6); }
+  .brand-rule { width: var(--sp-8); height: 3px; margin-bottom: var(--sp-4); border-radius: var(--r-full); background: var(--primary); }
+  .brand-mark { height: 34px; width: auto; margin-bottom: var(--sp-4); }
+  .brand-head h1 { font-size: var(--fs-24); line-height: var(--lh-24); text-wrap: balance; }
+  .brand-lede { margin-top: var(--sp-2); color: var(--text-secondary); font-size: var(--fs-13); line-height: var(--lh-13); }
+  .form-content { display: none; }
+  .form-content.active { display: block; }
+  .btn { min-height: 44px; margin-top: var(--sp-2); }
+  .code-row { display: flex; gap: var(--sp-2); }
+  .code-row .input { min-width: 0; }
+  .btn-code { flex: none; width: 132px; }
+  .tabs .tab { min-width: 88px; }
+  .back-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-3); font-size: var(--fs-13); }
+  @media (max-width: 768px) {
+    body { display: block; padding: var(--sp-4) var(--sp-4) var(--sp-6); }
+    .auth-card { max-width: none; margin: 0 auto; }
+  }
+  @media (max-width: 480px) {
+    body { padding: 0; }
+    .auth-card { padding: var(--sp-6) var(--sp-4) var(--sp-8); border: 0; border-radius: 0; box-shadow: none; min-height: 100vh; background: var(--bg); }
+    .brand-head h1 { font-size: var(--fs-20); line-height: var(--lh-20); }
+    .code-row { flex-direction: column; }
+    .btn-code { width: 100%; }
+  }
+</style>
 </head>
 <body>
-    <main class="auth">
-        <!-- 品牌区 -->
-        <aside class="brand">
-            <div class="brand-top">
-                <div class="brand-rule" aria-hidden="true"></div>
-                <picture>
-                    <source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)">
-                    <img class="brand-mark" src="icon.svg" alt="Azapp" width="151" height="44">
-                </picture>
-                <h1>一个账号，通行 Azapp 全系应用</h1>
-                <p class="brand-lede">登录一次，管理个人中心、应用授权与账号安全。</p>
-            </div>
-            <ul class="brand-points">
-                <li>邮箱验证码、密码两种登录方式</li>
-                <li>登录后自动回到你正在访问的应用</li>
-                <li>密码以哈希存储，登录失败会临时锁定</li>
-            </ul>
-            <p class="brand-foot">© 2026 Azapp</p>
-        </aside>
+<main class="auth-card">
+  <header class="brand-head">
+    <div class="brand-rule" aria-hidden="true"></div>
+    <picture>
+      <source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)">
+      <img class="brand-mark" src="icon.svg" alt="Azapp" width="117" height="34">
+    </picture>
+    <h1>登录 / 注册 Azapp</h1>
+    <p class="brand-lede">一个账号，通行 Azapp 全系应用。首次使用会自动创建账号。</p>
+  </header>
 
-        <!-- 表单区 -->
-        <section class="panel">
-            <header class="panel-head">
-                <h2>登录 / 注册</h2>
-                <p>使用邮箱验证码或密码继续。首次使用会自动创建账号。</p>
-            </header>
+  <div class="tabs" aria-label="登录方式">
+    <button class="tab active" id="tab-code" data-tab="code" type="button">邮箱验证码</button>
+    <button class="tab" id="tab-password" data-tab="password" type="button">密码登录</button>
+    <button class="tab" id="tab-register" data-tab="register" type="button">注册</button>
+  </div>
 
-            <div class="tabs">
-                <div class="tab active" data-tab="code">邮箱验证码</div>
-                <div class="tab" data-tab="password">密码登录</div>
-                <div class="tab" data-tab="register">注册</div>
-            </div>
+  <div id="message" class="message" role="status" aria-live="polite"></div>
 
-            <div id="message" class="message" role="status" aria-live="polite"></div>
+  <div class="form-content active" id="code-form" role="tabpanel" aria-labelledby="tab-code">
+    <div class="field"><label for="email-code">电子邮件地址</label>
+      <input class="input" type="email" id="email-code" placeholder="name@domain.com" autocomplete="email"></div>
+    <div class="field">
+      <label for="code">验证码</label>
+      <div class="code-row">
+        <input class="input" type="text" id="code" placeholder="请输入6位验证码" maxlength="6" inputmode="numeric" aria-describedby="code-hint">
+        <button class="btn-code btn btn-secondary" id="send-code-btn" type="button">发送验证码</button>
+      </div>
+      <p class="field-hint" id="code-hint">6 位数字，10 分钟内有效。</p>
+    </div>
+    <div class="field" id="nickname-group" hidden>
+      <label for="nickname">昵称（新用户必填）</label>
+      <input class="input" type="text" id="nickname" placeholder="请输入昵称" maxlength="50" aria-describedby="nickname-hint">
+      <p class="field-hint" id="nickname-hint">首次使用邮箱登录时需要填写。</p>
+    </div>
+    <button class="btn btn-primary btn-block" id="login-code-btn" type="button">继续</button>
+  </div>
 
-            <!-- 邮箱验证码登录 -->
-            <div class="form-content active" id="code-form">
-                <div class="form-group">
-                    <label for="email-code">电子邮件地址</label>
-                    <input type="email" id="email-code" placeholder="name@domain.com" autocomplete="email">
-                </div>
+  <div class="form-content" id="password-form" role="tabpanel" aria-labelledby="tab-password">
+    <div class="field"><label for="account">账号 / 邮箱</label>
+      <input class="input" type="text" id="account" placeholder="请输入账号或邮箱" autocomplete="username"></div>
+    <div class="field">
+      <label for="password">密码</label>
+      <div class="password-group">
+        <input class="input" type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+        <button type="button" class="toggle-password" data-target="password">显示</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="login-captcha-label">图形验证码</span>
+      <div class="captcha" id="login-captcha" role="group" aria-labelledby="login-captcha-label">
+        <span class="captcha-q" id="login-captcha-q">加载中...</span>
+        <input class="input" type="number" id="login-captcha-a" placeholder="答案" aria-label="图形验证码答案">
+        <button type="button" class="captcha-refresh btn-icon" title="刷新验证码" aria-label="刷新验证码">↻</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="login-password-btn" type="button">登录</button>
+  </div>
 
-                <div class="form-group">
-                    <label for="code">验证码</label>
-                    <div class="code-input-group">
-                        <input type="text" id="code" placeholder="请输入6位验证码" maxlength="6" inputmode="numeric" aria-describedby="code-hint">
-                        <button class="btn-code" id="send-code-btn">发送验证码</button>
-                    </div>
-                    <p class="field-hint" id="code-hint">6 位数字，10 分钟内有效。</p>
-                </div>
+  <div class="form-content" id="register-form" role="tabpanel" aria-labelledby="tab-register">
+    <div class="field">
+      <label for="reg-account">账号</label>
+      <input class="input" type="text" id="reg-account" placeholder="3-50位,字母数字下划线" autocomplete="username" aria-describedby="reg-account-hint">
+      <p class="field-hint" id="reg-account-hint">3-50 位，只能包含字母、数字和下划线。</p>
+    </div>
+    <div class="field">
+      <label for="reg-password">密码</label>
+      <div class="password-group">
+        <input class="input" type="password" id="reg-password" placeholder="至少8位,含字母和数字" autocomplete="new-password" aria-describedby="reg-password-hint">
+        <button type="button" class="toggle-password" data-target="reg-password">显示</button>
+      </div>
+      <p class="field-hint" id="reg-password-hint">至少 8 位，需同时包含字母和数字。</p>
+    </div>
+    <div class="field"><label for="reg-nickname">昵称</label>
+      <input class="input" type="text" id="reg-nickname" placeholder="请输入昵称" maxlength="50"></div>
+    <div class="field"><label for="reg-email">邮箱（可选）</label>
+      <input class="input" type="email" id="reg-email" placeholder="name@domain.com" autocomplete="email"></div>
+    <div class="field">
+      <span class="label" id="register-captcha-label">图形验证码</span>
+      <div class="captcha" id="register-captcha" role="group" aria-labelledby="register-captcha-label">
+        <span class="captcha-q" id="register-captcha-q">加载中...</span>
+        <input class="input" type="number" id="register-captcha-a" placeholder="答案" aria-label="图形验证码答案">
+        <button type="button" class="captcha-refresh btn-icon" title="刷新验证码" aria-label="刷新验证码">↻</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="register-btn" type="button">注册</button>
+  </div>
 
-                <div class="form-group" id="nickname-group" style="display: none;">
-                    <label for="nickname">昵称(新用户必填)</label>
-                    <input type="text" id="nickname" placeholder="请输入昵称" maxlength="50" aria-describedby="nickname-hint">
-                    <p class="field-hint" id="nickname-hint">首次使用邮箱登录时需要填写。</p>
-                </div>
+  <p class="auth-foot">注册或登录即表示你同意 Azapp 的账号使用条款。</p>
+  <a class="back-link" href="/">返回个人中心</a>
+</main>
 
-                <button class="btn btn-primary" id="login-code-btn">继续</button>
-            </div>
+<script src="js/ui.js"></script>
+<script>
+  const API = '/api/auth';
+  const $ = id => document.getElementById(id);
+  const msg = $('message');
+  const captchaId = { login: '', register: '' };
+  let countdown = 0;
 
-            <!-- 密码登录 -->
-            <div class="form-content" id="password-form">
-                <div class="form-group">
-                    <label for="account">账号 / 邮箱</label>
-                    <input type="text" id="account" placeholder="请输入账号或邮箱" autocomplete="username">
-                </div>
+  // 只允许同源相对路径跳转：'//evil.com' 与 '/\evil.com' 一律拒绝
+  function getRedirectUrl() {
+    const raw = new URLSearchParams(location.search).get('redirect');
+    if (!raw || !/^\/(?!\/)/.test(raw.replace(/\\/g, '/'))) return '/';
+    try {
+      const url = new URL(raw, location.origin);
+      return url.origin === location.origin ? url.pathname + url.search + url.hash : '/';
+    } catch (e) { return '/'; }
+  }
+  function showMessage(text, type) {
+    msg.className = 'message ' + (type === 'success' ? 'success' : 'error');
+    if (type === 'loading') msg.replaceChildren(Object.assign(document.createElement('span'), { className: 'spinner' }), text);
+    else msg.textContent = text;
+  }
+  function hideMessage() { msg.className = 'message'; msg.textContent = ''; }
+  const post = (path, body) => AzUI.apiFetch(API + path, { method: 'POST', credentials: 'include', body: JSON.stringify(body) });
+  const go = delay => setTimeout(() => { location.href = getRedirectUrl(); }, delay);
 
-                <div class="form-group">
-                    <label for="password">密码</label>
-                    <div class="password-group">
-                        <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
-                        <button type="button" class="toggle-password" data-target="password">显示</button>
-                    </div>
-                </div>
+  async function loadCaptcha(which) {
+    const q = $(which + '-captcha-q');
+    try {
+      const data = await (await fetch(API + '/captcha')).json();
+      if (!data.success) throw new Error(data.message);
+      captchaId[which] = data.data.captchaId;
+      q.textContent = data.data.question;
+      $(which + '-captcha-a').value = '';
+    } catch (e) {
+      captchaId[which] = '';
+      q.textContent = '加载失败，点击刷新';
+    }
+  }
 
-                <div class="form-group">
-                    <label>图形验证码</label>
-                    <div class="captcha-group" id="login-captcha">
-                        <span class="captcha-question" id="login-captcha-q">加载中...</span>
-                        <input type="number" id="login-captcha-a" placeholder="答案" aria-label="图形验证码答案">
-                        <button type="button" class="captcha-refresh" title="刷新验证码" aria-label="刷新验证码">↻</button>
-                    </div>
-                </div>
+  // 统一提交：禁用按钮直到结束，成功后跳转，失败时提示并刷新验证码
+  async function submit(btn, busyText, request, onOk, captchaToReload) {
+    btn.disabled = true;
+    if (busyText) showMessage(busyText, 'loading');
+    try {
+      const data = await request();
+      if (!data.success) throw new Error(data.message || '操作失败');
+      showMessage(data.message, 'success');
+      onOk();
+    } catch (e) {
+      showMessage(e.message || '网络错误,请稍后重试');
+      btn.disabled = false;
+      if (captchaToReload) loadCaptcha(captchaToReload);
+    }
+  }
 
-                <button class="btn btn-primary" id="login-password-btn">登录</button>
-            </div>
+  AzUI.initTabs(document.querySelector('.tabs'), {
+    onChange: name => {
+      ['code', 'password', 'register'].forEach(t => $(t + '-form').classList.toggle('active', t === name));
+      hideMessage();
+    }
+  });
+  AzUI.initPasswordToggles(document);
+  document.querySelectorAll('.captcha-refresh').forEach(btn => btn.addEventListener('click', () => {
+    loadCaptcha(btn.closest('.captcha').id.replace('-captcha', ''));
+  }));
+  loadCaptcha('login');
+  loadCaptcha('register');
 
-            <!-- 注册 -->
-            <div class="form-content" id="register-form">
-                <div class="form-group">
-                    <label for="reg-account">账号</label>
-                    <input type="text" id="reg-account" placeholder="3-50位,字母数字下划线" autocomplete="username" aria-describedby="reg-account-hint">
-                    <p class="field-hint" id="reg-account-hint">3-50 位，只能包含字母、数字和下划线。</p>
-                </div>
+  $('send-code-btn').addEventListener('click', () => {
+    const email = $('email-code').value.trim();
+    const btn = $('send-code-btn');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMessage('请输入有效的电子邮件地址。'); return; }
+    submit(btn, null, () => post('/send-code', { email }), () => {
+      $('nickname-group').hidden = false;
+      countdown = 60;
+      btn.textContent = countdown + ' 秒';
+      const timer = setInterval(() => {
+        countdown--;
+        btn.textContent = countdown > 0 ? countdown + ' 秒' : '发送验证码';
+        if (countdown <= 0) { clearInterval(timer); btn.disabled = false; }
+      }, 1000);
+    });
+  });
 
-                <div class="form-group">
-                    <label for="reg-password">密码</label>
-                    <div class="password-group">
-                        <input type="password" id="reg-password" placeholder="至少8位,含字母和数字" autocomplete="new-password" aria-describedby="reg-password-hint">
-                        <button type="button" class="toggle-password" data-target="reg-password">显示</button>
-                    </div>
-                    <p class="field-hint" id="reg-password-hint">至少 8 位，需同时包含字母和数字。</p>
-                </div>
+  $('login-code-btn').addEventListener('click', () => {
+    const email = $('email-code').value.trim();
+    const code = $('code').value.trim();
+    const nickname = $('nickname').value.trim();
+    if (!email) { showMessage('请输入电子邮件地址。'); return; }
+    if (code.length !== 6) { showMessage('请输入6位验证码。'); return; }
+    submit($('login-code-btn'), null, () => post('/login-with-code', { email, code, nickname }), () => go(1000));
+  });
 
-                <div class="form-group">
-                    <label for="reg-nickname">昵称</label>
-                    <input type="text" id="reg-nickname" placeholder="请输入昵称" maxlength="50">
-                </div>
+  $('login-password-btn').addEventListener('click', () => {
+    const account = $('account').value.trim();
+    const password = $('password').value;
+    const answer = $('login-captcha-a').value;
+    if (!account) { showMessage('请输入账号。'); return; }
+    if (!password) { showMessage('请输入密码。'); return; }
+    if (answer === '') { showMessage('请输入图形验证码答案。'); return; }
+    submit($('login-password-btn'), '登录中...',
+      () => post('/login', { account, password, captchaId: captchaId.login, captchaAnswer: String(answer) }),
+      () => go(800), 'login');
+  });
 
-                <div class="form-group">
-                    <label for="reg-email">邮箱(可选)</label>
-                    <input type="email" id="reg-email" placeholder="name@domain.com" autocomplete="email">
-                </div>
+  $('register-btn').addEventListener('click', () => {
+    const account = $('reg-account').value.trim();
+    const password = $('reg-password').value;
+    const nickname = $('reg-nickname').value.trim();
+    const email = $('reg-email').value.trim();
+    const answer = $('register-captcha-a').value;
+    if (!account || account.length < 3) { showMessage('账号至少3个字符。'); return; }
+    if (!/^[a-zA-Z0-9_]+$/.test(account)) { showMessage('账号只能包含字母、数字和下划线。'); return; }
+    if (password.length < 8) { showMessage('密码至少8位。'); return; }
+    if (!/(?=.*[a-zA-Z])(?=.*[0-9])/.test(password)) { showMessage('密码必须包含字母和数字。'); return; }
+    if (!nickname) { showMessage('请输入昵称。'); return; }
+    if (answer === '') { showMessage('请输入图形验证码答案。'); return; }
+    submit($('register-btn'), '注册中...',
+      () => post('/register', { account, password, nickname, email: email || null, captchaId: captchaId.register, captchaAnswer: String(answer) }),
+      () => go(1000), 'register');
+  });
 
-                <div class="form-group">
-                    <label>图形验证码</label>
-                    <div class="captcha-group" id="register-captcha">
-                        <span class="captcha-question" id="register-captcha-q">加载中...</span>
-                        <input type="number" id="register-captcha-a" placeholder="答案" aria-label="图形验证码答案">
-                        <button type="button" class="captcha-refresh" title="刷新验证码" aria-label="刷新验证码">↻</button>
-                    </div>
-                </div>
-
-                <button class="btn btn-primary" id="register-btn">注册</button>
-            </div>
-
-            <p class="panel-foot">注册或登录即表示你同意 Azapp 的账号使用条款。</p>
-        </section>
-    </main>
-
-    <script>
-        const API_BASE = '/api/auth';
-        let countdown = 0;
-
-        // 获取登录后的跳转地址(支持 OAuth 流程)
-        function getRedirectUrl() {
-            const params = new URLSearchParams(window.location.search);
-            const redirect = params.get('redirect');
-            if (redirect) {
-                // 允许 OAuth 授权流程跳回(/api/oauth/authorize?...)
-                if (redirect.startsWith('/api/') || redirect.startsWith('/')) {
-                    return redirect;
-                }
-            }
-            return '/';
-        }
-
-        const tabs = document.querySelectorAll('.tab');
-        const codeForm = document.getElementById('code-form');
-        const passwordForm = document.getElementById('password-form');
-        const registerForm = document.getElementById('register-form');
-        const messageEl = document.getElementById('message');
-        const sendCodeBtn = document.getElementById('send-code-btn');
-        const loginCodeBtn = document.getElementById('login-code-btn');
-        const loginPasswordBtn = document.getElementById('login-password-btn');
-        const registerBtn = document.getElementById('register-btn');
-        const nicknameGroup = document.getElementById('nickname-group');
-
-        // CAPTCHA 状态
-        const captchaState = { login: { id: '', q: '' }, register: { id: '', q: '' } };
-
-        // 标签切换
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                [codeForm, passwordForm, registerForm].forEach(f => f.classList.remove('active'));
-                if (tab.dataset.tab === 'code') codeForm.classList.add('active');
-                else if (tab.dataset.tab === 'password') passwordForm.classList.add('active');
-                else registerForm.classList.add('active');
-                hideMessage();
-            });
-        });
-
-        // 密码显示切换
-        document.querySelectorAll('.toggle-password').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const input = document.getElementById(btn.dataset.target);
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    btn.textContent = '隐藏';
-                } else {
-                    input.type = 'password';
-                    btn.textContent = '显示';
-                }
-            });
-        });
-
-        function showMessage(text, type = 'error') {
-            messageEl.innerHTML = '';
-            if (type === 'loading') {
-                messageEl.innerHTML = '<span class="spinner"></span>' + escapeHtml(text);
-                messageEl.className = 'message error';
-            } else {
-                messageEl.textContent = text;
-                messageEl.className = 'message ' + type;
-            }
-        }
-        function hideMessage() { messageEl.className = 'message'; }
-
-        function escapeHtml(s) {
-            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        }
-
-        // CAPTCHA 加载
-        async function loadCaptcha(which) {
-            try {
-                const res = await fetch(API_BASE + '/captcha');
-                const data = await res.json();
-                if (data.success) {
-                    captchaState[which] = { id: data.data.captchaId, q: data.data.question };
-                    document.getElementById(which + '-captcha-q').textContent = data.data.question;
-                    document.getElementById(which + '-captcha-a').value = '';
-                }
-            } catch (e) {
-                document.getElementById(which + '-captcha-q').textContent = '加载失败,点击刷新';
-            }
-        }
-
-        // 刷新按钮
-        document.querySelectorAll('.captcha-refresh').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const which = btn.parentElement.id.replace('-captcha', '');
-                loadCaptcha(which);
-            });
-        });
-
-        // 初始化 CAPTCHA
-        loadCaptcha('login');
-        loadCaptcha('register');
-
-        // 发送验证码
-        sendCodeBtn.addEventListener('click', async () => {
-            const email = document.getElementById('email-code').value.trim();
-            if (!email) { showMessage('请输入电子邮件地址。'); return; }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMessage('请输入有效的电子邮件地址。'); return; }
-
-            sendCodeBtn.disabled = true;
-            try {
-                const res = await fetch(API_BASE + '/send-code', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    showMessage(data.message, 'success');
-                    startCountdown();
-                    nicknameGroup.style.display = 'block';
-                } else {
-                    showMessage(data.message);
-                    sendCodeBtn.disabled = false;
-                }
-            } catch (error) {
-                showMessage('网络错误,请稍后重试');
-                sendCodeBtn.disabled = false;
-            }
-        });
-
-        function startCountdown() {
-            countdown = 60;
-            updateCountdown();
-            const timer = setInterval(() => {
-                countdown--;
-                updateCountdown();
-                if (countdown <= 0) {
-                    clearInterval(timer);
-                    sendCodeBtn.disabled = false;
-                }
-            }, 1000);
-        }
-        function updateCountdown() {
-            sendCodeBtn.textContent = countdown > 0 ? countdown + '秒' : '发送验证码';
-        }
-
-        // 邮箱验证码登录
-        loginCodeBtn.addEventListener('click', async () => {
-            const email = document.getElementById('email-code').value.trim();
-            const code = document.getElementById('code').value.trim();
-            const nickname = document.getElementById('nickname').value.trim();
-
-            if (!email) { showMessage('请输入电子邮件地址。'); return; }
-            if (!code || code.length !== 6) { showMessage('请输入6位验证码。'); return; }
-
-            loginCodeBtn.disabled = true;
-            try {
-                const res = await fetch(API_BASE + '/login-with-code', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({ email, code, nickname })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    showMessage(data.message, 'success');
-                    setTimeout(() => { window.location.href = getRedirectUrl(); }, 1000);
-                } else {
-                    showMessage(data.message);
-                    loginCodeBtn.disabled = false;
-                }
-            } catch (error) {
-                showMessage('网络错误,请稍后重试');
-                loginCodeBtn.disabled = false;
-            }
-        });
-
-        // 密码登录
-        loginPasswordBtn.addEventListener('click', async () => {
-            const account = document.getElementById('account').value.trim();
-            const password = document.getElementById('password').value;
-            const captchaAnswer = document.getElementById('login-captcha-a').value;
-
-            if (!account) { showMessage('请输入账号。'); return; }
-            if (!password) { showMessage('请输入密码。'); return; }
-            if (captchaAnswer === '') { showMessage('请输入图形验证码答案。'); return; }
-
-            loginPasswordBtn.disabled = true;
-            showMessage('登录中...', 'loading');
-            try {
-                const res = await fetch(API_BASE + '/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({
-                        account, password,
-                        captchaId: captchaState.login.id,
-                        captchaAnswer: String(captchaAnswer)
-                    })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    showMessage(data.message, 'success');
-                    setTimeout(() => { window.location.href = getRedirectUrl(); }, 800);
-                } else {
-                    showMessage(data.message);
-                    loginPasswordBtn.disabled = false;
-                    loadCaptcha('login');
-                }
-            } catch (error) {
-                showMessage('网络错误,请稍后重试');
-                loginPasswordBtn.disabled = false;
-                loadCaptcha('login');
-            }
-        });
-
-        // 注册
-        registerBtn.addEventListener('click', async () => {
-            const account = document.getElementById('reg-account').value.trim();
-            const password = document.getElementById('reg-password').value;
-            const nickname = document.getElementById('reg-nickname').value.trim();
-            const email = document.getElementById('reg-email').value.trim();
-            const captchaAnswer = document.getElementById('register-captcha-a').value;
-
-            if (!account || account.length < 3) { showMessage('账号至少3个字符。'); return; }
-            if (!/^[a-zA-Z0-9_]+$/.test(account)) { showMessage('账号只能包含字母、数字和下划线。'); return; }
-            if (!password || password.length < 8) { showMessage('密码至少8位。'); return; }
-            if (!/(?=.*[a-zA-Z])(?=.*[0-9])/.test(password)) { showMessage('密码必须包含字母和数字。'); return; }
-            if (!nickname) { showMessage('请输入昵称。'); return; }
-            if (captchaAnswer === '') { showMessage('请输入图形验证码答案。'); return; }
-
-            registerBtn.disabled = true;
-            showMessage('注册中...', 'loading');
-            try {
-                const res = await fetch(API_BASE + '/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({
-                        account, password, nickname,
-                        email: email || null,
-                        captchaId: captchaState.register.id,
-                        captchaAnswer: String(captchaAnswer)
-                    })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    showMessage(data.message, 'success');
-                    setTimeout(() => { window.location.href = getRedirectUrl(); }, 1000);
-                } else {
-                    showMessage(data.message);
-                    registerBtn.disabled = false;
-                    loadCaptcha('register');
-                }
-            } catch (error) {
-                showMessage('网络错误,请稍后重试');
-                registerBtn.disabled = false;
-                loadCaptcha('register');
-            }
-        });
-
-        // 回车提交
-        document.getElementById('password').addEventListener('keypress', e => {
-            if (e.key === 'Enter') loginPasswordBtn.click();
-        });
-        document.getElementById('code').addEventListener('keypress', e => {
-            if (e.key === 'Enter') loginCodeBtn.click();
-        });
-        document.getElementById('reg-email').addEventListener('keypress', e => {
-            if (e.key === 'Enter') registerBtn.click();
-        });
-    </script>
+  $('password').addEventListener('keydown', e => { if (e.key === 'Enter') $('login-password-btn').click(); });
+  $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('login-code-btn').click(); });
+  $('reg-email').addEventListener('keydown', e => { if (e.key === 'Enter') $('register-btn').click(); });
+</script>
 </body>
 </html>

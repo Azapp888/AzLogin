@@ -1,0 +1,111 @@
+{
+  "tool": "hotpath-bench",
+  "version": 1,
+  "generated_at": "2026-12-23T09:05:18.220Z",
+  "seed": 20261223,
+  "fixture": {
+    "users": 5000,
+    "sessions": 10000,
+    "email_verifications": 5000,
+    "user_logs": 20000,
+    "oauth_authorizations": 500,
+    "bytes": 12900711
+  },
+  "probe": {
+    "userId": 1004999,
+    "email": "user4999@bench.local",
+    "session": "bench_session_probe_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "method": {
+    "model": "synchronous calls into models-json/<Model> on the real DATA_DIR; warmup 300ms then 1500ms of samples",
+    "http": "real server-json.js + server-frontend.js on dynamic ports; 40 warmup requests then 400 requests at concurrency 8; latency per request via hrtime",
+    "percentiles": "nearest-rank over per-operation samples"
+  },
+  "env": {
+    "node": "v24.16.0",
+    "platform": "win32-x64",
+    "cpus": 12,
+    "cpu_model": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "total_mem_mb": 16316
+  },
+  "mem_rss_mb": 75,
+  "model": {
+    "Session.findBySessionToken": {
+      "ops": 79,
+      "ops_per_sec": 52.433,
+      "duration_ms": 1506.68,
+      "latency": {
+        "samples": 79,
+        "mean_ms": 19.067,
+        "p50_ms": 18.825,
+        "p95_ms": 21.666,
+        "p99_ms": 23.389,
+        "min_ms": 17.291,
+        "max_ms": 23.389
+      }
+    },
+    "User.findById": {
+      "ops": 152,
+      "ops_per_sec": 101.032,
+      "duration_ms": 1504.476,
+      "latency": {
+        "samples": 152,
+        "mean_ms": 9.893,
+        "p50_ms": 9.352,
+        "p95_ms": 13.041,
+        "p99_ms": 13.643,
+        "min_ms": 8.263,
+        "max_ms": 18.84
+      }
+    },
+    "User.findByEmail": {
+      "ops": 157,
+      "ops_per_sec": 104.608,
+      "duration_ms": 1500.846,
+      "latency": {
+        "samples": 157,
+        "mean_ms": 9.556,
+        "p50_ms": 9.147,
+        "p95_ms": 11.586,
+        "p99_ms": 13.142,
+        "min_ms": 8.321,
+        "max_ms": 21.716
+      }
+    }
+  },
+  "http": {
+    "base_url": "http://127.0.0.1:49710",
+    "health": {
+      "endpoint": "GET /api/health",
+      "concurrency": 8,
+      "requests": 400,
+      "ops_per_sec": 675.26,
+      "duration_ms": 592.364,
+      "latency": {
+        "samples": 400,
+        "mean_ms": 11.773,
+        "p50_ms": 11.44,
+        "p95_ms": 15.677,
+        "p99_ms": 17.519,
+        "min_ms": 7.189,
+        "max_ms": 19.896
+      }
+    },
+    "protected_read": {
+      "endpoint": "GET /api/auth/profile (session cookie)",
+      "concurrency": 8,
+      "requests": 400,
+      "ops_per_sec": 23.335,
+      "duration_ms": 17141.644,
+      "latency": {
+        "samples": 400,
+        "mean_ms": 339.858,
+        "p50_ms": 330.866,
+        "p95_ms": 421.481,
+        "p99_ms": 481.705,
+        "min_ms": 45.011,
+        "max_ms": 502.112
+      }
+    }
+  }
+}

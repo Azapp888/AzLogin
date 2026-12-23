@@ -24,6 +24,13 @@ async function verifyPassword(password, hash) {
 }
 
 /**
+ * 同步版 bcrypt 哈希(客户端 secret 等非请求阻塞场景使用,与异步版同样 cost)
+ */
+function hashPasswordSync(password) {
+    return bcrypt.hashSync(password, bcrypt.genSaltSync(SALT_ROUNDS));
+}
+
+/**
  * 生成随机 token(默认 64 字节,输出 128 位 hex)
  */
 function generateToken(length = 32) {
@@ -51,6 +58,7 @@ function hashVerificationCode(code) {
 
 module.exports = {
     hashPassword,
+    hashPasswordSync,
     verifyPassword,
     generateToken,
     generateVerificationCode,

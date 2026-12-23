@@ -1,0 +1,1255 @@
+{
+  "tool": "verify-ui",
+  "generated_at": "2026-12-23T09:05:45.685Z",
+  "mode": "full",
+  "viewports": [
+    "360x800",
+    "390x844",
+    "768x1024",
+    "1280x800",
+    "1440x900"
+  ],
+  "pages": [
+    "login.html",
+    "index.html",
+    "admin.html",
+    "apps.html",
+    "api-docs.html"
+  ],
+  "totals": {
+    "pass": 195,
+    "fail": 9,
+    "skip": 0
+  },
+  "checks": [
+    {
+      "id": "login.html-exists",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "file present"
+    },
+    {
+      "id": "login.html-viewport",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "meta viewport present"
+    },
+    {
+      "id": "login.html-lang",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "lang=zh-CN"
+    },
+    {
+      "id": "login.html-theme-css",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "links css/theme.css"
+    },
+    {
+      "id": "login.html-breakpoints",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "768px and 480px media queries present"
+    },
+    {
+      "id": "login.html-no-external",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "no external http(s) subresources"
+    },
+    {
+      "id": "login.html-ids",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "24 required ids present"
+    },
+    {
+      "id": "login.html-strings",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "required literal strings present"
+    },
+    {
+      "id": "login.html-handlers",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "0 inline handler(s) resolve to functions"
+    },
+    {
+      "id": "login.html-no-external-fetch",
+      "group": "static:login.html",
+      "status": "pass",
+      "detail": "inline scripts fetch only same-origin paths"
+    },
+    {
+      "id": "index.html-exists",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "file present"
+    },
+    {
+      "id": "index.html-viewport",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "meta viewport present"
+    },
+    {
+      "id": "index.html-lang",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "lang=zh-CN"
+    },
+    {
+      "id": "index.html-theme-css",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "links css/theme.css"
+    },
+    {
+      "id": "index.html-breakpoints",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "768px and 480px media queries present"
+    },
+    {
+      "id": "index.html-no-external",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "no external http(s) subresources"
+    },
+    {
+      "id": "index.html-ids",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "30 required ids present"
+    },
+    {
+      "id": "index.html-strings",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "required literal strings present"
+    },
+    {
+      "id": "index.html-handlers",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "0 inline handler(s) resolve to functions"
+    },
+    {
+      "id": "index.html-no-external-fetch",
+      "group": "static:index.html",
+      "status": "pass",
+      "detail": "inline scripts fetch only same-origin paths"
+    },
+    {
+      "id": "admin.html-exists",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "file present"
+    },
+    {
+      "id": "admin.html-viewport",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "meta viewport present"
+    },
+    {
+      "id": "admin.html-lang",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "lang=zh-CN"
+    },
+    {
+      "id": "admin.html-theme-css",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "links css/theme.css"
+    },
+    {
+      "id": "admin.html-breakpoints",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "768px and 480px media queries present"
+    },
+    {
+      "id": "admin.html-no-external",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "no external http(s) subresources"
+    },
+    {
+      "id": "admin.html-ids",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "36 required ids present"
+    },
+    {
+      "id": "admin.html-strings",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "required literal strings present"
+    },
+    {
+      "id": "admin.html-handlers",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "8 inline handler(s) resolve to functions"
+    },
+    {
+      "id": "admin.html-no-external-fetch",
+      "group": "static:admin.html",
+      "status": "pass",
+      "detail": "inline scripts fetch only same-origin paths"
+    },
+    {
+      "id": "apps.html-exists",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "file present"
+    },
+    {
+      "id": "apps.html-viewport",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "meta viewport present"
+    },
+    {
+      "id": "apps.html-lang",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "lang=zh-CN"
+    },
+    {
+      "id": "apps.html-theme-css",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "links css/theme.css"
+    },
+    {
+      "id": "apps.html-breakpoints",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "768px and 480px media queries present"
+    },
+    {
+      "id": "apps.html-no-external",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "no external http(s) subresources"
+    },
+    {
+      "id": "apps.html-ids",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "1 required ids present"
+    },
+    {
+      "id": "apps.html-strings",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "required literal strings present"
+    },
+    {
+      "id": "apps.html-handlers",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "2 inline handler(s) resolve to functions"
+    },
+    {
+      "id": "apps.html-no-external-fetch",
+      "group": "static:apps.html",
+      "status": "pass",
+      "detail": "inline scripts fetch only same-origin paths"
+    },
+    {
+      "id": "api-docs.html-exists",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "file present"
+    },
+    {
+      "id": "api-docs.html-viewport",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "meta viewport present"
+    },
+    {
+      "id": "api-docs.html-lang",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "lang=zh-CN"
+    },
+    {
+      "id": "api-docs.html-theme-css",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "links css/theme.css"
+    },
+    {
+      "id": "api-docs.html-breakpoints",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "768px and 480px media queries present"
+    },
+    {
+      "id": "api-docs.html-no-external",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "no external http(s) subresources"
+    },
+    {
+      "id": "api-docs.html-ids",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "0 required ids present"
+    },
+    {
+      "id": "api-docs.html-strings",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "required literal strings present"
+    },
+    {
+      "id": "api-docs.html-handlers",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "0 inline handler(s) resolve to functions"
+    },
+    {
+      "id": "api-docs.html-no-external-fetch",
+      "group": "static:api-docs.html",
+      "status": "pass",
+      "detail": "inline scripts fetch only same-origin paths"
+    },
+    {
+      "id": "asset:css/theme.css",
+      "group": "static:assets",
+      "status": "pass",
+      "detail": "6133 bytes, no external resource"
+    },
+    {
+      "id": "asset:icon.svg",
+      "group": "static:assets",
+      "status": "pass",
+      "detail": "1647 bytes, no external resource"
+    },
+    {
+      "id": "asset:icon-dark.svg",
+      "group": "static:assets",
+      "status": "pass",
+      "detail": "1650 bytes, no external resource"
+    },
+    {
+      "id": "asset:favicon.svg",
+      "group": "static:assets",
+      "status": "pass",
+      "detail": "385 bytes, no external resource"
+    },
+    {
+      "id": "asset:mark.svg",
+      "group": "static:assets",
+      "status": "pass",
+      "detail": "391 bytes, no external resource"
+    },
+    {
+      "id": "theme-focus-visible",
+      "group": "static:theme",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "id": "theme-reduced-motion",
+      "group": "static:theme",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "id": "theme-dark-mode",
+      "group": "static:theme",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "id": "theme-no-webfont",
+      "group": "static:theme",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "id": "apps-logged-in-state",
+      "group": "static:apps",
+      "status": "fail",
+      "detail": "apps.html reads localStorage.azapp_token; no page writes it, so a logged-in user still sees 请先登录",
+      "knownBaselineDefect": true
+    },
+    {
+      "id": "admin-action-labels",
+      "group": "static:admin",
+      "status": "fail",
+      "detail": "missing labels for: update_password",
+      "missing": [
+        "update_password"
+      ]
+    },
+    {
+      "id": "login.html-http",
+      "group": "http:login.html",
+      "status": "pass",
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "login.html-served-no-external",
+      "group": "http:login.html",
+      "status": "pass",
+      "detail": "served page has no external subresource"
+    },
+    {
+      "id": "login.html-resources",
+      "group": "http:login.html",
+      "status": "pass",
+      "detail": "4 same-origin resource(s) return 200"
+    },
+    {
+      "id": "index.html-http",
+      "group": "http:index.html",
+      "status": "pass",
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "index.html-served-no-external",
+      "group": "http:index.html",
+      "status": "pass",
+      "detail": "served page has no external subresource"
+    },
+    {
+      "id": "index.html-resources",
+      "group": "http:index.html",
+      "status": "pass",
+      "detail": "7 same-origin resource(s) return 200"
+    },
+    {
+      "id": "admin.html-http",
+      "group": "http:admin.html",
+      "status": "pass",
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "admin.html-served-no-external",
+      "group": "http:admin.html",
+      "status": "pass",
+      "detail": "served page has no external subresource"
+    },
+    {
+      "id": "admin.html-resources",
+      "group": "http:admin.html",
+      "status": "pass",
+      "detail": "8 same-origin resource(s) return 200"
+    },
+    {
+      "id": "apps.html-http",
+      "group": "http:apps.html",
+      "status": "pass",
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "apps.html-served-no-external",
+      "group": "http:apps.html",
+      "status": "pass",
+      "detail": "served page has no external subresource"
+    },
+    {
+      "id": "apps.html-resources",
+      "group": "http:apps.html",
+      "status": "pass",
+      "detail": "7 same-origin resource(s) return 200"
+    },
+    {
+      "id": "api-docs.html-http",
+      "group": "http:api-docs.html",
+      "status": "pass",
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "api-docs.html-served-no-external",
+      "group": "http:api-docs.html",
+      "status": "pass",
+      "detail": "served page has no external subresource"
+    },
+    {
+      "id": "api-docs.html-resources",
+      "group": "http:api-docs.html",
+      "status": "pass",
+      "detail": "7 same-origin resource(s) return 200"
+    },
+    {
+      "id": "api-health",
+      "group": "http:api",
+      "status": "pass",
+      "detail": "GET /api/health -> 200"
+    },
+    {
+      "id": "api-ident",
+      "group": "http:api",
+      "status": "pass",
+      "detail": "GET /api -> 200"
+    },
+    {
+      "id": "api-openapi",
+      "group": "http:api",
+      "status": "pass",
+      "detail": "GET /api/openapi.yaml -> 200"
+    },
+    {
+      "id": "browser:login.html@360x800-no-overflow",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "scrollWidth 360 <= 360"
+    },
+    {
+      "id": "browser:login.html@360x800-touch-targets",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "4 interactive elements >= 32px"
+    },
+    {
+      "id": "browser:login.html@360x800-focusable",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:login.html@360x800-contrast",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:login.html@360x800-lang",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:login.html@390x844-no-overflow",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "scrollWidth 390 <= 390"
+    },
+    {
+      "id": "browser:login.html@390x844-touch-targets",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "4 interactive elements >= 32px"
+    },
+    {
+      "id": "browser:login.html@390x844-focusable",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:login.html@390x844-contrast",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:login.html@390x844-lang",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:login.html@768x1024-no-overflow",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "scrollWidth 768 <= 768"
+    },
+    {
+      "id": "browser:login.html@768x1024-focusable",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:login.html@768x1024-contrast",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:login.html@768x1024-lang",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:login.html@1280x800-no-overflow",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "scrollWidth 1280 <= 1280"
+    },
+    {
+      "id": "browser:login.html@1280x800-focusable",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:login.html@1280x800-contrast",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:login.html@1280x800-lang",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:login.html@1440x900-no-overflow",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "scrollWidth 1440 <= 1440"
+    },
+    {
+      "id": "browser:login.html@1440x900-focusable",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:login.html@1440x900-contrast",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:login.html@1440x900-lang",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:login.html-breakpoint-applies",
+      "group": "browser:login.html",
+      "status": "pass",
+      "detail": "styles identical at 1280/360 but max-width 768/480 rules are present"
+    },
+    {
+      "id": "browser:index.html@360x800-no-overflow",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "scrollWidth 360 <= 360"
+    },
+    {
+      "id": "browser:index.html@360x800-touch-targets",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "4 interactive elements >= 32px"
+    },
+    {
+      "id": "browser:index.html@360x800-focusable",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:index.html@360x800-contrast",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:index.html@360x800-lang",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:index.html@390x844-no-overflow",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "scrollWidth 390 <= 390"
+    },
+    {
+      "id": "browser:index.html@390x844-touch-targets",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "4 interactive elements >= 32px"
+    },
+    {
+      "id": "browser:index.html@390x844-focusable",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:index.html@390x844-contrast",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:index.html@390x844-lang",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:index.html@768x1024-no-overflow",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "scrollWidth 768 <= 768"
+    },
+    {
+      "id": "browser:index.html@768x1024-focusable",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:index.html@768x1024-contrast",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:index.html@768x1024-lang",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:index.html@1280x800-no-overflow",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "scrollWidth 1280 <= 1280"
+    },
+    {
+      "id": "browser:index.html@1280x800-focusable",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:index.html@1280x800-contrast",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:index.html@1280x800-lang",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:index.html@1440x900-no-overflow",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "scrollWidth 1440 <= 1440"
+    },
+    {
+      "id": "browser:index.html@1440x900-focusable",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:index.html@1440x900-contrast",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:index.html@1440x900-lang",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:index.html-breakpoint-applies",
+      "group": "browser:index.html",
+      "status": "pass",
+      "detail": "styles identical at 1280/360 but max-width 768/480 rules are present"
+    },
+    {
+      "id": "browser:admin.html@360x800-no-overflow",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "scrollWidth 360 <= 360"
+    },
+    {
+      "id": "browser:admin.html@360x800-touch-targets",
+      "group": "browser:admin.html",
+      "status": "fail",
+      "detail": "1 target(s) < 32px: [{\"tag\":\"button\",\"id\":\"captcha-refresh\",\"text\":\"↻\",\"w\":21,\"h\":24}]"
+    },
+    {
+      "id": "browser:admin.html@360x800-focusable",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:admin.html@360x800-contrast",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:admin.html@360x800-lang",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:admin.html@390x844-no-overflow",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "scrollWidth 390 <= 390"
+    },
+    {
+      "id": "browser:admin.html@390x844-touch-targets",
+      "group": "browser:admin.html",
+      "status": "fail",
+      "detail": "1 target(s) < 32px: [{\"tag\":\"button\",\"id\":\"captcha-refresh\",\"text\":\"↻\",\"w\":21,\"h\":24}]"
+    },
+    {
+      "id": "browser:admin.html@390x844-focusable",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:admin.html@390x844-contrast",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:admin.html@390x844-lang",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:admin.html@768x1024-no-overflow",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "scrollWidth 768 <= 768"
+    },
+    {
+      "id": "browser:admin.html@768x1024-focusable",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:admin.html@768x1024-contrast",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:admin.html@768x1024-lang",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:admin.html@1280x800-no-overflow",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "scrollWidth 1280 <= 1280"
+    },
+    {
+      "id": "browser:admin.html@1280x800-focusable",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:admin.html@1280x800-contrast",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:admin.html@1280x800-lang",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:admin.html@1440x900-no-overflow",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "scrollWidth 1440 <= 1440"
+    },
+    {
+      "id": "browser:admin.html@1440x900-focusable",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:admin.html@1440x900-contrast",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:admin.html@1440x900-lang",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:admin.html-breakpoint-applies",
+      "group": "browser:admin.html",
+      "status": "pass",
+      "detail": "styles identical at 1280/360 but max-width 768/480 rules are present"
+    },
+    {
+      "id": "browser:apps.html@360x800-no-overflow",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "scrollWidth 360 <= 360"
+    },
+    {
+      "id": "browser:apps.html@360x800-touch-targets",
+      "group": "browser:apps.html",
+      "status": "fail",
+      "detail": "1 target(s) < 32px: [{\"tag\":\"a\",\"id\":null,\"text\":\"\",\"w\":82,\"h\":24}]"
+    },
+    {
+      "id": "browser:apps.html@360x800-focusable",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:apps.html@360x800-contrast",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:apps.html@360x800-lang",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:apps.html@390x844-no-overflow",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "scrollWidth 390 <= 390"
+    },
+    {
+      "id": "browser:apps.html@390x844-touch-targets",
+      "group": "browser:apps.html",
+      "status": "fail",
+      "detail": "1 target(s) < 32px: [{\"tag\":\"a\",\"id\":null,\"text\":\"\",\"w\":82,\"h\":24}]"
+    },
+    {
+      "id": "browser:apps.html@390x844-focusable",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:apps.html@390x844-contrast",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:apps.html@390x844-lang",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:apps.html@768x1024-no-overflow",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "scrollWidth 768 <= 768"
+    },
+    {
+      "id": "browser:apps.html@768x1024-focusable",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:apps.html@768x1024-contrast",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:apps.html@768x1024-lang",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:apps.html@1280x800-no-overflow",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "scrollWidth 1280 <= 1280"
+    },
+    {
+      "id": "browser:apps.html@1280x800-focusable",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:apps.html@1280x800-contrast",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:apps.html@1280x800-lang",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:apps.html@1440x900-no-overflow",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "scrollWidth 1440 <= 1440"
+    },
+    {
+      "id": "browser:apps.html@1440x900-focusable",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:apps.html@1440x900-contrast",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:apps.html@1440x900-lang",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:apps.html-breakpoint-applies",
+      "group": "browser:apps.html",
+      "status": "pass",
+      "detail": "desktop {\"padding\":\"24px\",\"fontSize\":\"14px\"} vs mobile {\"padding\":\"16px\",\"fontSize\":\"14px\"}"
+    },
+    {
+      "id": "browser:api-docs.html@360x800-no-overflow",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "scrollWidth 360 <= 360"
+    },
+    {
+      "id": "browser:api-docs.html@360x800-touch-targets",
+      "group": "browser:api-docs.html",
+      "status": "fail",
+      "detail": "1 target(s) < 32px: [{\"tag\":\"a\",\"id\":null,\"text\":\"\",\"w\":63,\"h\":24}]"
+    },
+    {
+      "id": "browser:api-docs.html@360x800-focusable",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:api-docs.html@360x800-contrast",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:api-docs.html@360x800-lang",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:api-docs.html@390x844-no-overflow",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "scrollWidth 390 <= 390"
+    },
+    {
+      "id": "browser:api-docs.html@390x844-touch-targets",
+      "group": "browser:api-docs.html",
+      "status": "fail",
+      "detail": "1 target(s) < 32px: [{\"tag\":\"a\",\"id\":null,\"text\":\"\",\"w\":75,\"h\":24}]"
+    },
+    {
+      "id": "browser:api-docs.html@390x844-focusable",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:api-docs.html@390x844-contrast",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:api-docs.html@390x844-lang",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:api-docs.html@768x1024-no-overflow",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "scrollWidth 753 <= 768"
+    },
+    {
+      "id": "browser:api-docs.html@768x1024-focusable",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:api-docs.html@768x1024-contrast",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:api-docs.html@768x1024-lang",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:api-docs.html@1280x800-no-overflow",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "scrollWidth 1265 <= 1280"
+    },
+    {
+      "id": "browser:api-docs.html@1280x800-focusable",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:api-docs.html@1280x800-contrast",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:api-docs.html@1280x800-lang",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:api-docs.html@1440x900-no-overflow",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "scrollWidth 1425 <= 1440"
+    },
+    {
+      "id": "browser:api-docs.html@1440x900-focusable",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "all interactive elements are focusable"
+    },
+    {
+      "id": "browser:api-docs.html@1440x900-contrast",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "text contrast meets WCAG AA"
+    },
+    {
+      "id": "browser:api-docs.html@1440x900-lang",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "document lang zh-CN"
+    },
+    {
+      "id": "browser:api-docs.html-breakpoint-applies",
+      "group": "browser:api-docs.html",
+      "status": "pass",
+      "detail": "desktop {\"padding\":\"24px\",\"fontSize\":\"14px\"} vs mobile {\"padding\":\"16px\",\"fontSize\":\"14px\"}"
+    },
+    {
+      "id": "browser-console-clean",
+      "group": "browser:console",
+      "status": "pass",
+      "detail": "no console errors on any page"
+    },
+    {
+      "id": "flow-register-redirect",
+      "group": "flow",
+      "status": "pass",
+      "detail": "register redirected to index"
+    },
+    {
+      "id": "flow-register-index-profile",
+      "group": "flow",
+      "status": "pass",
+      "detail": "index shows the registered nickname"
+    },
+    {
+      "id": "apps-logged-out-guidance",
+      "group": "flow",
+      "status": "pass",
+      "detail": "shows 请先登录 with login link"
+    },
+    {
+      "id": "apps-logged-in-state",
+      "group": "flow",
+      "status": "fail",
+      "detail": "logged-in browser still shows 请先登录 (localStorage token is never written)",
+      "knownBaselineDefect": true
+    },
+    {
+      "id": "admin-gate-normal-user",
+      "group": "flow",
+      "status": "pass",
+      "detail": "normal user sees the login view, admin view stays hidden"
+    },
+    {
+      "id": "admin-login-admin",
+      "group": "flow",
+      "status": "pass",
+      "detail": "admin user sees the admin view"
+    },
+    {
+      "id": "admin-stats-render",
+      "group": "flow",
+      "status": "pass",
+      "detail": "stats=1/1/3/3"
+    },
+    {
+      "id": "api-docs-endpoints",
+      "group": "flow",
+      "status": "pass",
+      "detail": "43 endpoint rows rendered"
+    },
+    {
+      "id": "login-tabs-interactive",
+      "group": "flow",
+      "status": "pass",
+      "detail": "tab click switches panel (inline JS allowed by CSP)"
+    }
+  ]
+}

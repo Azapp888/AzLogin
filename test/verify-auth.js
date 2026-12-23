@@ -5,23 +5,36 @@
  *   2. getRefreshAbsoluteExpiry:refresh 绝对上限从会话创建时刻算,不顺延
  *   3. hasUsablePasswordHash:password_hash 为 null/{} /非 bcrypt 时判定为不可用
  *   4. 源码层面:危险的 GET /api/auth/oauth/login 已移除、头像不再信 originalname
+ *   5. Session.deleteExpired:非空过期集合不抛错,且只在 session 与 refresh 都过期时删除
  * 运行: node test/verify-auth.js
  */
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
+// 必须在 require 模型之前设置:存储目录在模块加载时解析
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'azapp-verify-auth-'));
 
 const { detectImageExt } = require('../utils/image-sniff');
 const { hasUsablePasswordHash, NO_PASSWORD_MESSAGE, getRefreshAbsoluteExpiry, emailsMatch } = require('../utils/auth-guards');
 
 let passed = 0;
 function check(name, fn) {
-    fn();
+    const result = fn();
+    // 允许返回 Promise(需要跨进程/重载的用例是异步的)
+    if (result && typeof result.then === 'function') {
+        pending.push(result.then(() => {
+            passed++;
+            console.log(`  ✓ ${name}`);
+        }));
+        return;
+    }
     passed++;
     console.log(`  ✓ ${name}`);
 }
+const pending = [];
 
 console.log('\n=== JSON 认证链路自检 ===\n');
 
@@ -145,10 +158,125 @@ check('login-with-code 命中多条/邮箱不一致都拒绝', () => {
     assert.ok(/emailsMatch\(candidate\.email, email\)/.test(authSrc), '邮箱不一致未拒绝');
 });
 
-const mwSrc = fs.readFileSync(path.join(ROOT, 'middleware', 'auth-json.js'), 'utf8');
+// t2 收敛后会话鉴权只有一份判定(middleware/auth-factory.js),
+// auth-json/auth/auth-sqlite 只是注入不同模型的薄适配器;两处一起检查,断言内容不变。
+const mwSrc = fs.readFileSync(path.join(ROOT, 'middleware', 'auth-json.js'), 'utf8') +
+    fs.readFileSync(path.join(ROOT, 'middleware', 'auth-factory.js'), 'utf8');
 check('受保护端点在中间件层就查封禁状态', () => {
     assert.ok(/user\.status !== 1/.test(mwSrc), '中间件未校验 status');
     assert.ok(/User\.findById/.test(mwSrc), '中间件未回查用户');
 });
 
-console.log(`\n认证链路自检结果: ${passed} 通过\n`);
+// ---- 5. 过期清理:非空集合不抛错,且只在 session 与 refresh 都过期时删除 ----
+const Session = require('../models-json/Session');
+const { readData } = require('../models-json/db');
+const iso = (offsetMs) => new Date(Date.now() + offsetMs).toISOString();
+const DAY = 86400000;
+const seed = (token, sessionOffset, refreshOffset) => Session.create({
+    userId: 1, sessionToken: token, refreshToken: `r_${token}`, site: 'verify',
+    expiresAt: new Date(iso(sessionOffset)), refreshExpiresAt: new Date(iso(refreshOffset))
+});
+
+check('Session.deleteExpired 在非空过期集合上不抛错且语义正确', () => {
+    seed('expired_both', -DAY, -DAY);          // session 与 refresh 都过期 → 删除
+    seed('expired_session_only', -DAY, DAY);   // 仅 session 过期,refresh 仍有效 → 保留
+    seed('alive', DAY, DAY);                   // 都有效 → 保留
+    // 旧实现引用未定义的 nowTime:这一行会直接抛 ReferenceError
+    Session.deleteExpired();
+    const tokens = readData('sessions').map(s => s.session_token);
+    assert.deepStrictEqual(tokens.filter(t => t === 'expired_both'), [], '两项都过期的会话未被清理');
+    assert.ok(tokens.includes('expired_session_only'), 'refresh 仍有效的会话被误删');
+    assert.ok(tokens.includes('alive'), '有效会话被误删');
+});
+
+// ---- 6. 原地修改必须落盘:子进程重载后状态仍然生效 ----
+// mutate() 里 fn 常直接改字段(row.status = x)。若只比较对象引用,改动只留在缓存,
+// 重启/另一进程就丢失。这里每个用例都在子进程里做修改,再由父进程(全新读取)断言磁盘结果。
+const { execFileSync } = require('child_process');
+const DATA_DIR = process.env.DATA_DIR;
+const ON_DISK = 'const fs=require("fs"),p=require("path");const f=n=>JSON.parse(fs.readFileSync(p.join(process.env.DATA_DIR,n+".json"),"utf8"));';
+function inChild(code) {
+    // 子进程复用同一 DATA_DIR,但模块缓存是全新的(等价于服务重启)
+    execFileSync(process.execPath, ['-e', code], { cwd: ROOT, env: { ...process.env, DATA_DIR, JWT_SECRET: 'f'.repeat(64) }, stdio: 'pipe' });
+}
+const disk = (name) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${name}.json`), 'utf8'));
+
+check('Client.revoke / regenerateSecret 的原地修改在重载后生效', () => {
+    const Client = require('../models-json/Client');
+    const created = Client.create({ ownerId: 42, appName: 'reload', redirectUris: ['http://x/cb'], allowedScopes: ['read'] });
+    const oldSecret = created.client_secret;
+    // 子进程里吊销并重新生成 secret(都是对已有行的原地修改)
+    inChild(`${ON_DISK}
+        const Client=require('./models-json/Client');
+        Client.revoke(${JSON.stringify(created.client_id)});
+        const r=Client.regenerateSecret(${JSON.stringify(created.client_id)});
+        console.log(r.client_secret);
+    `);
+    const row = disk('clients').find(c => c.client_id === created.client_id);
+    assert.strictEqual(row.status, 'revoked', 'revoke 未落盘');
+    assert.notStrictEqual(row.client_secret_hash, undefined);
+    // 旧 secret 在重载后必须失效
+    return require('../models-json/Client').validateSecret(created.client_id, oldSecret).then(ok => {
+        assert.strictEqual(ok, false, '旧 client_secret 重载后仍可用');
+    });
+});
+
+check('AuthorizationCode.consume 标记 used 落盘(另一进程重放仍失败)', () => {
+    const AuthorizationCode = require('../models-json/AuthorizationCode');
+    const record = AuthorizationCode.create({ clientId: 'cl_reload', userId: 7, redirectUri: 'http://x/cb', scope: 'read' });
+    inChild(`${ON_DISK}
+        const r=require('./models-json/AuthorizationCode').consume(${JSON.stringify(record.code)}, 'cl_reload', 'http://x/cb');
+        if (!r.valid) throw new Error('首兑换应成功: ' + r.reason);
+    `);
+    // 父进程缓存里可能还是旧视图:清掉模块缓存,模拟另一个进程/重启
+    for (const key of Object.keys(require.cache)) if (key.includes('models-json')) delete require.cache[key];
+    const replay = require('../models-json/AuthorizationCode').consume(record.code, 'cl_reload', 'http://x/cb');
+    assert.strictEqual(replay.valid, false, '授权码在另一进程里被二次兑换');
+    assert.strictEqual(replay.reason, 'code_replayed');
+});
+
+check('EmailVerification.attempts 落盘(错误次数不会被重载清零)', () => {
+    const EmailVerification = require('../models-json/EmailVerification');
+    inChild(`${ON_DISK}
+        const E=require('./models-json/EmailVerification');
+        E.createOrUpdate('reload@test.local','123456',new Date(Date.now()+600000));
+        E.verify('reload@test.local','000000');
+        E.verify('reload@test.local','000000');
+    `);
+    const row = disk('email_verifications').find(v => v.email === 'reload@test.local');
+    assert.strictEqual(row.attempts, 2, '尝试次数未落盘');
+});
+
+check('TokenRevocation 幂等延期落盘', () => {
+    const TokenRevocation = require('../models-json/TokenRevocation');
+    inChild(`${ON_DISK}
+        const T=require('./models-json/TokenRevocation');
+        T.revoke('jti_reload', 60);
+        T.revoke('jti_reload', 3600); // 幂等:只延长时间
+    `);
+    const rows = disk('revoked_tokens').filter(r => r.jti === 'jti_reload');
+    assert.strictEqual(rows.length, 1, '重复撤销产生多条记录');
+    assert.ok(new Date(rows[0].expires_at) - Date.now() > 3000 * 1000, '过期时间未延长到更晚的值');
+});
+
+check('OAuthAuthorization.record 更新与 revoke 落盘', () => {
+    inChild(`${ON_DISK}
+        const A=require('./models-json/OAuthAuthorization'), C=require('./models-json/Client');
+        C.create({ ownerId: 1, appName: 'rec', redirectUris: ['http://x/cb'], allowedScopes: ['read','read_email'] });
+        const id=C.list(1)[0].client_id;
+        A.record(9, id, 'read');
+        A.record(9, id, 'read read_email'); // 更新已有记录
+        A.revoke(9, id);
+    `);
+    assert.strictEqual(disk('oauth_authorizations').length, 0, 'revoke 未落盘');
+});
+
+// 等待异步用例(跨进程/重载)全部结束后再汇总
+Promise.all(pending).then(() => {
+    console.log(`\n认证链路自检结果: ${passed} 通过\n`);
+    fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true });
+}).catch((e) => {
+    console.error('自检失败:', e);
+    fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true });
+    process.exitCode = 1;
+});

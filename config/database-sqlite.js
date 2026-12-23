@@ -29,7 +29,6 @@ function resolveDbPath() {
 
 const dbPath = resolveDbPath();
 
-// 创建数据库连接
 let db;
 try {
     db = new Database(dbPath);
@@ -37,91 +36,81 @@ try {
     throw new Error(`打开 SQLite 数据库失败(${dbPath}): ${e.message}`);
 }
 
-// 设置更宽松的超时
+// WAL 提升并发读写;synchronous NORMAL 在崩溃一致性可接受的前提下更快
 db.pragma('journal_mode = WAL');
 db.pragma('synchronous = NORMAL');
 // 外键约束默认关闭,必须显式打开,否则 sessions.user_id 之类的约束形同虚设
 db.pragma('foreign_keys = ON');
 
-// 初始化数据库表
+// 表结构与 database_schema.sql(MySQL)逐列对齐:同一套模型代码跑在两种数据库上
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE,
+    phone TEXT UNIQUE,
+    password_hash TEXT,
+    nickname TEXT NOT NULL,
+    avatar_url TEXT,
+    birthday TEXT,
+    gender TEXT,
+    role TEXT NOT NULL DEFAULT 'user',
+    status INTEGER NOT NULL DEFAULT 1,
+    failed_login_count INTEGER NOT NULL DEFAULT 0,
+    locked_until DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    session_token TEXT UNIQUE NOT NULL,
+    refresh_token TEXT UNIQUE NOT NULL,
+    device_info TEXT,
+    ip_address TEXT,
+    site TEXT NOT NULL,
+    expires_at DATETIME NOT NULL,
+    refresh_expires_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);
+CREATE TABLE IF NOT EXISTS user_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER,
+    action TEXT NOT NULL,
+    site TEXT NOT NULL,
+    ip_address TEXT,
+    user_agent TEXT,
+    details TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);
+CREATE TABLE IF NOT EXISTS email_verifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT UNIQUE NOT NULL,
+    code_hash TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS site_config (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    site_key TEXT UNIQUE NOT NULL,
+    site_name TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    enabled INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+`;
+
+// 初始化数据库表并写入默认站点配置(可重复执行)
 function initDatabase() {
-    // 用户表
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            account TEXT UNIQUE NOT NULL,
-            email TEXT UNIQUE,
-            phone TEXT UNIQUE,
-            password_hash TEXT NOT NULL,
-            nickname TEXT NOT NULL,
-            avatar_url TEXT,
-            status INTEGER DEFAULT 1,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    // 会话表
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS sessions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            session_token TEXT UNIQUE NOT NULL,
-            refresh_token TEXT UNIQUE NOT NULL,
-            device_info TEXT,
-            ip_address TEXT,
-            site TEXT NOT NULL,
-            expires_at DATETIME NOT NULL,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id)
-        )
-    `);
-
-    // 用户操作日志表
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS user_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER,
-            action TEXT NOT NULL,
-            site TEXT NOT NULL,
-            ip_address TEXT,
-            user_agent TEXT,
-            details TEXT,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id)
-        )
-    `);
-
-    // 邮箱验证码表
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS email_verifications (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            email TEXT UNIQUE NOT NULL,
-            code TEXT NOT NULL,
-            expires_at DATETIME NOT NULL,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    // 站点配置表
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS site_config (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            site_key TEXT UNIQUE NOT NULL,
-            site_name TEXT NOT NULL,
-            domain TEXT NOT NULL,
-            enabled INTEGER DEFAULT 1,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    // 插入默认站点配置
+    db.exec(SCHEMA);
     const insertSiteConfig = db.prepare('INSERT OR IGNORE INTO site_config (site_key, site_name, domain) VALUES (?, ?, ?)');
     insertSiteConfig.run('azapp', 'Azapp主站', 'azapp.com');
     insertSiteConfig.run('azkpop', 'AzKpop附属站', 'azkpop.com');
-
     console.log('数据库表初始化完成');
 }
 

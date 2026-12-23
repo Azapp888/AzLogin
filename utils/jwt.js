@@ -7,8 +7,7 @@ const JWT_REFRESH_EXPIRES_IN = process.env.JWT_REFRESH_EXPIRES_IN || '30d';
 const OAUTH_ACCESS_TOKEN_EXPIRES_IN = process.env.OAUTH_ACCESS_TOKEN_EXPIRES_IN || '1h';
 const OAUTH_ISSUER = process.env.OAUTH_ISSUER || 'azapp-auth';
 
-// ===== 密钥 fail-fast =====
-// 缺失或过短时模块加载即抛错,服务直接启动失败;绝不回退到公开占位密钥。
+// 密钥 fail-fast:缺失或过短时加载即抛错,绝不回退到公开占位密钥。
 const JWT_SECRET = process.env.JWT_SECRET || '';
 if (JWT_SECRET.length < 32) {
     throw new Error(
@@ -21,12 +20,14 @@ if (JWT_SECRET.length < 32) {
 // 验签约束:固定算法 + 固定发行者,拒绝算法混淆与外部签发
 const VERIFY_OPTIONS = { algorithms: ['HS256'], issuer: OAUTH_ISSUER };
 
+const sign = (payload, expiresIn) => jwt.sign(payload, JWT_SECRET, { expiresIn, issuer: OAUTH_ISSUER });
+
 function generateAccessToken(payload) {
-    return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN, issuer: OAUTH_ISSUER });
+    return sign(payload, JWT_EXPIRES_IN);
 }
 
 function generateRefreshToken(payload) {
-    return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_REFRESH_EXPIRES_IN, issuer: OAUTH_ISSUER });
+    return sign(payload, JWT_REFRESH_EXPIRES_IN);
 }
 
 function verifyToken(token) {
@@ -37,26 +38,18 @@ function verifyToken(token) {
     }
 }
 
-/**
- * 生成 OAuth2 access_token(JWT)
- * 包含: sub(用户ID)、aud(客户端ID)、scope、iss(发行者)、exp(过期)
- * 免查库验证,资源服务器可直接解析
- */
+// 生成 OAuth2 access_token(JWT):sub、aud、scope、iss、jti、exp;免查库验证。
 function generateOAuthAccessToken(userId, clientId, scope = 'read', expiresIn = null) {
-    const exp = expiresIn || OAUTH_ACCESS_TOKEN_EXPIRES_IN;
     return jwt.sign({
         sub: String(userId),
         aud: clientId,
         scope,
         iss: OAUTH_ISSUER,
         jti: crypto.randomBytes(16).toString('hex')
-    }, JWT_SECRET, { expiresIn: exp });
+    }, JWT_SECRET, { expiresIn: expiresIn || OAUTH_ACCESS_TOKEN_EXPIRES_IN });
 }
 
-/**
- * 验证 OAuth access_token
- * @returns {object|null} 解析后的 payload 或 null
- */
+// 验证 OAuth access_token,返回 payload 或 null
 function verifyOAuthAccessToken(token) {
     try {
         const payload = jwt.verify(token, JWT_SECRET, VERIFY_OPTIONS);
@@ -68,9 +61,7 @@ function verifyOAuthAccessToken(token) {
     }
 }
 
-/**
- * 生成 OAuth2 标准 token 响应
- */
+// 生成 OAuth2 标准 token 响应
 function buildOAuthTokenResponse(accessToken) {
     const payload = jwt.decode(accessToken);
     return {

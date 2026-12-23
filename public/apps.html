@@ -6,235 +6,92 @@
 <title>已授权应用 - Azapp</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
 <style>
-  .nav {
-    position: sticky; top: 0; z-index: 10;
-    display: flex; align-items: center; gap: var(--sp-3);
-    height: var(--nav-h); padding: 0 var(--container-pad);
-    background: var(--surface); border-bottom: 1px solid var(--border);
-  }
-  .brand {
-    display: flex; align-items: center; gap: var(--sp-2);
-    font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold);
-    color: var(--text); text-decoration: none;
-  }
-  .brand:hover { text-decoration: none; }
-  .brand-logo { width: auto; height: 24px; flex: 0 0 auto; }
-  .nav-spacer { flex: 1; }
-  .nav-link {
-    display: inline-flex; align-items: center; height: 32px; padding: 0 var(--sp-3);
-    border-radius: var(--r-sm);
-    font-size: var(--fs-13); line-height: var(--lh-13); font-weight: var(--fw-medium);
-    color: var(--text-secondary); text-decoration: none;
-    transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
-  }
-  .nav-link:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
-
-  .container {
-    max-width: 720px; margin: 0 auto;
-    padding: var(--sp-7) var(--container-pad) var(--sp-10);
-  }
-  .page-title {
-    font-size: var(--fs-24); line-height: var(--lh-24);
-    font-weight: var(--fw-bold); letter-spacing: var(--tracking-tight);
-  }
-  .page-desc {
-    margin-top: var(--sp-2); max-width: 64ch;
-    font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-secondary);
-  }
+  .container { max-width: 760px; }
   .app-list { margin-top: var(--sp-6); }
-
-  .app-card {
-    display: flex; align-items: flex-start; gap: var(--sp-4);
-    padding: var(--sp-4);
-    background: var(--surface-raised); border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    transition: opacity var(--dur-2) var(--ease), border-color var(--dur-1) var(--ease);
-  }
-  .app-card + .app-card { margin-top: var(--sp-4); }
-  .app-card:hover { border-color: var(--border-strong); }
-  .app-logo {
-    flex: 0 0 auto; display: grid; place-items: center;
-    width: 40px; height: 40px; border-radius: var(--r-md);
-    background: var(--n-200); color: var(--n-700);
-    font-size: var(--fs-16); line-height: 1; font-weight: var(--fw-bold);
-  }
-  .app-info { flex: 1; min-width: 0; }
-  .app-name { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); }
-  .app-desc { margin-top: var(--sp-1); font-size: var(--fs-13); line-height: var(--lh-13); color: var(--text-secondary); }
-  .app-scopes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); }
-  .meta { font-size: var(--fs-12); line-height: var(--lh-12); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
-  .app-scopes + .meta { display: block; margin-top: var(--sp-2); }
-  .chip {
-    display: inline-block; height: 22px; padding: 0 var(--sp-2);
-    border-radius: var(--r-full);
-    font-size: var(--fs-12); line-height: 22px; font-weight: var(--fw-medium);
-    background: var(--primary-tint); color: var(--primary-text);
-  }
-
-  .btn-revoke {
-    flex: 0 0 auto; height: 32px; padding: 0 var(--sp-3);
-    border: 1px solid var(--border-strong); border-radius: var(--r-sm);
-    background: transparent; color: var(--danger);
-    font-size: var(--fs-13); line-height: var(--lh-13); font-weight: var(--fw-semibold);
-    transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
-  }
-  .btn-revoke:hover { background: var(--danger-tint); border-color: var(--danger); }
-
-  .btn-primary {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 40px; padding: 0 var(--sp-6);
-    border-radius: var(--r-full);
-    background: var(--primary); color: var(--on-primary);
-    font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-bold);
-    text-decoration: none;
-    transition: background-color var(--dur-1) var(--ease);
-  }
-  .btn-primary:hover { background: var(--primary-hover); color: var(--on-primary); text-decoration: none; }
-  .btn-primary:active { background: var(--primary-active); }
-  .btn-secondary {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 40px; padding: 0 var(--sp-4);
-    border: 1px solid var(--border-strong); border-radius: var(--r-md);
-    background: transparent; color: var(--text);
-    font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-medium);
-    transition: background-color var(--dur-1) var(--ease);
-  }
-  .btn-secondary:hover { background: var(--surface-hover); }
-
-  .state { padding: var(--sp-9) var(--sp-6); text-align: center; }
-  .state-icon { width: 48px; height: 48px; margin: 0 auto var(--sp-4); color: var(--text-disabled); }
-  .state-title { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: var(--fw-semibold); }
-  .state-desc {
-    margin: var(--sp-2) auto 0; max-width: 42ch;
-    font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-secondary);
-  }
-  .state-action { margin-top: var(--sp-5); }
-
-  .loading {
-    padding: var(--sp-9) var(--sp-6); text-align: center;
-    font-size: var(--fs-14); line-height: var(--lh-14); color: var(--text-tertiary);
-    animation: pulse 1.2s var(--ease) infinite;
-  }
-  @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-
-  @media (prefers-color-scheme: dark) {
-    .app-logo { background: var(--n-700); color: var(--n-100); }
-  }
-  @media (max-width: 768px) {
-    .container { padding: var(--sp-5) var(--sp-4) var(--sp-8); }
-    .nav { padding: 0 var(--sp-4); }
-  }
-  @media (max-width: 480px) {
-    .app-card { flex-wrap: wrap; }
-    .btn-revoke { width: 100%; height: 40px; }
-    .state { padding: var(--sp-8) var(--sp-4); }
-  }
+  @media (max-width: 768px) { .container { padding-top: var(--sp-5); } }
+  @media (max-width: 480px) { .app-list { margin-top: var(--sp-4); } }
 </style>
 </head>
 <body>
-<header class="nav">
-  <a class="brand" href="/"><picture><source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)"><img class="brand-logo" src="icon.svg" alt="Azapp" width="82" height="24"></picture></a>
-  <span class="nav-spacer"></span>
-  <a class="nav-link" href="/">个人中心</a>
-  <a class="nav-link" href="/api-docs.html">API 文档</a>
-</header>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<nav class="nav" aria-label="主导航">
+  <a class="nav-brand" href="/">
+    <picture><source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)"><img src="icon.svg" alt="Azapp" width="82" height="24"></picture>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="/">个人中心</a>
+    <a class="nav-link" href="apps.html" aria-current="page">授权应用</a>
+    <a class="nav-link" href="api-docs.html">API 文档</a>
+  </div>
+</nav>
 
-<main class="container">
-  <h1 class="page-title">已授权应用</h1>
-  <p class="page-desc">第三方应用只能读取你授权范围内的账号信息，随时可以取消授权。</p>
-  <div class="app-list" id="app" aria-live="polite">
+<main class="container" id="main">
+  <header class="page-head">
+    <h1>已授权应用</h1>
+    <p class="page-sub">第三方应用只能读取你授权范围内的账号信息，随时可以取消授权。</p>
+  </header>
+  <div class="app-list" id="app" aria-live="polite" aria-busy="true">
     <div class="loading">加载中…</div>
   </div>
 </main>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/ui.js"></script>
 <script>
-async function loadApps() {
-  const token = localStorage.getItem('azapp_token');
-  if (!token) {
-    document.getElementById('app').innerHTML = `
-      <div class="state">
-        <svg class="state-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-          <rect x="10" y="21" width="28" height="18" rx="4"/>
-          <path d="M17 21v-5a7 7 0 0 1 14 0v5"/>
-        </svg>
-        <h2 class="state-title">请先登录</h2>
-        <p class="state-desc">登录后查看已授权的第三方应用。</p>
-        <p class="state-action"><a class="btn-primary" href="/login?redirect=/apps.html">前往登录</a></p>
-      </div>`;
-    return;
-  }
-  try {
-    const res = await fetch('/api/oauth/my-apps', {
-      headers: { 'Authorization': 'Bearer ' + token }
-    });
-    const data = await res.json();
-    if (!data.success) throw new Error(data.message);
-    renderApps(data.data || []);
-  } catch(e) {
-    document.getElementById('app').innerHTML = `
-      <div class="state">
-        <h2 class="state-title">加载失败</h2>
-        <p class="state-desc">${e.message || '请稍后重试'}</p>
-        <p class="state-action"><button class="btn-secondary" onclick="loadApps()">重新加载</button></p>
-      </div>`;
-  }
-}
+  const $ = id => document.getElementById(id);
+  const box = $('app');
+  const toastEl = $('toast'), toastTimer = {};
+  const showToast = (m, t) => AzUI.toast(toastEl, m, t, toastTimer);
+  const loggedOut = () => { box.innerHTML = AzUI.loginPrompt('/apps.html'); };
 
-function renderApps(apps) {
-  const container = document.getElementById('app');
-  if (!apps.length) {
-    container.innerHTML = `
-      <div class="state">
-        <svg class="state-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-          <path d="M8 16h32v22a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/>
-          <path d="M8 16l4-8h24l4 8"/>
-          <path d="M24 24v9"/>
-        </svg>
-        <h2 class="state-title">暂无已授权应用</h2>
-        <p class="state-desc">当你使用第三方应用登录后，授权记录会显示在这里。</p>
-        <p class="state-action"><a href="/">返回个人中心</a></p>
-      </div>`;
-    return;
-  }
-  container.innerHTML = apps.map(a => `
-      <div class="app-card" id="app-${a.client_id}">
-        <div class="app-logo" aria-hidden="true">${(a.app_name || '?')[0]}</div>
-        <div class="app-info">
-          <div class="app-name">${a.app_name}</div>
-          ${a.app_description ? `<div class="app-desc">${a.app_description}</div>` : ''}
-          <div class="app-scopes">
-            <span class="meta">授权范围</span>
-            ${(a.scope || 'read').split(' ').filter(Boolean).map(s => `<span class="chip">${({read:'读取基本信息'})[s] || s}</span>`).join('')}
-          </div>
-          <span class="meta">授权时间 ${new Date(a.authorized_at).toLocaleString()}</span>
-        </div>
-        <button class="btn-revoke" onclick="revokeApp('${a.client_id}')">取消授权</button>
-      </div>`).join('');
-}
-
-async function revokeApp(clientId) {
-  if (!confirm('确定取消对该应用的授权？')) return;
-  const token = localStorage.getItem('azapp_token');
-  try {
-    const res = await fetch('/api/oauth/revoke-app', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-      body: JSON.stringify({ client_id: clientId })
-    });
-    const data = await res.json();
-    if (data.success) {
-      document.getElementById('app-' + clientId).style.opacity = '0.3';
-      document.getElementById('app-' + clientId).innerHTML = '<span class="meta">已取消授权</span>';
-    } else {
-      alert('取消授权失败: ' + (data.message || '未知错误'));
+  function renderApps(apps) {
+    if (!apps.length) {
+      box.innerHTML = AzUI.state('apps', '暂无已授权应用',
+        '当你使用第三方应用登录后，授权记录会显示在这里。',
+        '<a class="btn btn-secondary btn-sm" href="/">返回个人中心</a>');
+      return;
     }
-  } catch(e) {
-    alert('网络错误');
+    box.replaceChildren(...apps.map(a => AzUI.appCard(a, {
+      timeLabel: '授权时间', formatDate: AzUI.formatDateTime, revoke: '取消授权',
+      onRevoke: app => revokeApp(app.client_id, app.app_name)
+    })));
   }
-}
 
-loadApps();
+  async function revokeApp(clientId, appName) {
+    if (!confirm(`确定取消对「${appName || clientId}」的授权？该应用将无法再获取你的信息。`)) return;
+    try {
+      await AzUI.apiFetch('/api/oauth/revoke-app', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: clientId })
+      });
+      showToast('授权已取消');
+      loadApps();
+    } catch (e) {
+      if (e.status === 401) { location.href = '/login?redirect=/apps.html'; return; }
+      showToast(e.message || '网络错误', 'error');
+    }
+  }
+
+  async function loadApps() {
+    box.setAttribute('aria-busy', 'true');
+    try {
+      // 登录态由 HttpOnly Cookie 会话决定（先探测 /api/auth/check，非 401 的失败仍继续，
+      // 交给 my-apps 的 401 兜底）
+      let session = {};
+      try { session = await AzUI.apiFetch('/api/auth/check'); } catch (e) { session = e.status === 401 ? null : {}; }
+      if (session === null) { loggedOut(); return; }
+      const { data } = await AzUI.apiFetch('/api/oauth/my-apps');
+      renderApps((data && data.apps) || []);
+    } catch (e) {
+      if (e.status === 401) { loggedOut(); return; }
+      box.innerHTML = AzUI.errorState(e, true);
+      box.querySelector('[data-retry]').addEventListener('click', loadApps);
+    } finally { box.setAttribute('aria-busy', 'false'); }
+  }
+  loadApps();
 </script>
 </body>
 </html>

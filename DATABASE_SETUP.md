@@ -42,8 +42,9 @@ node -e "const fs=require('fs');const p='data/users.json';const u=JSON.parse(fs.
 
 ### JSON 存储的并发上限
 
-JSON 版用 `readData` / `writeData`（写临时文件 + rename）保证不写坏文件，但**没有跨进程锁**。
-单个 `server-json.js` 进程内够用；要跑多实例或多进程写同一 `DATA_DIR`，请改用 SQLite/MySQL。
+JSON 版（`models-json/db.js`）的写操作走**跨进程文件锁 + 原子写**（唯一临时文件 → fsync → rename）：
+单个集合的读-改-写不会与其它进程交错，也不会写出半个文件；解析失败的损坏文件会明确报错（5xx）而不是被当成空集合。
+但整份文件仍是全量重写，集合很大时写入开销随规模上升；高写入量的多实例部署仍建议改用 SQLite/MySQL。
 
 ## 问题分析
 

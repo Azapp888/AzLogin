@@ -1,1571 +1,585 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>管理员后台 - Azapp</title>
-    <link rel="icon" href="favicon.svg">
-    <link rel="stylesheet" href="css/theme.css">
-    <style>
-        /* ===== 基础 ===== */
-        body {
-            background: var(--surface);
-            color: var(--text);
-        }
-
-        /* ===== 登录视图 ===== */
-        #login-view {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: var(--sp-5);
-        }
-        .login-card {
-            width: 100%;
-            max-width: 388px;
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-lg);
-            padding: var(--sp-8) var(--sp-7) var(--sp-7);
-            box-shadow: var(--sh-1);
-        }
-        .login-logo { height: 30px; width: auto; margin-bottom: var(--sp-6); }
-        .login-card h1 {
-            font-size: var(--fs-24);
-            line-height: var(--lh-24);
-            font-weight: var(--fw-bold);
-            letter-spacing: var(--tracking-tight);
-        }
-        .login-sub {
-            margin: var(--sp-2) 0 var(--sp-6);
-            font-size: var(--fs-14);
-            color: var(--text-secondary);
-        }
-        .login-foot {
-            margin-top: var(--sp-6);
-            padding-top: var(--sp-4);
-            border-top: 1px solid var(--border-subtle);
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-            color: var(--text-tertiary);
-        }
-
-        .form-group { margin-bottom: var(--sp-4); }
-        .form-group label {
-            display: block;
-            margin-bottom: var(--sp-2);
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-            font-weight: var(--fw-semibold);
-            color: var(--text);
-        }
-        .form-group input {
-            width: 100%;
-            height: 40px;
-            padding: 0 var(--sp-3);
-            background: var(--bg);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--r-sm);
-            font-size: var(--fs-14);
-            color: var(--text);
-            transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
-        }
-        .form-group input:hover { border-color: var(--n-400); }
-        .form-group input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-tint);
-        }
-        .form-group input::placeholder { color: var(--text-disabled); }
-
-        .captcha-row { display: flex; gap: var(--sp-2); align-items: center; }
-        .captcha-row input { flex: 1; min-width: 0; }
-        .captcha-box {
-            display: flex;
-            align-items: center;
-            gap: var(--sp-2);
-            height: 40px;
-            padding: 0 var(--sp-3);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--r-sm);
-        }
-        .captcha-box .q {
-            font-size: var(--fs-16);
-            font-weight: var(--fw-semibold);
-            font-variant-numeric: tabular-nums;
-            letter-spacing: 0.06em;
-            color: var(--text);
-        }
-        .captcha-box button {
-            color: var(--text-tertiary);
-            font-size: var(--fs-16);
-            line-height: 1;
-            padding: var(--sp-1);
-            border-radius: var(--r-sm);
-            transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
-        }
-        .captcha-box button:hover { color: var(--text); background: var(--surface-hover); }
-
-        /* 按钮 */
-        .btn {
-            width: 100%;
-            height: 44px;
-            border: 0;
-            border-radius: var(--r-full);
-            font-size: var(--fs-14);
-            font-weight: var(--fw-bold);
-            transition: background var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
-        }
-        .btn-primary { background: var(--primary); color: var(--on-primary); }
-        .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-        .btn-primary:active:not(:disabled) { background: var(--primary-active); transform: scale(0.99); }
-        .btn-primary:disabled {
-            background: var(--primary-disabled);
-            color: var(--on-primary-disabled);
-        }
-
-        .message {
-            display: none;
-            padding: var(--sp-3);
-            margin-bottom: var(--sp-4);
-            border-radius: var(--r-sm);
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-        }
-        .message.error { background: var(--danger-tint); color: var(--danger); }
-        .message.success { background: var(--success-tint); color: var(--success); }
-        .message.show { display: block; }
-
-        /* ===== 主视图 ===== */
-        #admin-view { display: none; min-height: 100vh; }
-
-        .navbar {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            height: var(--nav-h);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--sp-4);
-            padding: 0 var(--sp-5);
-            background: var(--surface-raised);
-            border-bottom: 1px solid var(--border);
-        }
-        .navbar-brand { display: flex; align-items: center; gap: var(--sp-3); }
-        .navbar-brand a { display: flex; align-items: center; }
-        .navbar-brand img { height: 24px; width: auto; }
-        .badge {
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-            font-weight: var(--fw-semibold);
-            letter-spacing: 0.06em;
-            color: var(--primary-text);
-            background: var(--primary-tint);
-            border: 1px solid var(--primary-tint-strong);
-            border-radius: var(--r-full);
-            padding: 2px 8px;
-        }
-        .navbar-actions { display: flex; align-items: center; gap: var(--sp-3); }
-        .navbar-user {
-            font-size: var(--fs-13);
-            color: var(--text-secondary);
-            max-width: 260px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .logout-btn {
-            height: 32px;
-            padding: 0 var(--sp-3);
-            font-size: var(--fs-13);
-            font-weight: var(--fw-semibold);
-            color: var(--text);
-            background: var(--surface-raised);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--r-full);
-            transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
-        }
-        .logout-btn:hover { border-color: var(--text); background: var(--surface-hover); }
-
-        /* 侧边栏 + 内容 */
-        .shell {
-            display: grid;
-            grid-template-columns: 232px minmax(0, 1fr);
-            align-items: start;
-        }
-        .sidebar {
-            position: sticky;
-            top: var(--nav-h);
-            height: calc(100vh - var(--nav-h));
-            overflow-y: auto;
-            padding: var(--sp-5) var(--sp-3) var(--sp-5) var(--sp-5);
-            border-right: 1px solid var(--border);
-        }
-        .side-brand {
-            display: flex;
-            align-items: center;
-            gap: var(--sp-2);
-            padding: 0 var(--sp-2) var(--sp-5);
-        }
-        .side-brand img { width: 22px; height: 22px; }
-        .side-brand-name {
-            font-size: var(--fs-14);
-            font-weight: var(--fw-bold);
-            letter-spacing: var(--tracking-tight);
-        }
-        .nav-group-label {
-            padding: var(--sp-2) var(--sp-2);
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-            font-weight: var(--fw-semibold);
-            color: var(--text-tertiary);
-        }
-        /* .tab 由现有 JS 绑定点击，别改类名 */
-        .tab, .nav-link {
-            position: relative;
-            display: flex;
-            align-items: center;
-            gap: var(--sp-2);
-            height: 34px;
-            margin-bottom: 2px;
-            padding: 0 var(--sp-2) 0 var(--sp-3);
-            border-radius: var(--r-sm);
-            font-size: var(--fs-14);
-            font-weight: var(--fw-medium);
-            color: var(--text-secondary);
-            user-select: none;
-            transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
-        }
-        .tab { cursor: pointer; }
-        .tab:hover, .nav-link:hover {
-            background: var(--surface-hover);
-            color: var(--text);
-            text-decoration: none;
-        }
-        /* 一根绿线：当前项左侧 2px */
-        .tab.active {
-            background: var(--primary-tint);
-            color: var(--text);
-            font-weight: var(--fw-semibold);
-            box-shadow: inset 2px 0 0 var(--primary);
-        }
-        .nav-link { color: var(--text-secondary); }
-
-        .content {
-            min-width: 0;
-            max-width: 1320px;
-            padding: var(--sp-6) var(--sp-6) var(--sp-10);
-        }
-        .panel { display: none; }
-        .panel.active { display: block; }
-
-        .panel-head { margin-bottom: var(--sp-5); }
-        .panel-head h2 {
-            font-size: var(--fs-20);
-            line-height: var(--lh-20);
-            font-weight: var(--fw-semibold);
-            letter-spacing: var(--tracking-tight);
-        }
-        .panel-head p {
-            margin-top: var(--sp-1);
-            font-size: var(--fs-13);
-            color: var(--text-secondary);
-        }
-
-        /* 统计卡片 */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: var(--sp-3);
-            margin-bottom: var(--sp-5);
-        }
-        .stat-card {
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-md);
-            padding: var(--sp-4) var(--sp-5);
-        }
-        .stat-card .label {
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-            color: var(--text-tertiary);
-            margin-bottom: var(--sp-2);
-        }
-        .stat-card .value {
-            font-size: var(--fs-32);
-            line-height: var(--lh-32);
-            font-weight: var(--fw-bold);
-            letter-spacing: var(--tracking-tight);
-            font-variant-numeric: tabular-nums;
-        }
-        .stat-card .value small {
-            font-size: var(--fs-13);
-            font-weight: var(--fw-medium);
-            color: var(--text-tertiary);
-        }
-
-        .note-card {
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-md);
-            padding: var(--sp-4) var(--sp-5);
-        }
-        .note-card h4 {
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-            font-weight: var(--fw-semibold);
-            margin-bottom: var(--sp-2);
-        }
-        .note-card ul { display: grid; gap: var(--sp-1); }
-        .note-card li {
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-            color: var(--text-secondary);
-            padding-left: var(--sp-3);
-            position: relative;
-        }
-        .note-card li::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 7px;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: var(--border-strong);
-        }
-
-        /* 工具栏 */
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: var(--sp-2);
-            margin-bottom: var(--sp-3);
-        }
-        .toolbar input, .toolbar select {
-            height: 36px;
-            padding: 0 var(--sp-3);
-            font-size: var(--fs-14);
-            color: var(--text);
-            background: var(--surface-raised);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--r-sm);
-            transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
-        }
-        .toolbar input:hover, .toolbar select:hover { border-color: var(--n-400); }
-        .toolbar input:focus, .toolbar select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-tint);
-        }
-        .toolbar input { flex: 1 1 240px; min-width: 180px; max-width: 320px; }
-        .toolbar select { padding-right: var(--sp-6); }
-
-        .btn-sm {
-            height: 36px;
-            padding: 0 var(--sp-4);
-            font-size: var(--fs-13);
-            font-weight: var(--fw-semibold);
-            color: var(--on-primary);
-            background: var(--primary);
-            border: 1px solid transparent;
-            border-radius: var(--r-full);
-            transition: background var(--dur-1) var(--ease);
-        }
-        .btn-sm:hover:not(:disabled) { background: var(--primary-hover); }
-        .btn-sm:disabled { background: var(--primary-disabled); color: var(--on-primary-disabled); }
-        .btn-ghost {
-            color: var(--text);
-            background: var(--surface-raised);
-            border-color: var(--border-strong);
-        }
-        .btn-ghost:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--text); }
-
-        /* 表格 */
-        .table-wrap {
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-md);
-            overflow-x: auto;
-        }
-        table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
-        thead th {
-            position: sticky;
-            top: 0;
-            text-align: left;
-            padding: var(--sp-3) var(--sp-4);
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-            font-weight: var(--fw-semibold);
-            color: var(--text-tertiary);
-            letter-spacing: 0.04em;
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-        tbody td {
-            padding: var(--sp-3) var(--sp-4);
-            border-bottom: 1px solid var(--border-subtle);
-            vertical-align: middle;
-            color: var(--text);
-        }
-        tbody tr:last-child td { border-bottom: 0; }
-        tbody tr { transition: background var(--dur-1) var(--ease); }
-        tbody tr:hover { background: var(--surface-hover); }
-        .modal table { border: 1px solid var(--border-subtle); border-radius: var(--r-sm); }
-        .modal thead th { position: static; padding: var(--sp-2) var(--sp-3); }
-        .modal tbody td { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-13); }
-
-        .user-cell { display: flex; align-items: center; gap: var(--sp-3); }
-        .avatar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 auto;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--surface-active);
-            color: var(--text-secondary);
-            font-size: var(--fs-13);
-            font-weight: var(--fw-semibold);
-            overflow: hidden;
-        }
-        .avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .nickname { font-weight: var(--fw-semibold); line-height: var(--lh-14); }
-        .account {
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-            color: var(--text-tertiary);
-            margin-top: 1px;
-        }
-
-        /* 徽章 */
-        .tag {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: var(--r-full);
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-            font-weight: var(--fw-semibold);
-            white-space: nowrap;
-            vertical-align: middle;
-        }
-        .tag-green { background: var(--primary-tint); color: var(--primary-text); }
-        .tag-red { background: var(--danger-tint); color: var(--danger); }
-        .tag-gray { background: var(--surface-active); color: var(--text-secondary); }
-        .tag-orange { background: var(--warn-tint); color: var(--warn); }
-        .tag-blue { background: var(--info-tint); color: var(--info); }
-
-        .actions-cell { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-        .link-btn {
-            font-size: var(--fs-13);
-            font-weight: var(--fw-semibold);
-            color: var(--info);
-            border-radius: var(--r-sm);
-            transition: color var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease);
-        }
-        .link-btn:hover { text-decoration: underline; opacity: 0.85; }
-        .link-btn.danger { color: var(--danger); }
-        .link-btn.warn { color: var(--warn); }
-
-        /* 分页 */
-        .pagination {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: var(--sp-2);
-            padding: var(--sp-3) var(--sp-4);
-            border-top: 1px solid var(--border-subtle);
-            font-size: var(--fs-13);
-            color: var(--text-tertiary);
-        }
-        .page-btn {
-            height: 30px;
-            padding: 0 var(--sp-3);
-            font-size: var(--fs-13);
-            font-weight: var(--fw-medium);
-            color: var(--text);
-            background: var(--surface-raised);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--r-sm);
-            transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
-        }
-        .page-btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--text); }
-        .page-btn:disabled { color: var(--text-disabled); border-color: var(--border); }
-
-        /* 空状态 */
-        .empty {
-            padding: var(--sp-10) var(--sp-4);
-            text-align: center;
-            font-size: var(--fs-13);
-            color: var(--text-tertiary);
-        }
-        .empty::before {
-            content: '';
-            display: block;
-            width: 28px;
-            height: 28px;
-            margin: 0 auto var(--sp-3);
-            border: 1px dashed var(--border-strong);
-            border-radius: var(--r-sm);
-        }
-
-        .mono {
-            font-family: var(--font-mono);
-            font-size: var(--fs-12);
-            color: var(--text-tertiary);
-            word-break: break-all;
-        }
-        /* 时间列不折行：formatDate 输出 "YYYY-MM-DD HH:mm" */
-        .t-nowrap { white-space: nowrap; }
-
-        /* ===== 弹窗 ===== */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: var(--z-modal);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: var(--sp-5);
-            background: rgba(0, 0, 0, 0.48);
-        }
-        .modal-overlay.show { display: flex; animation: fade-in var(--dur-2) var(--ease-out); }
-        .modal {
-            width: 100%;
-            max-width: 760px;
-            max-height: 86vh;
-            overflow-y: auto;
-            padding: var(--sp-6);
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-lg);
-            box-shadow: var(--sh-3);
-            animation: rise var(--dur-2) var(--ease-out);
-        }
-        .modal-title {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--sp-4);
-            margin-bottom: var(--sp-5);
-            font-size: var(--fs-16);
-            line-height: var(--lh-16);
-            font-weight: var(--fw-semibold);
-        }
-        .modal-close {
-            width: 28px;
-            height: 28px;
-            border-radius: var(--r-sm);
-            font-size: var(--fs-20);
-            line-height: 1;
-            color: var(--text-tertiary);
-        }
-        .modal-close:hover { color: var(--text); background: var(--surface-hover); }
-
-        .detail-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: var(--sp-3) var(--sp-5);
-            margin-bottom: var(--sp-5);
-        }
-        .detail-item .k {
-            font-size: var(--fs-12);
-            line-height: var(--lh-12);
-            color: var(--text-tertiary);
-            margin-bottom: 2px;
-        }
-        .detail-item .v {
-            font-size: var(--fs-14);
-            line-height: var(--lh-14);
-            font-weight: var(--fw-medium);
-            word-break: break-all;
-        }
-        .detail-section { margin-bottom: var(--sp-5); }
-        .detail-section h3 {
-            margin-bottom: var(--sp-2);
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-            font-weight: var(--fw-semibold);
-            color: var(--text-secondary);
-        }
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: var(--sp-2);
-            padding-top: var(--sp-4);
-            border-top: 1px solid var(--border-subtle);
-        }
-        .btn-cancel, .btn-danger {
-            height: 36px;
-            padding: 0 var(--sp-5);
-            font-size: var(--fs-13);
-            font-weight: var(--fw-semibold);
-            border-radius: var(--r-full);
-            transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
-        }
-        .btn-cancel {
-            color: var(--text);
-            background: var(--surface-raised);
-            border: 1px solid var(--border-strong);
-        }
-        .btn-cancel:hover { background: var(--surface-hover); border-color: var(--text); }
-        .btn-danger {
-            color: var(--text-inverse);
-            background: var(--danger);
-            border: 1px solid transparent;
-        }
-        .btn-danger:hover { background: var(--danger-hover); }
-
-        /* 二次确认弹窗（危险操作） */
-        #confirm-modal .modal { max-width: 420px; }
-        .confirm-body {
-            font-size: var(--fs-14);
-            line-height: var(--lh-14);
-            color: var(--text-secondary);
-        }
-        .confirm-title-row { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-        .confirm-title-row h3 {
-            font-size: var(--fs-16);
-            line-height: var(--lh-16);
-            font-weight: var(--fw-semibold);
-            color: var(--text);
-        }
-        .confirm-mark {
-            width: 6px;
-            height: 18px;
-            border-radius: var(--r-full);
-            background: var(--danger);
-        }
-
-        /* ===== Toast ===== */
-        #toast {
-            position: fixed;
-            right: var(--sp-5);
-            bottom: var(--sp-5);
-            z-index: var(--z-toast);
-            max-width: 340px;
-            padding: var(--sp-3) var(--sp-4);
-            font-size: var(--fs-13);
-            line-height: var(--lh-13);
-            color: var(--bg);
-            background: var(--text);
-            border-radius: var(--r-md);
-            box-shadow: var(--sh-2);
-            opacity: 0;
-            transform: translateY(8px);
-            pointer-events: none;
-            transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
-        }
-        #toast.show { opacity: 1; transform: translateY(0); }
-
-        .spinner {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            margin-right: var(--sp-2);
-            border: 2px solid currentColor;
-            border-top-color: transparent;
-            border-radius: 50%;
-            vertical-align: -1px;
-            animation: spin 0.6s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-        /* ===== 响应式 ===== */
-        @media (max-width: 768px) {
-            .shell { grid-template-columns: minmax(0, 1fr); }
-            .sidebar {
-                position: static;
-                height: auto;
-                padding: var(--sp-3) var(--sp-4) 0;
-                border-right: 0;
-                border-bottom: 1px solid var(--border);
-            }
-            .side-brand { display: none; }
-            .nav-group-label { display: none; }
-            .side-nav {
-                display: flex;
-                gap: var(--sp-1);
-                overflow-x: auto;
-                padding-bottom: var(--sp-2);
-                scrollbar-width: none;
-            }
-            .side-nav::-webkit-scrollbar { display: none; }
-            .tab, .nav-link {
-                flex: 0 0 auto;
-                height: 32px;
-                margin-bottom: 0;
-                padding: 0 var(--sp-3);
-                white-space: nowrap;
-            }
-            .tab.active { box-shadow: inset 0 -2px 0 var(--primary); }
-            .content { padding: var(--sp-4) var(--sp-4) var(--sp-9); }
-            .navbar { padding: 0 var(--sp-4); }
-            .navbar-user { max-width: 150px; }
-            #toast { left: var(--sp-4); right: var(--sp-4); max-width: none; }
-        }
-
-        @media (max-width: 480px) {
-            .login-card { padding: var(--sp-6) var(--sp-5); border-radius: var(--r-md); }
-            .login-logo { height: 24px; }
-            .login-card h1 { font-size: var(--fs-20); line-height: var(--lh-20); }
-            .stats-grid { grid-template-columns: 1fr; }
-            .stat-card { padding: var(--sp-3) var(--sp-4); }
-            .stat-card .value { font-size: var(--fs-24); line-height: var(--lh-24); }
-            .toolbar input { flex: 1 1 100%; max-width: none; }
-            .toolbar select, .toolbar .btn-sm { flex: 1 1 auto; }
-            .content { padding: var(--sp-3) var(--sp-3) var(--sp-8); }
-            .modal { padding: var(--sp-4); border-radius: var(--r-md); }
-            .modal-actions { flex-direction: column-reverse; }
-            .modal-actions .btn-cancel, .modal-actions .btn-danger { width: 100%; }
-            .pagination { justify-content: space-between; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理员后台 - Azapp</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+<style>  body { background: var(--surface); }
+  #login-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--sp-5); }
+  .auth-card { max-width: 400px; box-shadow: var(--sh-1); }
+  .btn-login { min-height: 44px; margin-top: var(--sp-2); }
+  .captcha-answer { margin-top: var(--sp-2); }
+  #admin-view { display: none; min-height: 100vh; }
+  .badge-admin { height: auto; padding: 2px 8px; border: 1px solid var(--primary-tint-strong); letter-spacing: .06em; }
+  .nav-brand-wide { gap: var(--sp-3); }
+  .nav-brand-link { display: flex; align-items: center; }
+  .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: start; }
+  .sidebar { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); overflow-y: auto; padding: var(--sp-5) var(--sp-3) var(--sp-5) var(--sp-5); border-right: 1px solid var(--border); }
+  .side-brand { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2) var(--sp-5); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: var(--tracking-tight); }
+  .side-brand img { width: 22px; height: 22px; }
+  .nav-group-label { padding: var(--sp-2); color: var(--text-tertiary); font-size: var(--fs-12); line-height: var(--lh-12); font-weight: var(--fw-semibold); }
+  .side-nav .tab, .side-nav .nav-link { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; margin-bottom: 2px; padding: 0 var(--sp-3); border-radius: var(--r-sm); color: var(--text-secondary); font-size: var(--fs-14); font-weight: var(--fw-medium); white-space: nowrap; }
+  .side-nav .tab:hover, .side-nav .nav-link:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
+  .side-nav .tab.active { background: var(--primary-tint); color: var(--text); font-weight: var(--fw-semibold); box-shadow: inset 2px 0 0 var(--primary); }
+  .content { min-width: 0; max-width: 1320px; padding: var(--sp-6) var(--sp-6) var(--sp-10); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .panel-head { margin-bottom: var(--sp-5); }
+  .panel-head h2 { font-size: var(--fs-20); line-height: var(--lh-20); }
+  .panel-head p { margin-top: var(--sp-1); color: var(--text-secondary); font-size: var(--fs-13); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-5); }
+  .stat-card { padding: var(--sp-4) var(--sp-5); background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--r-md); }
+  .stat-card .label { margin-bottom: var(--sp-2); color: var(--text-tertiary); font-size: var(--fs-12); line-height: var(--lh-12); }
+  .stat-card .value { font-size: var(--fs-32); line-height: var(--lh-32); font-weight: var(--fw-bold); letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums; }
+  .note-card { padding: var(--sp-4) var(--sp-5); background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--r-md); }
+  .note-card h4 { margin-bottom: var(--sp-2); font-size: var(--fs-13); line-height: var(--lh-13); }
+  .note-card ul { display: grid; gap: var(--sp-1); }
+  .note-card li { position: relative; padding-left: var(--sp-3); color: var(--text-secondary); font-size: var(--fs-13); line-height: var(--lh-13); }
+  .note-card li::before { content: ''; position: absolute; left: 0; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--border-strong); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+  .toolbar .input { flex: 1 1 240px; min-width: 160px; max-width: 320px; }
+  .toolbar .input-narrow { flex: 0 1 160px; max-width: 160px; }
+  .toolbar .input-select { flex: 0 1 140px; }
+  .toolbar .input-select-wide { flex: 0 1 200px; }
+  .toolbar .btn { flex: none; }
+  .user-cell { display: flex; align-items: center; gap: var(--sp-3); }
+  .user-cell .nickname { font-weight: var(--fw-semibold); line-height: var(--lh-14); }
+  .user-cell .account { margin-top: 1px; color: var(--text-tertiary); font-size: var(--fs-12); line-height: var(--lh-12); }
+  .table-wrap .pagination { border-top: 1px solid var(--border-subtle); }
+  .confirm-title-row { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+  .confirm-title-row h3 { font-size: var(--fs-16); line-height: var(--lh-16); }
+  .confirm-mark { width: 6px; height: 18px; border-radius: var(--r-full); background: var(--danger); }
+  .confirm-body { color: var(--text-secondary); font-size: var(--fs-14); line-height: var(--lh-14); }
+  #confirm-modal .modal { max-width: 420px; }
+  @media (max-width: 768px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { position: static; height: auto; padding: var(--sp-3) var(--sp-4) 0; border-right: 0; border-bottom: 1px solid var(--border); }
+    .side-brand, .nav-group-label { display: none; }
+    .side-nav { display: flex; gap: var(--sp-1); overflow-x: auto; padding-bottom: var(--sp-2); scrollbar-width: none; }
+    .side-nav::-webkit-scrollbar { display: none; }
+    .side-nav .tab, .side-nav .nav-link { flex: 0 0 auto; min-height: 36px; margin-bottom: 0; }
+    .side-nav .tab.active { box-shadow: inset 0 -2px 0 var(--primary); }
+    .content { padding: var(--sp-4) var(--sp-4) var(--sp-9); }
+  }
+  @media (max-width: 480px) {
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat-card { padding: var(--sp-3) var(--sp-4); }
+    .stat-card .value { font-size: var(--fs-20); line-height: var(--lh-20); }
+    .toolbar .input, .toolbar .input-narrow { flex: 1 1 100%; max-width: none; }
+    .toolbar .input-select, .toolbar .input-select-wide { flex: 1 1 auto; max-width: none; }
+    .toolbar .btn { flex: 1 1 auto; }
+    .content { padding: var(--sp-3) var(--sp-3) var(--sp-8); }
+  }</style>
 </head>
 <body>
-
-    <!-- 登录视图 -->
-    <div id="login-view">
-        <div class="login-card">
-            <picture>
-                <source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)">
-                <img class="login-logo" src="icon.svg" alt="Azapp Logo" width="103" height="30">
-            </picture>
-            <h1>管理员后台</h1>
-            <p class="login-sub">请使用管理员账号登录</p>
-
-            <div id="login-message" class="message"></div>
-
-            <form id="login-form" autocomplete="off">
-                <div class="form-group">
-                    <label for="account">账号 / 邮箱</label>
-                    <input type="text" id="account" placeholder="请输入管理员账号" autocomplete="username">
-                </div>
-                <div class="form-group">
-                    <label for="password">密码</label>
-                    <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
-                </div>
-                <div class="form-group">
-                    <label for="captcha-answer">图形验证码</label>
-                    <div class="captcha-row">
-                        <div class="captcha-box">
-                            <span class="q" id="captcha-q">加载中...</span>
-                            <button type="button" id="captcha-refresh" title="刷新验证码">↻</button>
-                        </div>
-                        <input type="number" id="captcha-answer" placeholder="答案" inputmode="numeric">
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary" id="login-btn">登录</button>
-            </form>
-
-            <p class="login-foot">仅限授权管理员访问，本页所有操作都会记入操作日志。</p>
+<div id="login-view">
+  <div class="auth-card">
+    <picture>
+      <source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)">
+      <img class="auth-logo" src="icon.svg" alt="Azapp Logo" width="103" height="30">
+    </picture>
+    <h1>管理员后台</h1>
+    <p class="auth-sub">请使用管理员账号登录</p>
+    <div id="login-message" class="message" role="alert" aria-live="assertive"></div>
+    <form id="login-form" autocomplete="off">
+      <div class="field"><label for="account">账号 / 邮箱</label>
+        <input class="input" type="text" id="account" placeholder="请输入管理员账号" autocomplete="username"></div>
+      <div class="field"><label for="password">密码</label>
+        <input class="input" type="password" id="password" placeholder="请输入密码" autocomplete="current-password"></div>
+      <div class="field">
+        <label for="captcha-answer">图形验证码</label>
+        <div class="captcha"><span class="captcha-q" id="captcha-q">加载中...</span>
+          <button type="button" class="btn-icon" id="captcha-refresh" title="刷新验证码" aria-label="刷新验证码">↻</button></div>
+        <div class="captcha-answer">
+          <input class="input" type="number" id="captcha-answer" placeholder="请输入验证码答案" inputmode="numeric" aria-describedby="captcha-hint">
+          <p class="field-hint" id="captcha-hint">请计算上方算式并填写结果。</p>
         </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-login" id="login-btn">登录</button>
+    </form>
+    <p class="auth-foot">仅限授权管理员访问，本页所有操作都会记入操作日志。</p>
+  </div>
+</div>
+<div id="admin-view">
+  <nav class="nav" aria-label="后台导航">
+    <div class="nav-brand nav-brand-wide">
+      <a href="index.html" title="返回个人中心" class="nav-brand-link">
+        <picture><source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)"><img src="icon.svg" alt="Azapp" width="82" height="24"></picture>
+      </a>
+      <span class="badge primary badge-admin">ADMIN</span>
     </div>
-
-    <!-- 后台主视图 -->
-    <div id="admin-view">
-        <nav class="navbar">
-            <div class="navbar-brand">
-                <a href="index.html" title="返回个人中心"><picture><source srcset="icon-dark.svg" media="(prefers-color-scheme: dark)"><img src="icon.svg" alt="Azapp" width="82" height="24"></picture></a>
-                <span class="badge">ADMIN</span>
-            </div>
-            <div class="navbar-actions">
-                <span class="navbar-user" id="navbar-user"></span>
-                <button class="logout-btn" id="logout-btn">退出登录</button>
-            </div>
-        </nav>
-
-        <div class="shell">
-            <aside class="sidebar">
-                <div class="side-brand">
-                    <img src="mark.svg" alt="">
-                    <span class="side-brand-name">Azapp</span>
-                </div>
-
-                <nav class="side-nav">
-                    <div class="nav-group-label">概览</div>
-                    <div class="tab active" data-tab="overview">概览</div>
-
-                    <div class="nav-group-label">管理</div>
-                    <div class="tab" data-tab="users">用户管理</div>
-                    <div class="tab" data-tab="sessions">会话管理</div>
-                    <div class="tab" data-tab="logs">操作日志</div>
-
-                    <div class="nav-group-label">关联</div>
-                    <a class="nav-link" href="apps.html">应用管理</a>
-                    <a class="nav-link" href="api-docs.html">接口文档</a>
-                </nav>
-            </aside>
-
-            <main class="content">
-                <!-- 概览 -->
-                <div class="panel active" id="panel-overview">
-                    <div class="panel-head">
-                        <h2>概览</h2>
-                        <p>实时统计来自 /api/admin/stats，进入页面时自动刷新。</p>
-                    </div>
-
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="label">用户总数</div>
-                            <div class="value" id="stat-users">-</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="label">今日注册</div>
-                            <div class="value" id="stat-today">-</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="label">活跃会话</div>
-                            <div class="value" id="stat-sessions">-</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="label">操作日志</div>
-                            <div class="value" id="stat-logs">-</div>
-                        </div>
-                    </div>
-
-                    <div class="note-card">
-                        <h4>操作须知</h4>
-                        <ul>
-                            <li>封禁、重置密码、吊销会话、删除用户均为高风险操作，确认后立即生效。</li>
-                            <li>删除用户会同时清除该用户的所有会话与关联数据，且不可恢复。</li>
-                            <li>管理员账号无法封禁或删除自己，接口会直接拒绝。</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- 用户管理 -->
-                <div class="panel" id="panel-users">
-                    <div class="panel-head">
-                        <h2>用户管理</h2>
-                        <p>按账号、邮箱、昵称、手机号搜索，支持状态筛选。</p>
-                    </div>
-                    <div class="toolbar">
-                        <input type="text" id="user-keyword" placeholder="搜索账号 / 邮箱 / 昵称 / 手机号" value="">
-                        <select id="user-status">
-                            <option value="">全部状态</option>
-                            <option value="1">正常</option>
-                            <option value="0">已封禁</option>
-                        </select>
-                        <button class="btn-sm" id="user-search-btn">搜索</button>
-                    </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>用户</th>
-                                    <th>ID</th>
-                                    <th>邮箱</th>
-                                    <th>状态</th>
-                                    <th>注册时间</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody id="user-tbody"></tbody>
-                        </table>
-                        <div class="pagination" id="user-pagination" style="display:none;"></div>
-                    </div>
-                </div>
-
-                <!-- 会话管理 -->
-                <div class="panel" id="panel-sessions">
-                    <div class="panel-head">
-                        <h2>会话管理</h2>
-                        <p>列出当前有效会话，吊销后该设备需要重新登录。</p>
-                    </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>用户</th>
-                                    <th>设备</th>
-                                    <th>IP</th>
-                                    <th>站点</th>
-                                    <th>创建时间</th>
-                                    <th>过期时间</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody id="session-tbody"></tbody>
-                        </table>
-                        <div class="pagination" id="session-pagination" style="display:none;"></div>
-                    </div>
-                </div>
-
-                <!-- 操作日志 -->
-                <div class="panel" id="panel-logs">
-                    <div class="panel-head">
-                        <h2>操作日志</h2>
-                        <p>按用户 ID 与操作类型筛选，倒序展示。</p>
-                    </div>
-                    <div class="toolbar">
-                        <input type="number" id="log-user-id" placeholder="按用户ID筛选" min="1" style="max-width:160px;">
-                        <select id="log-action">
-                            <option value="">全部操作</option>
-                        </select>
-                        <button class="btn-sm" id="log-search-btn">筛选</button>
-                    </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>时间</th>
-                                    <th>用户</th>
-                                    <th>操作</th>
-                                    <th>IP</th>
-                                    <th>站点</th>
-                                    <th>详情</th>
-                                </tr>
-                            </thead>
-                            <tbody id="log-tbody"></tbody>
-                        </table>
-                        <div class="pagination" id="log-pagination" style="display:none;"></div>
-                    </div>
-                </div>
-            </main>
+    <div class="nav-actions">
+      <span class="nav-user" id="navbar-user"></span>
+      <button class="btn-outline" id="logout-btn" type="button">退出登录</button>
+    </div>
+  </nav>
+  <div class="shell">
+    <aside class="sidebar" aria-label="后台导航">
+      <div class="side-brand"><img src="mark.svg" alt=""><span>Azapp</span></div>
+      <nav class="side-nav">
+        <div class="nav-group-label">概览</div>
+        <button class="tab active" data-tab="overview" type="button">概览</button>
+        <div class="nav-group-label">管理</div>
+        <button class="tab" data-tab="users" type="button">用户管理</button>
+        <button class="tab" data-tab="sessions" type="button">会话管理</button>
+        <button class="tab" data-tab="logs" type="button">操作日志</button>
+        <div class="nav-group-label">关联</div>
+        <a class="nav-link" href="apps.html">应用管理</a>
+        <a class="nav-link" href="api-docs.html">接口文档</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <div class="panel active" id="panel-overview">
+        <div class="panel-head"><h2>概览</h2><p>实时统计来自 /api/admin/stats，进入页面时自动刷新。</p></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">用户总数</div><div class="value" id="stat-users">-</div></div>
+          <div class="stat-card"><div class="label">今日注册</div><div class="value" id="stat-today">-</div></div>
+          <div class="stat-card"><div class="label">活跃会话</div><div class="value" id="stat-sessions">-</div></div>
+          <div class="stat-card"><div class="label">操作日志</div><div class="value" id="stat-logs">-</div></div>
         </div>
-    </div>
-
-    <!-- 用户详情弹窗 -->
-    <div class="modal-overlay" id="user-modal">
-        <div class="modal">
-            <div class="modal-title">
-                用户详情
-                <button class="modal-close" id="user-modal-close">×</button>
-            </div>
-            <div class="detail-grid" id="user-detail-grid"></div>
-            <div class="detail-section">
-                <h3>活跃会话 (<span id="detail-session-count">0</span>)</h3>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>设备</th><th>IP</th><th>站点</th><th>创建时间</th><th>操作</th></tr>
-                        </thead>
-                        <tbody id="detail-session-tbody"></tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="detail-section">
-                <h3>最近日志</h3>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>时间</th><th>操作</th><th>IP</th><th>详情</th></tr>
-                        </thead>
-                        <tbody id="detail-log-tbody"></tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="modal-actions">
-                <button class="btn-cancel" id="user-modal-cancel">关闭</button>
-            </div>
+        <div class="note-card">
+          <h4>操作须知</h4>
+          <ul>
+            <li>封禁、重置密码、吊销会话、删除用户均为高风险操作，确认后立即生效。</li>
+            <li>删除用户会同时清除该用户的所有会话与关联数据，且不可恢复。</li>
+            <li>管理员账号无法封禁或删除自己，接口会直接拒绝。</li>
+          </ul>
         </div>
-    </div>
-
-    <!-- 危险操作二次确认弹窗 -->
-    <div class="modal-overlay" id="confirm-modal">
-        <div class="modal">
-            <div class="confirm-title-row">
-                <span class="confirm-mark"></span>
-                <h3 id="confirm-title">确认操作</h3>
-            </div>
-            <p class="confirm-body" id="confirm-message"></p>
-            <div class="modal-actions">
-                <button class="btn-cancel" id="confirm-cancel">取消</button>
-                <button class="btn-danger" id="confirm-ok">确认</button>
-            </div>
+      </div>
+      <div class="panel" id="panel-users">
+        <div class="panel-head"><h2>用户管理</h2><p>按账号、邮箱、昵称、手机号搜索，支持状态筛选。</p></div>
+        <div class="toolbar">
+          <input class="input" type="search" id="user-keyword" placeholder="搜索账号 / 邮箱 / 昵称 / 手机号" aria-label="搜索用户">
+          <select class="input input-select" id="user-status" aria-label="按状态筛选">
+            <option value="">全部状态</option>
+            <option value="1">正常</option>
+            <option value="0">已封禁</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="user-search-btn" type="button">搜索</button>
         </div>
+        <div class="table-wrap"><table><caption class="sr-only">用户列表</caption>
+          <thead data-cols="用户,ID,邮箱,状态,注册时间,操作"></thead>
+          <tbody id="user-tbody"></tbody>
+        </table><div class="pagination" id="user-pagination"></div></div>
+      </div>
+      <div class="panel" id="panel-sessions">
+        <div class="panel-head"><h2>会话管理</h2><p>列出当前有效会话，吊销后该设备需要重新登录。</p></div>
+        <div class="table-wrap"><table><caption class="sr-only">会话列表</caption>
+          <thead data-cols="用户,设备,IP,站点,创建时间,过期时间,操作"></thead>
+          <tbody id="session-tbody"></tbody>
+        </table><div class="pagination" id="session-pagination"></div></div>
+      </div>
+      <div class="panel" id="panel-logs">
+        <div class="panel-head"><h2>操作日志</h2><p>按用户 ID 与操作类型筛选，倒序展示。</p></div>
+        <div class="toolbar">
+          <input class="input input-narrow" type="number" id="log-user-id" placeholder="按用户ID筛选" min="1" aria-label="按用户 ID 筛选">
+          <select class="input input-select-wide" id="log-action" aria-label="按操作类型筛选">
+            <option value="">全部操作</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="log-search-btn" type="button">筛选</button>
+        </div>
+        <div class="table-wrap"><table><caption class="sr-only">操作日志</caption>
+          <thead data-cols="时间,用户,操作,IP,站点,详情"></thead>
+          <tbody id="log-tbody"></tbody>
+        </table><div class="pagination" id="log-pagination"></div></div>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="modal-overlay" id="user-modal" aria-hidden="true">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+    <div class="modal-title" id="user-modal-title">
+      用户详情
+      <button class="modal-close" id="user-modal-close" type="button" aria-label="关闭">×</button>
     </div>
+    <div class="detail-grid" id="user-detail-grid"></div>
+    <div class="detail-section">
+      <h3>活跃会话 (<span id="detail-session-count">0</span>)</h3>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">该用户的活跃会话</caption>
+          <thead data-cols="设备,IP,站点,创建时间,操作"></thead>
+          <tbody id="detail-session-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h3>最近日志</h3>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">该用户最近的日志</caption>
+          <thead data-cols="时间,操作,IP,详情"></thead>
+          <tbody id="detail-log-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-secondary" id="user-modal-cancel" type="button">关闭</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="confirm-modal" aria-hidden="true">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-title-row"><span class="confirm-mark" aria-hidden="true"></span><h3 id="confirm-title">确认操作</h3></div>
+    <p class="confirm-body" id="confirm-message"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="confirm-cancel" type="button">取消</button>
+      <button class="btn btn-danger" id="confirm-ok" type="button">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/ui.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const toastEl = $('toast'), toastTimer = {};
+  const toast = (msg, type) => AzUI.toast(toastEl, msg, type, toastTimer);
+  const api = (url, options) => AzUI.apiFetch(url, options);
+  const send = (url, body, method = 'POST') => api(url, { method, body: body ? JSON.stringify(body) : undefined });
+  const row = (cols, text) => `<tr><td colspan="${cols}" class="empty">${AzUI.escapeHtml(text)}</td></tr>`;
 
-    <div id="toast" role="status" aria-live="polite"></div>
+  // ===== 登录态（login-view / admin-view 两屏互斥） =====
+  let currentUser = null;
+  async function loadCaptcha() {
+    try {
+      const res = await api('/api/auth/captcha');
+      $('captcha-q').textContent = res.data.question;
+      $('captcha-answer').value = '';
+      sessionStorage.setItem('captcha_id', res.data.captchaId);
+    } catch (e) { $('captcha-q').textContent = '加载失败，点击 ↻ 重试'; }
+  }
+  function showLogin() {
+    $('login-view').style.display = 'flex';
+    $('admin-view').style.display = 'none';
+    loadCaptcha();
+  }
+  function enterAdmin(user) {
+    currentUser = user;
+    $('login-view').style.display = 'none';
+    $('admin-view').style.display = 'block';
+    $('navbar-user').textContent = (user.nickname || '') + ' (' + user.account + ')';
+  }
+  function showAdmin(user) {
+    enterAdmin(user);
+    loadStats(); loadUsers(); loadSessions(); loadLogs();
+  }
+  async function checkAuth() {
+    try {
+      renderStats((await api('/api/admin/stats')).data);
+      enterAdmin((await api('/api/auth/profile')).data.user);
+      loadUsers(); loadSessions(); loadLogs();
+    } catch (e) {
+      loginMessage(e.status === 403 ? '当前账号没有管理员权限' : '', e.status === 403 ? 'error' : '');
+      showLogin();
+    }
+  }
+  function loginMessage(text, type) {
+    const el = $('login-message');
+    el.className = 'message' + (type ? ' ' + type : '');
+    el.textContent = text;
+  }
+  $('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('login-btn'), msg = $('login-message');
+    const account = $('account').value.trim(), password = $('password').value;
+    const captchaAnswer = $('captcha-answer').value.trim(), captchaId = sessionStorage.getItem('captcha_id');
+    msg.className = 'message error';
+    if (!account || !password) { msg.textContent = '请输入账号和密码'; return; }
+    if (!captchaId) { await loadCaptcha(); msg.textContent = '请重新输入验证码'; return; }
+    if (!captchaAnswer) { msg.textContent = '请输入图形验证码答案'; return; }
+    btn.disabled = true;
+    loginMessage('登录中...');
+    msg.innerHTML = '<span class="spinner"></span>登录中...';
+    try {
+      const res = await send('/api/auth/login', { account, password, captchaId, captchaAnswer });
+      try {
+        await api('/api/admin/stats');
+      } catch (err) {
+        if (err.status !== 403) throw err;
+        await api('/api/auth/logout', { method: 'POST' });
+        throw new Error('该账号不是管理员，无法登录后台');
+      }
+      loginMessage('');
+      showAdmin(res.data.user);
+    } catch (err) {
+      loginMessage(err.message || '登录失败,请重试', 'error');
+      loadCaptcha();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '登录';
+    }
+  });
+  $('captcha-refresh').addEventListener('click', loadCaptcha);
+  $('logout-btn').addEventListener('click', async () => {
+    try { await api('/api/auth/logout', { method: 'POST' }); } catch (e) { /* 忽略：本地状态照样清掉 */ }
+    sessionStorage.removeItem('captcha_id');
+    showLogin();
+  });
 
-    <script>
-        // ===== 工具函数 =====
-        function escapeHtml(s) {
-            if (s === null || s === undefined) return '';
-            return String(s).replace(/[&<>"']/g, c => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[c]));
-        }
+  // ===== 统计 =====
+  function renderStats(s) {
+    $('stat-users').textContent = s.totalUsers || 0;
+    $('stat-today').textContent = s.todayRegisters || 0;
+    $('stat-sessions').textContent = s.totalSessions || 0;
+    $('stat-logs').textContent = s.totalLogs || 0;
+  }
+  async function loadStats() {
+    try { renderStats((await api('/api/admin/stats')).data); } catch (e) { /* 保留上次的值 */ }
+  }
 
-        function formatDate(s) {
-            if (!s) return '-';
-            const d = new Date(s);
-            if (isNaN(d)) return '-';
-            const pad = n => String(n).padStart(2, '0');
-            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-        }
+  // ===== 面板页签 =====
+  AzUI.initTabs(document.querySelector('.side-nav'), {
+    dataKey: 'tab',
+    onChange: name => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+      if ($('admin-view').style.display === 'none') return;
+      if (name === 'users') loadUsers();
+      if (name === 'sessions') loadSessions();
+      if (name === 'logs') loadLogs();
+    }
+  });
 
-        function statusTag(status) {
-            return status === 1
-                ? '<span class="tag tag-green">正常</span>'
-                : '<span class="tag tag-red">已封禁</span>';
-        }
+  // ===== 分页（onclick="pagerGo(...)" 依赖全局函数名） =====
+  const pageLoaders = {};
+  function renderPagination(id, page, total, pageSize, loadFn) {
+    const el = $(id), totalPages = Math.max(1, Math.ceil(total / pageSize));
+    pageLoaders['pager_' + id] = loadFn;
+    el.style.display = totalPages > 1 ? 'flex' : 'none';
+    el.innerHTML = totalPages > 1 ? `<span>共 ${total} 条 · 第 ${page}/${totalPages} 页</span>
+      <button class="page-btn" type="button" ${page <= 1 ? 'disabled' : ''} onclick="pagerGo('${id}', ${page - 1})">上一页</button>
+      <button class="page-btn" type="button" ${page >= totalPages ? 'disabled' : ''} onclick="pagerGo('${id}', ${page + 1})">下一页</button>` : '';
+  }
+  function pagerGo(id, page) { const fn = pageLoaders['pager_' + id]; if (fn) fn(page); }
 
-        function roleTag(role) {
-            return role === 'admin'
-                ? '<span class="tag tag-blue">管理员</span>'
-                : '<span class="tag tag-gray">普通用户</span>';
-        }
+  // ===== 通用列表：加载/空/错误三态 + 分页 =====
+  async function loadList(cfg, page = 1) {
+    cfg.page = page;
+    const tbody = $(cfg.tbody);
+    tbody.innerHTML = row(cfg.cols, '加载中...');
+    try {
+      const res = await api(cfg.url(page)), list = res.data.list || [];
+      tbody.innerHTML = list.length ? list.map(cfg.row).join('') : row(cfg.cols, cfg.empty);
+      renderPagination(cfg.pagination, page, res.data.total, 20, p => loadList(cfg, p));
+    } catch (e) { tbody.innerHTML = row(cfg.cols, e.message); }
+  }
 
-        function avatarHtml(user) {
-            const initial = (user.nickname || user.account || '?').charAt(0).toUpperCase();
-            if (user.avatar_url) {
-                return `<div class="avatar"><img src="${escapeHtml(user.avatar_url)}" alt=""></div>`;
-            }
-            return `<div class="avatar">${escapeHtml(initial)}</div>`;
-        }
+  // ===== 用户管理 =====
+  const statusTag = s => s === 1 ? '<span class="badge success badge-dot">正常</span>' : '<span class="badge danger badge-dot">已封禁</span>';
+  const roleTag = r => r === 'admin' ? '<span class="badge info">管理员</span>' : '<span class="badge neutral">普通用户</span>';
+  const avatarHtml = u => u.avatar_url
+    ? `<span class="avatar"><img src="${AzUI.escapeHtml(u.avatar_url)}" alt=""></span>`
+    : `<span class="avatar" aria-hidden="true">${AzUI.escapeHtml(AzUI.initial(u.nickname || u.account))}</span>`;
+  const isLocked = u => u.locked_until && new Date(u.locked_until) > new Date();
 
-        async function api(url, options) {
-            const res = await fetch(url, {
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                ...options
-            });
-            let data;
-            try { data = await res.json(); } catch { data = {}; }
-            if (!res.ok) {
-                const err = new Error(data.message || '请求失败');
-                err.status = res.status;
-                throw err;
-            }
-            return data;
-        }
+  function userRow(u) {
+    const locked = isLocked(u);
+    const op = (fn, label, cls) => `<button class="link-btn ${cls || ''}" type="button" onclick="${fn}(${u.id})">${label}</button>`;
+    return `<tr>
+      <td><div class="user-cell">${avatarHtml(u)}<div>
+        <div class="nickname">${AzUI.escapeHtml(u.nickname || '-')} ${roleTag(u.role || 'user')}</div>
+        <div class="account">${AzUI.escapeHtml(u.account || '')}</div></div></div></td>
+      <td class="mono">${u.id}</td>
+      <td>${AzUI.escapeHtml(u.email || '-')}</td>
+      <td>${statusTag(u.status)} ${locked ? '<span class="badge warn badge-dot">锁定中</span>' : ''}</td>
+      <td class="nowrap">${AzUI.formatDateTime(u.created_at)}</td>
+      <td><div class="actions-cell">
+        ${op('openUserDetail', '详情')}${u.status === 1 ? op('banUser', '封禁', 'warn') : op('unbanUser', '解封')}
+        ${locked ? op('unlockUser', '解锁') : ''}${op('resetPassword', '重置密码', 'warn')}${op('deleteUser', '删除', 'danger')}
+      </div></td></tr>`;
+  }
+  const USERS = {
+    tbody: 'user-tbody', cols: 6, pagination: 'user-pagination', empty: '暂无用户', page: 1,
+    url: page => {
+      const p = new URLSearchParams({ page, pageSize: 20 });
+      const keyword = $('user-keyword').value.trim(), status = $('user-status').value;
+      if (keyword) p.set('keyword', keyword);
+      if (status !== '') p.set('status', status);
+      return '/api/admin/users?' + p.toString();
+    },
+    row: userRow
+  };
+  function loadUsers(page = 1) { return loadList(USERS, page); }
+  $('user-search-btn').addEventListener('click', () => loadUsers(1));
+  $('user-keyword').addEventListener('keydown', e => { if (e.key === 'Enter') loadUsers(1); });
+  $('user-status').addEventListener('change', () => loadUsers(1));
 
-        let toastTimer = null;
-        function toast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
-        }
+  async function userAction(id, path, body, done, method) {
+    try { await send('/api/admin/users/' + id + path, body, method); toast(done); loadUsers(USERS.page); }
+    catch (e) { toast(e.message, 'error'); }
+  }
+  async function banUser(id) {
+    if (await uiConfirm('封禁用户', '封禁后该用户将无法登录，可在列表中随时解封。', '确认封禁')) userAction(id, '/status', { status: 0 }, '用户已封禁', 'PUT');
+  }
+  function unbanUser(id) { userAction(id, '/status', { status: 1 }, '用户已解封', 'PUT'); }
+  function unlockUser(id) { userAction(id, '/unlock', null, '账户锁定已解除'); }
+  function resetPassword(id) {
+    const pw = prompt(`为用户 ID ${id} 设置新密码（至少8位，包含字母和数字）：`);
+    if (!pw) return;
+    if (pw.length < 8 || !/[a-zA-Z]/.test(pw) || !/[0-9]/.test(pw)) { toast('密码至少8位,且包含字母和数字', 'error'); return; }
+    userAction(id, '/reset-password', { newPassword: pw }, '密码已重置,该用户所有会话已失效');
+  }
+  async function deleteUser(id) {
+    if (!await uiConfirm('删除用户', '确定要删除该用户吗？此操作不可恢复。', '继续')) return;
+    if (!await uiConfirm('再次确认删除', '删除用户将同时清除其所有会话与数据，且无法找回。', '确认删除')) return;
+    userAction(id, '', null, '用户已删除', 'DELETE');
+  }
 
-        // 危险操作二次确认（替代原生 confirm，只改交互外壳，不动请求逻辑）
-        function uiConfirm(title, message, okText) {
-            return new Promise(resolve => {
-                const overlay = document.getElementById('confirm-modal');
-                const okBtn = document.getElementById('confirm-ok');
-                const cancelBtn = document.getElementById('confirm-cancel');
-                document.getElementById('confirm-title').textContent = title;
-                document.getElementById('confirm-message').textContent = message;
-                okBtn.textContent = okText || '确认';
-                overlay.classList.add('show');
-                okBtn.focus();
+  // ===== 用户详情弹窗 =====
+  let lastDetailId = null;
+  const detailItem = (k, v) => `<div class="detail-item"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const sessionRow = s => `<tr>
+    <td>${AzUI.escapeHtml((s.device_info || '-').slice(0, 60))}</td><td>${AzUI.escapeHtml(s.ip_address || '-')}</td>
+    <td>${AzUI.escapeHtml(s.site || '-')}</td><td class="nowrap">${AzUI.formatDateTime(s.created_at)}</td>
+    <td><button class="link-btn danger" type="button" onclick="revokeSession(${s.id})">吊销</button></td></tr>`;
+  const logRow = l => `<tr>
+    <td class="nowrap">${AzUI.formatDateTime(l.created_at)}</td><td><span class="badge neutral">${AzUI.escapeHtml(actionLabel(l))}</span></td>
+    <td>${AzUI.escapeHtml(l.ip_address || '-')}</td><td class="mono">${AzUI.escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td></tr>`;
+  async function openUserDetail(id) {
+    try {
+      const { user, sessions, logs } = (await api('/api/admin/users/' + id)).data;
+      lastDetailId = user.id;
+      $('user-detail-grid').innerHTML = [
+        detailItem('ID', `<span class="mono">${user.id}</span>`), detailItem('账号', AzUI.escapeHtml(user.account)),
+        detailItem('昵称', AzUI.escapeHtml(user.nickname || '-')), detailItem('邮箱', AzUI.escapeHtml(user.email || '-')),
+        detailItem('手机', AzUI.escapeHtml(user.phone || '-')), detailItem('角色', roleTag(user.role || 'user')),
+        detailItem('状态', statusTag(user.status) + (isLocked(user) ? ' <span class="badge warn badge-dot">锁定中</span>' : '')),
+        detailItem('失败次数', user.failed_login_count || 0), detailItem('注册时间', AzUI.formatDateTime(user.created_at)),
+        detailItem('最后更新', AzUI.formatDateTime(user.updated_at))
+      ].join('');
+      $('detail-session-count').textContent = sessions.length;
+      $('detail-session-tbody').innerHTML = sessions.map(sessionRow).join('') || row(5, '暂无活跃会话');
+      $('detail-log-tbody').innerHTML = logs.map(logRow).join('') || row(4, '暂无日志');
+      AzUI.openDialog($('user-modal'));
+    } catch (e) { toast(e.message, 'error'); }
+  }
+  const closeUserModal = () => AzUI.closeDialog($('user-modal'));
+  ['user-modal-close', 'user-modal-cancel'].forEach(id => $(id).addEventListener('click', closeUserModal));
+  $('user-modal').addEventListener('click', e => { if (e.target === $('user-modal')) closeUserModal(); });
+  AzUI.wireDialog($('user-modal'), closeUserModal);
 
-                function close(val) {
-                    overlay.classList.remove('show');
-                    okBtn.removeEventListener('click', onOk);
-                    cancelBtn.removeEventListener('click', onCancel);
-                    overlay.removeEventListener('click', onBackdrop);
-                    document.removeEventListener('keydown', onKey);
-                    resolve(val);
-                }
-                function onOk() { close(true); }
-                function onCancel() { close(false); }
-                function onBackdrop(e) { if (e.target === overlay) close(false); }
-                function onKey(e) { if (e.key === 'Escape') close(false); }
+  async function revokeSession(id) {
+    if (!await uiConfirm('吊销会话', '该设备会立即退出登录，需要重新登录。', '确认吊销')) return;
+    try {
+      await send('/api/admin/sessions/' + id + '/revoke');
+      toast('会话已吊销');
+      loadSessions();
+      if ($('user-modal').classList.contains('show') && lastDetailId !== null) openUserDetail(lastDetailId);
+    } catch (e) { toast(e.message, 'error'); }
+  }
 
-                okBtn.addEventListener('click', onOk);
-                cancelBtn.addEventListener('click', onCancel);
-                overlay.addEventListener('click', onBackdrop);
-                document.addEventListener('keydown', onKey);
-            });
-        }
+  // ===== 会话管理 =====
+  const SESSIONS = {
+    tbody: 'session-tbody', cols: 7, pagination: 'session-pagination', empty: '暂无会话',
+    url: page => '/api/admin/sessions?page=' + page + '&pageSize=20',
+    row: s => `<tr>
+      <td><div class="user-cell">${avatarHtml({ nickname: s.nickname, account: s.account })}<div>
+        <div class="nickname">${AzUI.escapeHtml(s.nickname || '-')}</div>
+        <div class="account">ID: ${s.user_id} · ${AzUI.escapeHtml(s.account || '')}</div></div></div></td>
+      <td class="mono">${AzUI.escapeHtml((s.device_info || '-').slice(0, 50))}</td>
+      <td>${AzUI.escapeHtml(s.ip_address || '-')}</td><td><span class="badge neutral">${AzUI.escapeHtml(s.site || '-')}</span></td>
+      <td class="nowrap">${AzUI.formatDateTime(s.created_at)}</td><td class="nowrap">${AzUI.formatDateTime(s.expires_at)}</td>
+      <td><button class="link-btn danger" type="button" onclick="revokeSession(${s.id})">吊销</button></td></tr>`
+  };
+  function loadSessions(page = 1) { return loadList(SESSIONS, page); }
 
-        // ===== 登录态与登录 =====
-        let currentUser = null;
+  // ===== 操作日志 =====
+  // 键必须与后端实际写入的 action 值一致（routes*/ 全部路由），否则筛选恒为空
+  const ACTION_LABELS = {
+    register: '注册',
+    register_email: '邮箱注册',
+    login: '登录',
+    login_email: '验证码登录',
+    login_failed: '登录失败',
+    login_blocked: '登录被拦截',
+    login_no_password: '无密码登录被拒',
+    login_with_code_failed: '验证码登录失败',
+    logout: '登出',
+    send_code: '发送验证码',
+    update_profile: '更新资料',
+    update_avatar: '更新头像',
+    change_password: '修改密码',
+    change_password_failed: '改密失败',
+    update_password: '修改密码',
+    oauth_approved: 'OAuth 授权同意',
+    oauth_denied: 'OAuth 授权拒绝',
+    oauth_client_create: '创建应用',
+    oauth_client_regenerate_secret: '重置密钥',
+    oauth_client_revoke: '吊销应用',
+    oauth_token_issued: '签发令牌',
+    oauth_token_revoke: '吊销令牌',
+    oauth_revoke_app: '撤销应用授权',
+    oauth_replay_attack: '检测到重放攻击',
+    admin_update_status: '管理员封禁/解封',
+    admin_unlock_user: '管理员解锁',
+    admin_reset_password: '管理员重置密码',
+    admin_delete_user: '管理员删除用户',
+    admin_revoke_session: '管理员吊销会话',
+    admin_revoke_user_sessions: '管理员吊销用户会话'
+  };
+  const actionLabel = log => ACTION_LABELS[log.action] || log.action_label || log.action || '-';
+  const LOGS = {
+    tbody: 'log-tbody', cols: 6, pagination: 'log-pagination', empty: '暂无日志',
+    url: page => {
+      const p = new URLSearchParams({ page, pageSize: 20 });
+      const userId = $('log-user-id').value.trim(), action = $('log-action').value;
+      if (userId) p.set('userId', userId);
+      if (action) p.set('action', action);
+      return '/api/admin/logs?' + p.toString();
+    },
+    row: l => `<tr>
+      <td class="nowrap">${AzUI.formatDateTime(l.created_at)}</td>
+      <td>${AzUI.escapeHtml(l.account || ('ID:' + (l.user_id ?? '-')))}</td>
+      <td><span class="badge neutral">${AzUI.escapeHtml(actionLabel(l))}</span></td>
+      <td>${AzUI.escapeHtml(l.ip_address || '-')}</td>
+      <td><span class="badge neutral">${AzUI.escapeHtml(l.site || '-')}</span></td>
+      <td class="mono">${AzUI.escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td></tr>`
+  };
+  function loadLogs(page = 1) { return loadList(LOGS, page); }
+  Object.keys(ACTION_LABELS).forEach(key => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = ACTION_LABELS[key];
+    $('log-action').appendChild(opt);
+  });
+  $('log-search-btn').addEventListener('click', () => loadLogs(1));
+  $('log-user-id').addEventListener('keydown', e => { if (e.key === 'Enter') loadLogs(1); });
 
-        async function loadCaptcha() {
-            try {
-                const res = await api('/api/auth/captcha');
-                document.getElementById('captcha-q').textContent = res.data.question;
-                document.getElementById('captcha-answer').value = '';
-                sessionStorage.setItem('captcha_id', res.data.captchaId);
-            } catch (e) {
-                document.getElementById('captcha-q').textContent = '加载失败';
-            }
-        }
+  // ===== 二次确认（替代原生 confirm，只改交互外壳，不动请求逻辑） =====
+  function uiConfirm(title, message, okText) {
+    return new Promise(resolve => {
+      const overlay = $('confirm-modal'), okBtn = $('confirm-ok'), cancelBtn = $('confirm-cancel');
+      $('confirm-title').textContent = title;
+      $('confirm-message').textContent = message;
+      okBtn.textContent = okText || '确认';
+      AzUI.openDialog(overlay, document.activeElement);
+      const close = val => {
+        AzUI.closeDialog(overlay);
+        okBtn.removeEventListener('click', onOk);
+        cancelBtn.removeEventListener('click', onCancel);
+        overlay.removeEventListener('click', onBackdrop);
+        overlay.removeEventListener('keydown', onKey);
+        resolve(val);
+      };
+      const onOk = () => close(true), onCancel = () => close(false);
+      const onBackdrop = e => { if (e.target === overlay) close(false); };
+      const onKey = e => {
+        if (e.key === 'Escape') { e.preventDefault(); close(false); }
+        else if (e.key === 'Tab') AzUI.trapFocus(overlay, e);
+      };
+      okBtn.addEventListener('click', onOk);
+      cancelBtn.addEventListener('click', onCancel);
+      overlay.addEventListener('click', onBackdrop);
+      overlay.addEventListener('keydown', onKey);
+    });
+  }
 
-        function showLogin() {
-            document.getElementById('login-view').style.display = 'flex';
-            document.getElementById('admin-view').style.display = 'none';
-            loadCaptcha();
-        }
-
-        function showAdmin(user) {
-            currentUser = user;
-            document.getElementById('login-view').style.display = 'none';
-            document.getElementById('admin-view').style.display = 'block';
-            document.getElementById('navbar-user').textContent = user.nickname + ' (' + user.account + ')';
-            loadStats();
-            loadUsers();
-            loadSessions();
-            loadLogs();
-        }
-
-        async function checkAuth() {
-            try {
-                const res = await api('/api/admin/stats');
-                // 有会话但无管理员权限时 stats 返回 403,会被上面的 throw 捕获
-                // 有管理员权限时直接渲染统计
-                renderStats(res.data);
-                // 同时获取当前用户信息
-                const profile = await api('/api/auth/profile');
-                currentUser = profile.data.user;
-                document.getElementById('navbar-user').textContent =
-                    (currentUser.nickname || '') + ' (' + currentUser.account + ')';
-                document.getElementById('login-view').style.display = 'none';
-                document.getElementById('admin-view').style.display = 'block';
-                loadUsers();
-                loadSessions();
-                loadLogs();
-                return true;
-            } catch (e) {
-                if (e.status === 401) {
-                    showLogin();
-                } else if (e.status === 403) {
-                    document.getElementById('login-message').className = 'message error show';
-                    document.getElementById('login-message').textContent = '当前账号没有管理员权限';
-                    showLogin();
-                } else {
-                    showLogin();
-                }
-                return false;
-            }
-        }
-
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('login-btn');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner"></span>登录中...';
-            try {
-                const account = document.getElementById('account').value.trim();
-                const password = document.getElementById('password').value;
-                const captchaId = sessionStorage.getItem('captcha_id');
-                const captchaAnswer = document.getElementById('captcha-answer').value;
-                // 若尚未获取 captchaId,先从服务器获取
-                if (!captchaId) {
-                    await loadCaptcha();
-                    throw new Error('请重新输入验证码');
-                }
-                const res = await api('/api/auth/login', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        account, password,
-                        captchaId,
-                        captchaAnswer: Number(captchaAnswer)
-                    })
-                });
-                // 登录成功后校验管理员身份
-                try {
-                    await api('/api/admin/stats');
-                } catch (err) {
-                    if (err.status === 403) {
-                        await api('/api/auth/logout', { method: 'POST' });
-                        throw new Error('该账号不是管理员,无法登录后台');
-                    }
-                    throw err;
-                }
-                showAdmin(res.data.user);
-            } catch (err) {
-                const msgEl = document.getElementById('login-message');
-                msgEl.className = 'message error show';
-                msgEl.textContent = err.message || '登录失败,请重试';
-                loadCaptcha();
-            } finally {
-                btn.disabled = false;
-                btn.textContent = '登录';
-            }
-        });
-
-        document.getElementById('captcha-refresh').addEventListener('click', loadCaptcha);
-        document.getElementById('logout-btn').addEventListener('click', async () => {
-            try { await api('/api/auth/logout', { method: 'POST' }); } catch (e) {}
-            sessionStorage.removeItem('captcha_id');
-            showLogin();
-        });
-
-        // ===== 统计 =====
-        function renderStats(stats) {
-            document.getElementById('stat-users').textContent = stats.totalUsers || 0;
-            document.getElementById('stat-today').textContent = stats.todayRegisters || 0;
-            document.getElementById('stat-sessions').textContent = stats.totalSessions || 0;
-            document.getElementById('stat-logs').textContent = stats.totalLogs || 0;
-        }
-
-        async function loadStats() {
-            try {
-                const res = await api('/api/admin/stats');
-                renderStats(res.data);
-            } catch (e) {}
-        }
-
-        // ===== 页签切换 =====
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                const name = tab.dataset.tab;
-                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-                document.getElementById('panel-' + name).classList.add('active');
-                if (name === 'users') loadUsers();
-                if (name === 'sessions') loadSessions();
-                if (name === 'logs') loadLogs();
-            });
-        });
-
-        // ===== 用户管理 =====
-        let userPage = 1;
-        let userTotal = 0;
-
-        async function loadUsers(page = 1) {
-            userPage = page;
-            const keyword = document.getElementById('user-keyword').value.trim();
-            const status = document.getElementById('user-status').value;
-            const tbody = document.getElementById('user-tbody');
-            tbody.innerHTML = '<tr><td colspan="6" class="empty">加载中...</td></tr>';
-            try {
-                const params = new URLSearchParams({ page, pageSize: 20 });
-                if (keyword) params.set('keyword', keyword);
-                if (status !== '') params.set('status', status);
-                const res = await api('/api/admin/users?' + params.toString());
-                userTotal = res.data.total;
-                renderUserRows(tbody, res.data.list);
-                renderPagination('user-pagination', page, res.data.total, 20, loadUsers);
-            } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="6" class="empty">${escapeHtml(e.message)}</td></tr>`;
-            }
-        }
-
-        function renderUserRows(tbody, users) {
-            if (!users || users.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无用户</td></tr>';
-                return;
-            }
-            tbody.innerHTML = users.map(u => {
-                const locked = u.locked_until && new Date(u.locked_until) > new Date();
-                let lockTag = locked ? '<span class="tag tag-orange">锁定中</span>' : '';
-                return `<tr>
-                    <td>
-                        <div class="user-cell">
-                            ${avatarHtml(u)}
-                            <div>
-                                <div class="nickname">${escapeHtml(u.nickname || '-')} ${roleTag(u.role || 'user')}</div>
-                                <div class="account">${escapeHtml(u.account || '')}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="mono">${u.id}</td>
-                    <td>${escapeHtml(u.email || '-')}</td>
-                    <td>${statusTag(u.status)} ${lockTag}</td>
-                    <td>${formatDate(u.created_at)}</td>
-                    <td>
-                        <div class="actions-cell">
-                            <button class="link-btn" onclick="openUserDetail(${u.id})">详情</button>
-                            ${u.status === 1
-                                ? `<button class="link-btn warn" onclick="banUser(${u.id})">封禁</button>`
-                                : `<button class="link-btn" onclick="unbanUser(${u.id})">解封</button>`}
-                            ${locked ? `<button class="link-btn" onclick="unlockUser(${u.id})">解锁</button>` : ''}
-                            <button class="link-btn warn" onclick="resetPassword(${u.id})">重置密码</button>
-                            <button class="link-btn danger" onclick="deleteUser(${u.id})">删除</button>
-                        </div>
-                    </td>
-                </tr>`;
-            }).join('');
-        }
-
-        document.getElementById('user-search-btn').addEventListener('click', () => loadUsers(1));
-        document.getElementById('user-keyword').addEventListener('keydown', e => {
-            if (e.key === 'Enter') loadUsers(1);
-        });
-        document.getElementById('user-status').addEventListener('change', () => loadUsers(1));
-
-        async function banUser(id) {
-            if (!await uiConfirm('封禁用户', '封禁后该用户将无法登录，可在列表中随时解封。', '确认封禁')) return;
-            try {
-                await api('/api/admin/users/' + id + '/status', {
-                    method: 'PUT',
-                    body: JSON.stringify({ status: 0 })
-                });
-                toast('用户已封禁');
-                loadUsers(userPage);
-            } catch (e) { toast(e.message); }
-        }
-
-        async function unbanUser(id) {
-            try {
-                await api('/api/admin/users/' + id + '/status', {
-                    method: 'PUT',
-                    body: JSON.stringify({ status: 1 })
-                });
-                toast('用户已解封');
-                loadUsers(userPage);
-            } catch (e) { toast(e.message); }
-        }
-
-        async function unlockUser(id) {
-            try {
-                await api('/api/admin/users/' + id + '/unlock', { method: 'POST' });
-                toast('账户锁定已解除');
-                loadUsers(userPage);
-            } catch (e) { toast(e.message); }
-        }
-
-        async function resetPassword(id) {
-            const newPassword = prompt('请输入新密码(至少8位,包含字母和数字):');
-            if (!newPassword) return;
-            if (newPassword.length < 8 || !/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
-                toast('密码至少8位,且包含字母和数字');
-                return;
-            }
-            try {
-                await api('/api/admin/users/' + id + '/reset-password', {
-                    method: 'POST',
-                    body: JSON.stringify({ newPassword })
-                });
-                toast('密码已重置,该用户所有会话已失效');
-            } catch (e) { toast(e.message); }
-        }
-
-        async function deleteUser(id) {
-            if (!await uiConfirm('删除用户', '确定要删除该用户吗？此操作不可恢复。', '继续')) return;
-            if (!await uiConfirm('再次确认删除', '删除用户将同时清除其所有会话与数据，且无法找回。', '确认删除')) return;
-            try {
-                await api('/api/admin/users/' + id, { method: 'DELETE' });
-                toast('用户已删除');
-                loadUsers(userPage);
-            } catch (e) { toast(e.message); }
-        }
-
-        // ===== 用户详情弹窗 =====
-        async function openUserDetail(id) {
-            try {
-                const res = await api('/api/admin/users/' + id);
-                const { user, sessions, logs } = res.data;
-                const locked = user.locked_until && new Date(user.locked_until) > new Date();
-                document.getElementById('user-detail-grid').innerHTML = `
-                    <div class="detail-item"><div class="k">ID</div><div class="v mono">${user.id}</div></div>
-                    <div class="detail-item"><div class="k">账号</div><div class="v">${escapeHtml(user.account)}</div></div>
-                    <div class="detail-item"><div class="k">昵称</div><div class="v">${escapeHtml(user.nickname || '-')}</div></div>
-                    <div class="detail-item"><div class="k">邮箱</div><div class="v">${escapeHtml(user.email || '-')}</div></div>
-                    <div class="detail-item"><div class="k">手机</div><div class="v">${escapeHtml(user.phone || '-')}</div></div>
-                    <div class="detail-item"><div class="k">角色</div><div class="v">${roleTag(user.role || 'user')}</div></div>
-                    <div class="detail-item"><div class="k">状态</div><div class="v">${statusTag(user.status)} ${locked ? '<span class="tag tag-orange">锁定中</span>' : ''}</div></div>
-                    <div class="detail-item"><div class="k">失败次数</div><div class="v">${user.failed_login_count || 0}</div></div>
-                    <div class="detail-item"><div class="k">注册时间</div><div class="v">${formatDate(user.created_at)}</div></div>
-                    <div class="detail-item"><div class="k">最后更新</div><div class="v">${formatDate(user.updated_at)}</div></div>
-                `;
-                document.getElementById('detail-session-count').textContent = sessions.length;
-                const sessionTbody = document.getElementById('detail-session-tbody');
-                sessionTbody.innerHTML = sessions.length === 0
-                    ? '<tr><td colspan="5" class="empty">暂无活跃会话</td></tr>'
-                    : sessions.map(s => `<tr>
-                        <td>${escapeHtml((s.device_info || '-').slice(0, 60))}</td>
-                        <td>${escapeHtml(s.ip_address || '-')}</td>
-                        <td>${escapeHtml(s.site || '-')}</td>
-                        <td>${formatDate(s.created_at)}</td>
-                        <td><button class="link-btn danger" onclick="revokeSession(${s.id})">吊销</button></td>
-                    </tr>`).join('');
-                const logTbody = document.getElementById('detail-log-tbody');
-                logTbody.innerHTML = logs.length === 0
-                    ? '<tr><td colspan="4" class="empty">暂无日志</td></tr>'
-                    : logs.map(l => `<tr>
-                        <td class="t-nowrap">${formatDate(l.created_at)}</td>
-                        <td><span class="tag tag-gray">${escapeHtml(actionLabel(l))}</span></td>
-                        <td>${escapeHtml(l.ip_address || '-')}</td>
-                        <td class="mono">${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
-                    </tr>`).join('');
-                document.getElementById('user-modal').classList.add('show');
-            } catch (e) {
-                toast(e.message);
-            }
-        }
-
-        document.getElementById('user-modal-close').addEventListener('click', () => {
-            document.getElementById('user-modal').classList.remove('show');
-        });
-        document.getElementById('user-modal-cancel').addEventListener('click', () => {
-            document.getElementById('user-modal').classList.remove('show');
-        });
-        document.getElementById('user-modal').addEventListener('click', (e) => {
-            if (e.target === document.getElementById('user-modal')) {
-                document.getElementById('user-modal').classList.remove('show');
-            }
-        });
-
-        async function revokeSession(id) {
-            try {
-                await api('/api/admin/sessions/' + id + '/revoke', { method: 'POST' });
-                toast('会话已吊销');
-                loadSessions();
-                // 若详情弹窗打开,刷新详情
-                const modal = document.getElementById('user-modal');
-                if (modal.classList.contains('show')) {
-                    const idInput = document.querySelector('#user-detail-grid .v.mono');
-                    if (idInput) openUserDetail(Number(idInput.textContent));
-                }
-            } catch (e) { toast(e.message); }
-        }
-
-        // ===== 会话管理 =====
-        let sessionPage = 1;
-
-        async function loadSessions(page = 1) {
-            sessionPage = page;
-            const tbody = document.getElementById('session-tbody');
-            tbody.innerHTML = '<tr><td colspan="7" class="empty">加载中...</td></tr>';
-            try {
-                const res = await api('/api/admin/sessions?page=' + page + '&pageSize=20');
-                const list = res.data.list;
-                tbody.innerHTML = list.length === 0
-                    ? '<tr><td colspan="7" class="empty">暂无会话</td></tr>'
-                    : list.map(s => `<tr>
-                        <td>
-                            <div class="user-cell">
-                                ${avatarHtml({ nickname: s.nickname, account: s.account, avatar_url: null })}
-                                <div>
-                                    <div class="nickname">${escapeHtml(s.nickname || '-')}</div>
-                                    <div class="account">ID: ${s.user_id} · ${escapeHtml(s.account || '')}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="mono">${escapeHtml((s.device_info || '-').slice(0, 50))}</td>
-                        <td>${escapeHtml(s.ip_address || '-')}</td>
-                        <td><span class="tag tag-gray">${escapeHtml(s.site || '-')}</span></td>
-                        <td>${formatDate(s.created_at)}</td>
-                        <td>${formatDate(s.expires_at)}</td>
-                        <td><button class="link-btn danger" onclick="revokeSession(${s.id})">吊销</button></td>
-                    </tr>`).join('');
-                renderPagination('session-pagination', page, res.data.total, 20, loadSessions);
-            } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHtml(e.message)}</td></tr>`;
-            }
-        }
-
-        // ===== 操作日志 =====
-        let logPage = 1;
-        // 键必须与后端实际写入的 action 值一致（routes-json/*.js），否则筛选为空的
-        // 同时这张表也用于渲染中文名：后端 action_label 字典不全时会退回英文 key
-        const ACTION_LABELS = {
-            // 注册 / 登录
-            register: '注册',
-            register_email: '邮箱注册',
-            login: '登录',
-            login_email: '验证码登录',
-            login_failed: '登录失败',
-            login_blocked: '登录被拦截',
-            login_no_password: '无密码登录被拒',
-            login_with_code_failed: '验证码登录失败',
-            logout: '登出',
-            send_code: '发送验证码',
-            // 个人资料 / 密码
-            update_profile: '更新资料',
-            update_avatar: '更新头像',
-            change_password: '修改密码',
-            change_password_failed: '改密失败',
-            // OAuth 应用
-            oauth_approved: 'OAuth 授权同意',
-            oauth_denied: 'OAuth 授权拒绝',
-            oauth_client_create: '创建应用',
-            oauth_client_regenerate_secret: '重置密钥',
-            oauth_client_revoke: '吊销应用',
-            oauth_token_issued: '签发令牌',
-            oauth_token_revoke: '吊销令牌',
-            oauth_revoke_app: '撤销应用授权',
-            oauth_replay_attack: '检测到重放攻击',
-            // 管理员操作
-            admin_update_status: '管理员封禁/解封',
-            admin_unlock_user: '管理员解锁',
-            admin_reset_password: '管理员重置密码',
-            admin_delete_user: '管理员删除用户',
-            admin_revoke_session: '管理员吊销会话',
-            admin_revoke_user_sessions: '管理员吊销用户会话'
-        };
-
-        // 优先用本页字典，后端 action_label 缺失时不再显示英文 key
-        function actionLabel(log) {
-            return ACTION_LABELS[log.action] || log.action_label || log.action || '-';
-        }
-
-        function initActionSelect() {
-            const select = document.getElementById('log-action');
-            Object.entries(ACTION_LABELS).forEach(([key, label]) => {
-                const opt = document.createElement('option');
-                opt.value = key;
-                opt.textContent = label;
-                select.appendChild(opt);
-            });
-        }
-
-        async function loadLogs(page = 1) {
-            logPage = page;
-            const userId = document.getElementById('log-user-id').value.trim();
-            const action = document.getElementById('log-action').value;
-            const tbody = document.getElementById('log-tbody');
-            tbody.innerHTML = '<tr><td colspan="6" class="empty">加载中...</td></tr>';
-            try {
-                const params = new URLSearchParams({ page, pageSize: 20 });
-                if (userId) params.set('userId', userId);
-                if (action) params.set('action', action);
-                const res = await api('/api/admin/logs?' + params.toString());
-                const list = res.data.list;
-                tbody.innerHTML = list.length === 0
-                    ? '<tr><td colspan="6" class="empty">暂无日志</td></tr>'
-                    : list.map(l => `<tr>
-                        <td class="t-nowrap">${formatDate(l.created_at)}</td>
-                        <td>${escapeHtml(l.account || ('ID:' + (l.user_id ?? '-' )))}</td>
-                        <td><span class="tag tag-gray">${escapeHtml(actionLabel(l))}</span></td>
-                        <td>${escapeHtml(l.ip_address || '-')}</td>
-                        <td><span class="tag tag-gray">${escapeHtml(l.site || '-')}</span></td>
-                        <td class="mono">${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
-                    </tr>`).join('');
-                renderPagination('log-pagination', page, res.data.total, 20, loadLogs);
-            } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="6" class="empty">${escapeHtml(e.message)}</td></tr>`;
-            }
-        }
-
-        document.getElementById('log-search-btn').addEventListener('click', () => loadLogs(1));
-        document.getElementById('log-user-id').addEventListener('keydown', e => {
-            if (e.key === 'Enter') loadLogs(1);
-        });
-
-        // ===== 分页 =====
-        function renderPagination(containerId, page, total, pageSize, loadFn) {
-            const el = document.getElementById(containerId);
-            const totalPages = Math.max(1, Math.ceil(total / pageSize));
-            if (totalPages <= 1) {
-                el.style.display = 'none';
-                el.innerHTML = '';
-                return;
-            }
-            el.style.display = 'flex';
-            el.innerHTML = `
-                <span>共 ${total} 条 · 第 ${page}/${totalPages} 页</span>
-                <button class="page-btn" ${page <= 1 ? 'disabled' : ''} onclick="pagerGo('${containerId}', ${page - 1})">上一页</button>
-                <button class="page-btn" ${page >= totalPages ? 'disabled' : ''} onclick="pagerGo('${containerId}', ${page + 1})">下一页</button>
-            `;
-            window['pager_' + containerId] = loadFn;
-        }
-
-        function pagerGo(containerId, page) {
-            const loadFn = window['pager_' + containerId];
-            if (loadFn) loadFn(page);
-        }
-
-        // ===== 初始化 =====
-        initActionSelect();
-        checkAuth();
-    </script>
+  // 表头由同一份列名生成，保持 scope="col" 语义
+  document.querySelectorAll('thead[data-cols]').forEach(thead => {
+    thead.innerHTML = '<tr>' + thead.dataset.cols.split(',').map(c => `<th scope="col">${c}</th>`).join('') + '</tr>';
+  });
+  // ===== 初始化 =====
+  checkAuth();
+</script>
 </body>
 </html>

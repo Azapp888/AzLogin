@@ -4,34 +4,34 @@
 
 本系统采用**共享Cookie + 统一认证服务**的方式实现跨站登录态共享，主要特点：
 
-- **单一数据库**：所有用户数据集中存储在同一个MySQL数据库中
+- **存储可选**：JSON 文件（生产主入口 `server-json.js`，全功能）、MySQL（`server.js`，仅 `/api/auth`）、SQLite（`server-sqlite.js`，仅 `/api/auth`，需 `better-sqlite3`）
 - **统一认证服务**：独立的认证服务处理所有登录、注册、会话管理
-- **跨域Cookie**：通过父域名Cookie实现双站点间的会话共享
+- **跨子域Cookie**：同一父域下通过 `COOKIE_DOMAIN` 共享会话（见第三节）
 - **邮箱验证码登录**：支持邮箱验证码一键注册/登录
 
+四个入口共用 `middleware/app-core.js` 的装配（安全头 / CORS / 静态页 / 错误处理 / 监听 / 代理），
+SQL 页面型入口另由 `middleware/sql-entry.js` 统一装配，因此三个存储入口的安全头与限流不会互相漂移。
+
 ## 二、数据库表结构
+
+`database_schema.sql` 是 MySQL 建表语句（JSON 版不需要）；SQLite 的表结构由 `config/database-sqlite.js` 启动时自动创建。
 
 ### 核心表说明
 
 1. **users** - 用户主表（全局唯一）
-   - 存储用户核心信息：账号、加密密码、昵称、头像等
-   - 账号、邮箱、手机号均有唯一索引，确保全局唯一性
+   - 存账号、密码哈希、昵称、头像、`role`（管理员唯一判定依据）、`status`、失败次数/锁定时间
+   - 账号、邮箱、手机号均有唯一索引
 
 2. **sessions** - 会话表
-   - 管理所有站点的登录会话
-   - 通过session_token和refresh_token双令牌机制
-   - 记录登录设备、IP、站点等信息
+   - `session_token` + `refresh_token` 双令牌；`expires_at`（会话）与 `refresh_expires_at`（refresh 绝对上限）
+   - 记录设备、IP、站点
 
-3. **user_logs** - 操作日志表
-   - 记录用户所有关键操作（注册、登录、修改资料等）
-   - 便于审计和安全分析
+3. **user_logs** - 操作日志表（审计）
 
-4. **site_config** - 站点配置表
-   - 管理接入的站点信息
+4. **email_verifications** - 邮箱验证码临时表
+   - 只存 SHA-256 哈希、尝试次数与过期时间（失败上限 5 次，成功即删，60 秒重发间隔）
 
-5. **email_verifications** - 邮箱验证码临时表
-   - 存储邮箱验证码和过期时间
-   - 防止恶意刷取，限制发送频率
+5. **site_config** - 站点配置表
 
 ## 三、跨站登录态实现方案
 
@@ -44,24 +44,31 @@
   - 统一认证服务：`auth.example.com`
 
 #### 实现原理
-1. Cookie的`domain`属性设置为父域名（`.example.com`）
+1. 后端 `Set-Cookie` 的 `domain` 取自 `COOKIE_DOMAIN`（设了父域就共享，留空则 host-only）
 2. 所有子域名都可以访问该Cookie
 3. 两个站点都向统一认证服务验证会话
 
+> **注意**：前端静态服务把 `/api` 反代到后端时使用 `cookieDomainRewrite: {'*': ''}`
+> （`middleware/app-core.js` 的 `apiProxy`），即经 3001 代理的响应 Cookie 会被改写为 host-only。
+> 需要跨子域共享时，请让浏览器**直连后端域名**（或在代理层自行去掉该改写），
+> 否则即使配了 `COOKIE_DOMAIN` 也只对当前主机生效。这是已知的既有行为，不是本轮改造引入的。
+
 ### Cookie配置说明
 
-在`.env`文件中配置：
+在`.env`文件中配置（三个存储入口同一套实现，见 `utils/auth-common.js`）：
 
 ```env
-# Cookie父域名（关键配置！）
+# Cookie父域名（跨子域共享时必填，留空=host-only）
 COOKIE_DOMAIN=.your-domain.com
 
-# 生产环境必须设置为true
+# 生产环境（HTTPS）必须设置为true
 COOKIE_SECURE=true
 
-# SameSite策略：lax（推荐）或none（需配合Secure）
+# SameSite策略：lax（默认，推荐）或none（必须配合 Secure + HTTPS）
 COOKIE_SAME_SITE=lax
 ```
+
+Cookie 为 `HttpOnly` + `Path=/`，由后端下发 `session_token`（7 天）与 `refresh_token`（30 天）。
 
 ### 各站点集成方式
 
@@ -72,7 +79,7 @@ COOKIE_SAME_SITE=lax
 
 #### 2. Azapp主站集成
 - 前端页面直接调用认证服务API
-- 请求时携带`X-Site: azapp`请求头标识站点
+- 请求时携带`X-Site: azapp`请求头标识站点（写入审计日志的 site 字段，可选）
 - 通过Cookie自动传递会话令牌
 
 #### 3. AzKpop附属站集成
@@ -82,7 +89,7 @@ COOKIE_SAME_SITE=lax
 
 ### 数据同步机制
 
-- **实时同步**：由于使用同一数据库，用户修改昵称/头像后，两个站点立即生效
+- **实时同步**：三个入口读写同一份存储时，用户修改昵称/头像立即生效
 - **无需额外同步**：不存在数据不一致问题
 
 ## 四、邮件SMTP配置
@@ -130,10 +137,11 @@ COOKIE_SAME_SITE=lax
 ### 邮件模板
 
 系统自带简洁美观的邮件模板：
-- 标题：【ACAPP 账号验证码】
+- 标题：【Azapp 账号验证码】
 - 内容包含6位验证码
 - 有效期：5分钟
-- 自动检测邮箱类型选择SMTP服务器
+- 按发件邮箱域名自动选择 SMTP 服务器（qq.com → smtp.qq.com，163.com → smtp.163.com），可用 `SMTP_PORT` 覆盖端口（默认 465/SSL）
+- 模板里的 logo 读取 `public/icon.png`；该文件因媒体文件不入库而不存在时，邮件只显示文字（已知限制）
 
 ## 五、部署步骤
 
@@ -196,23 +204,28 @@ npm install
 ### 3. 启动服务
 
 ```bash
-# 仓库当前实际可用的入口是 JSON 版（默认 DATA_DIR=data/,零外部依赖）:
+# 仓库当前实际可用的入口是 JSON 版（默认 DATA_DIR=data/，零外部依赖）:
 npm run start:all          # 同时起后端 8001 + 前端 3001
 # 或分别启动:
 npm run start:backend      # node server-json.js
 npm run start:frontend     # node server-frontend.js
 
-# 注意:SQLite 版需要手动安装原生依赖后才可启动
-npm i better-sqlite3 && npm run start:sqlite 2>/dev/null || node server-sqlite.js
+# SQLite 版需要手动安装原生依赖后才可启动（缺依赖会给出可执行提示并 exit 1）
+npm i better-sqlite3
+node server-sqlite.js
 
-# MySQL 版(server.js)只挂了 /api/auth,限流/helmet 已补齐,但 admin/oauth/clients 仍只有 JSON 版提供
-node server.js
+# MySQL 版(server.js)只挂了 /api/auth,但同样提供登录页与健康检查;
+# admin/oauth/clients 仍只有 JSON 版提供
+npm run start:mysql        # node server.js
 
 # 生产环境（推荐使用PM2,注意必须是实际要跑的那个入口）
 npm install -g pm2
 pm2 start server-json.js --name azapp-auth
 pm2 start server-frontend.js --name azapp-web
 ```
+
+端口约定：`server-json.js` 默认 8001、`server-frontend.js` 默认 3001；
+`server.js` 与 `server-sqlite.js` 是页面型入口，默认 3000（同一 `PORT` 变量，不能与 JSON 版同端口同时起）。
 
 ### 4. 反向代理配置（Nginx示例）
 
@@ -339,7 +352,7 @@ fetch('https://auth.your-domain.com/api/auth/check', {
 |---|---|---|---|
 | `server-json.js` | JSON 文件（`DATA_DIR`，默认 `data/`） | 全功能：auth / oauth / clients / admin | 无外部依赖，**生产用它** |
 | `server-frontend.js` | — | 静态页 + `/api` 反代到后端 | 后端需先跑起来 |
-| `server-sqlite.js` | SQLite | 同 JSON 版功能子集 | 必须手动 `npm i better-sqlite3`（只在 `optionalDependencies` 里声明） |
+| `server-sqlite.js` | SQLite | 仅 `/api/auth` + 登录页（与 MySQL 入口同一份处理器） | 必须手动 `npm i better-sqlite3`（只在 `optionalDependencies` 里声明） |
 | `server.js` | MySQL | 仅 `/api/auth`，无 oauth / clients / admin | 建库 + 执行 `database_schema.sql` |
 
 `DB_PATH` 未设时 SQLite 落在 `DATA_DIR/azapp_auth.db`，`DATA_DIR` 也未设则落在项目根。
@@ -380,37 +393,42 @@ UPDATE users SET role = 'admin' WHERE account = '你的账号';
 ### 5. 契约与测试
 
 ```bash
-curl http://127.0.0.1:8001/api                      # 服务标识
+curl http://127.0.0.1:8001/api                      # 服务标识(含 version)
 curl http://127.0.0.1:8001/api/openapi.yaml         # OpenAPI 契约(200, application/yaml)
 
-npm test                        # 接口回归链
-node test/regression.js         # 认证缺陷黑盒回归,10 条,临时 DATA_DIR + 动态端口
-node test/verify-jwt.js         # 等纯静态自检
+npm test                        # 接口回归链(184 通过)
+node test/regression.js         # 认证缺陷黑盒回归,13 条,临时 DATA_DIR + 动态端口
+node test/verify-jwt.js         # 等纯静态自检(六个 verify-*)
+node test/perf/count-loc.js --scope=all --max=5198    # 物理行预算
+node test/perf/hotpath-bench.js --mode=assert         # 热路径基准
+node test/ui/verify-ui.js --assert                    # UI(需要本机 Edge)
 ```
 
 `test/functional.js` 的发信路径默认 SKIP，只有显式 `TEST_SEND_MAIL=1` 且配好 SMTP 才发信。
+测试会改写受版本控制的 `test/test-data-*` 夹具，跑完用 `git restore -- test/test-data-*` 还原。
 
 ## 八、安全建议
 
 1. **密码加密**：已使用bcrypt加密，无需额外处理
-2. **HTTPS**：生产环境必须启用HTTPS
-3. **JWT_SECRET**：使用强密钥，定期更换
+2. **HTTPS**：生产环境必须启用HTTPS，并把 `COOKIE_SECURE` 设为 `true`
+3. **JWT_SECRET**：使用强随机密钥（≥32 字符，缺失时服务拒绝启动），泄露后需立即轮换（已签发 token 全部失效）
 4. **SQL注入防护**：使用参数化查询，已内置
 5. **XSS防护**：前端需做好输入输出转义
 6. **会话安全**：
    - Cookie设置HttpOnly防止XSS窃取
    - 设置Secure仅在HTTPS下传输
-   - SameSite防止CSRF攻击
+   - SameSite防止CSRF攻击（改 `none` 前先确认跨站需求）
 7. **验证码安全**：
-   - 6位纯数字验证码
-   - 5分钟有效期
+   - 6位纯数字验证码，SHA-256 哈希存储
+   - 5分钟有效期、5 次尝试上限
    - 同一邮箱60秒内只能发送一次
-   - 验证后立即删除验证码
+   - 验证成功或超限后立即删除验证码
+8. **数据文件**：JSON 存储的写操作有跨进程文件锁与原子写；不要手工编辑运行中的 `data/*.json`（解析失败的损坏文件会让请求 5xx 而不是被静默清空）
 
 ## 九、注意事项
 
 ### 域名要求
-- **必须使用父域名共享**，两个站点不能是完全不同的顶级域名
+- 跨站共享登录态需要**相同父域名**（`COOKIE_DOMAIN` + 浏览器直连后端域名，见第三节）
 - 例如：可以是`app1.example.com`和`app2.example.com`
 - 不能是`example1.com`和`example2.com`（这种情况需要使用OAuth2或CAS方案）
 
