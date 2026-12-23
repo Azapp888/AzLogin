@@ -87,11 +87,19 @@
 
 ## 7 提交、推送与 release
 
-- 提交:单一约定式提交 `refactor(core): ...`,包含生产代码、前端、测试工具、文档与版本号。
+- 提交:`51aed0a` `refactor(core): 统一入口/存储与热路径索引,代码量减半(10397→5197)`(82 files changed, 10394 insertions, 9567 deletions),包含生产代码、前端、测试工具、文档与版本号。
 - 远端(AGENTS.md 要求全部推送):
-  - `atomgit` → `https://atomgit.com/Azapp_/AzLogin.git`
-  - `origin` → `https://github.com/chapp-666/AzLogin.git`
-- 推送与 `git ls-remote --heads` 核对结果、tag 与 release 状态见 §9(在本提交完成后由任务报告补充,或见下方记录)。
+
+  | 远端 | URL | 推送 | `git ls-remote --heads <remote> main` |
+  |---|---|---|---|
+  | `origin` | https://github.com/chapp-666/AzLogin.git(已重定向到 Azapp888/AzLogin) | post-commit 钩子首次失败(网络),手动重试一次成功 | `51aed0a9b439b72fd88e0518544165a9d38ead1c` == 本地 HEAD |
+  | `atomgit` | https://atomgit.com/Azapp_/AzLogin.git | post-commit 钩子成功 | `51aed0a9b439b72fd88e0518544165a9d38ead1c` == 本地 HEAD |
+
+- 本报告所在的后续文档提交(§7 数值补充)会再推送一次,`main` 的远端 SHA 以最新一次 `git ls-remote` 为准。
+- Tag:`v1.3.0`(annotated)已推送到两个远端。
+- Release:GitHub 已发布 https://github.com/Azapp888/AzLogin/releases/tag/v1.3.0 。
+  AtomGit release **未发布**:当前环境没有 AtomGit 开放 API 的 token(仅推送凭据),待办 =
+  在 atomgit 网页或开放 API 用 token 发布 v1.3.0(正文取 `RELEASE_NOTES_v1.3.0.md`),token 只从环境变量读取,不写入仓库。
 
 ## 8 遗留风险(真实)
 
